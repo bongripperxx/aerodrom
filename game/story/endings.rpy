@@ -32,6 +32,8 @@ label plane:
         ki "Chat. Chat. You will not believe who's in 23B."
     if si_on:
         sd "Up front, through the gap in the business-class curtain: a camel coat being hung up by a flight attendant who looks slightly afraid of it."
+    if "gaz_scarf" in flags:
+        sd "Row 30: Gaz, asleep with his mouth open, wearing a scarf that used to be his. Somebody has written TASH 4EVA on his arm in eyeliner."
     if "ema_met" in flags:
         sd "Row 2, on the other side of the curtain, a cream trench coat. Ema catches his eye as he passes, raises a plastic cup of cava an inch, and goes back to her crossword."
     $ clock = DEPARTURE
@@ -129,6 +131,8 @@ label mile_kiki:
     ki "{dir}(whispering){/dir} I'm going first. Count to a hundred. No. Fifty. Thirty. Just come."
     scene bg_plane_lavatory with dissolve
     sd "Rear lavatory. She's already inside when he knocks the knock they agreed: shave and a haircut. She insisted. She opens the door on 'two bits.'"
+    if "pilot_tip" in flags:
+        th "The rear ones are four centimetres bigger. The man at the bar was right. Four centimetres has never mattered so much."
     ki "Okay. Okay okay okay. We're doing this. I've never done this. Nobody on my whole stream has ever done this. I asked them once. They lied."
     ki "Say yes."
     p "Yes."

@@ -287,24 +287,80 @@ label guard_pass:
 
 
 ## The places when there's no one special there.
+## Mira and Ivo, married fifty-two years, flying to their grandson in Lisbon. They watch everyone, and they bet.
+init python:
+    def couple_bet():
+        """Who Mira and Ivo think you're going to end up with."""
+        best = max(WOMEN, key=lambda w: (store.stage[w], store.points[w]))
+        if store.stage[best] == 0:
+            return None
+        return best
+
 label place_library:
-    th "The quiet zone smells of carpet and other people's paperbacks. A man in a suit is asleep with a book about leadership on his face."
-    if "morgan_seen" not in flags:
-        th "The armchair by the lamp is empty now."
-    $ spend(5)
+    if "lib_a" not in flags and "morgan_seen" in flags:
+        $ flags.add("lib_a")
+        sd "The quiet zone. Morgan's armchair is empty, the reading lamp still on, as if she might come back. In the next chair, an old woman knits something long and red, and doesn't look up."
+        sd "Mira, her name is, it says on the luggage tag. She has the face of someone who has watched a great many people do a great many silly things."
+        mira "She left ten minutes ago. The one in black. In case you were looking. You were looking."
+        p "I was just—"
+        mira "Of course you were. Sit, if you like. I'm making a scarf for my grandson. He's six foot four. It's taking a very long time."
+        menu:
+            "Sit with her for a while (10 min)":
+                sd "He sits. She knits. She tells him about Ivo, her husband, who is somewhere in the food court having his third coffee against doctor's orders. Fifty-two years."
+                mira "The secret, people always ask. There's no secret. You just keep choosing the same person, every morning, like an idiot. Even the mornings he snores."
+                th "Every morning. I don't even choose Klara every afternoon."
+                $ spend(10)
+            "\"Another time.\"":
+                mira "There's always another time. Until there isn't. Go on."
+    else:
+        th "The quiet zone smells of carpet and other people's paperbacks. A man in a suit is asleep with a book about leadership on his face."
+        if "morgan_seen" not in flags:
+            th "The armchair by the lamp is empty now."
+        $ spend(5)
     return
 
 label place_terrace:
-    th "The smokers' terrace. Snow comes in sideways under the heat lamp. Two pilots share a lighter and don't talk."
-    menu:
-        "Stand in the cold a while (10 min)":
-            th "My ears go numb. Somewhere out there a plane lands that isn't mine."
-            $ spend(10)
-        "Go back in":
-            pass
+    if "terr_a" not in flags:
+        $ flags.add("terr_a")
+        sd "The smokers' terrace. Snow comes in sideways under the heat lamp. Two pilots share a lighter and don't talk. A man in a T-shirt that says GAZ'S LAST STAND is standing at the fence in the snow, without a coat, staring at the runway."
+        gaz "Don't mind me, mate. Just having a moment."
+        p "You're not wearing a coat."
+        gaz "Lost it. Lost the coat, lost the lads, lost my phone for twenty minutes. Found the phone. Not the lads. Not the coat."
+        gaz "Getting married on the sixth. Lisbon. My stag do's in Lisbon and the wedding's in Lisbon and I've done the maths and I'm going to be hungover for my own wedding."
+        menu:
+            "Give him your scarf (10 min)":
+                sd "He gives Gaz the scarf. Gaz looks at it like he's been knighted."
+                gaz "You're a good man. You're a really good man. My Tash would love you. She loves a good man. That's why she's marrying me. I'm working on it."
+                th "A good man. I take the compliment like a stolen wallet."
+                $ flags.add("gaz_scarf")
+                $ spend(10)
+            "\"Congratulations.\"":
+                gaz "Cheers. Cheers, mate. Honestly. Love her to bits. Scared to death. Is that normal?"
+                p "Yes."
+                gaz "Good. Good. Because I'm terrified."
+    else:
+        th "The smokers' terrace. Snow comes in sideways under the heat lamp. Two pilots share a lighter and don't talk."
+        menu:
+            "Stand in the cold a while (10 min)":
+                th "My ears go numb. Somewhere out there a plane lands that isn't mine."
+                $ spend(10)
+            "Go back in":
+                pass
     return
 
 label place_cafe:
+    if "cafe_a" not in flags and clock >= 19 * 60:
+        $ flags.add("cafe_a")
+        barista "You again. The croissant emergency."
+        barista "Can I tell you something? Since you look like a man who hears things. That girl with the ring light, earlier. She tipped me twenty euros and told me I had 'main character energy.' Nobody's ever said that to me."
+        barista "I'm going to quit. Tomorrow. Open my own place. Because a stranger with pink hair said I had main character energy."
+        menu:
+            "\"Do it.\"":
+                barista "Yeah? Yeah. Okay. Croissant's on the house. Main character tip."
+            "\"Maybe sleep on it.\"":
+                barista "That's what my mum says. You sound like my mum. Croissant's still on the house. Sorry about your mum voice."
+        $ spend(10)
+        return
     barista "Last batch of croissants. You look like a croissant emergency."
     menu:
         "Flat white and a croissant (10 min)":
@@ -315,6 +371,18 @@ label place_cafe:
     return
 
 label place_duty_free:
+    if "df_a" not in flags:
+        $ flags.add("df_a")
+        sd "In the perfume aisle, a man in a GAZ'S LAST STAND T-shirt is holding two identical bottles, one in each hand, like a man defusing a bomb."
+        gaz "Mate. Mate. You'll know. For my fiancée. Tash. She's... she's sort of, you know. Classy but fun. Which one?"
+        menu:
+            "\"The one she already wears.\"":
+                gaz "...She already wears one. She does! It's on the bathroom shelf! It's got a gold lid!"
+                sd "He runs off down the aisle to look for a gold lid, transformed."
+                gaz "{dir}(from three aisles away){/dir} YOU'RE A GENIUS."
+            "Point at the left one":
+                gaz "Left one. Right. Yeah. Classy but fun. Done. Cheers, mate."
+        $ spend(5)
     th "Duty Free: a canyon of whisky, a skyline of perfume, Toblerones the size of my forearm."
     menu:
         "Buy Klara something (15 min)" if "klara_gift" not in flags:
@@ -328,6 +396,38 @@ label place_duty_free:
     return
 
 label place_food_court:
+    $ bet = couple_bet()
+    if "fc_a" not in flags:
+        $ flags.add("fc_a")
+        sd "At a table by the noodle bar, an old man in a tweed cap is eating a churro with the focus of a surgeon. A paper cup of coffee in front of him. Two empty cups beside it."
+        ivo "Don't tell my wife. Third coffee. She thinks I'm on my first. She's in the library knitting a scarf the size of the Danube."
+        ivo "Ivo. Married fifty-two years. You'll want to know the secret. Everybody does."
+        menu:
+            "\"What's the secret?\"":
+                ivo "Lie about the coffee. Never about anything else. That's it. That's fifty-two years."
+                th "Never about anything else. I file that away somewhere I won't look at it."
+            "\"I wasn't going to ask.\"":
+                ivo "No, you look like a man who already thinks he knows. They're the ones who should ask."
+        $ spend(10)
+        return
+    if "fc_b" not in flags and bet:
+        $ flags.add("fc_b")
+        $ bn = WOMAN_NAMES[bet]
+        sd "Ivo again, now with Mira beside him, the red scarf across both their laps. They stop talking when he comes past, in the specific way of people who were just talking about him."
+        mira "Go on, Ivo. Ask him."
+        ivo "We've got a bet on. Mira and I. Twenty euros. Who you're going to end up with tonight."
+        mira "I said [bn]. Ivo said the girl in Lisbon. He's a romantic."
+        ivo "I'm not a romantic. I just think a man who keeps looking at his phone like that hasn't decided yet."
+        menu:
+            "\"Klara. The girl in Lisbon.\"":
+                ivo "Ha! Twenty euros, Mira."
+                mira "He hasn't landed yet, Ivo. Keep your money in your pocket."
+            "\"I don't know yet.\"":
+                mira "That's the most honest thing you've said since you walked in. Ivo, nobody wins yet."
+            "\"Don't bet on me.\"":
+                mira "Everyone's always betting on everyone, love. That's what airports are for."
+        $ spend(10)
+        return
     th "The food court is a choir of fryers. The claw machine in the corner plays the same eight bars of music, forever."
     menu:
         "Ramen (15 min)":
@@ -338,11 +438,32 @@ label place_food_court:
     return
 
 label place_bar:
+    if "bar_a" not in flags:
+        $ flags.add("bar_a")
+        sd "The Runway Bar. On the stool where Simone sat, a man in a pilot's uniform with the jacket unbuttoned and the hat on the bar, upside down, like a begging bowl."
+        pilot "Off duty. Before you ask. Different airline. I'm going home as a passenger, like a civilian. It's humiliating."
+        pilot "Do you know how many hours I've flown? Eleven thousand. Do you know how many times I've been delayed as a passenger? Every single time. It's personal. The sky hates me when I'm not driving."
+        pilot "Can I tell you a secret about the lavatories on the A321?"
+        menu:
+            "\"Please don't.\"":
+                pilot "Fair. Fair. Very sensible. Most people don't want to know."
+            "\"Go on.\"":
+                pilot "The rear ones are bigger than the front ones. By about four centimetres. And the crew can't hear a thing back there over the engines. Not that you need to know that. Why would you need to know that."
+                th "Why would I need to know that."
+                $ flags.add("pilot_tip")
+        $ spend(10)
+        return
     barman "Evening. Or whatever this is. What can I get you?"
     menu:
         "A beer (15 min)":
             barman "One beer. Delay prices, I'm afraid. Nine euros, and an apology from the airline, which is free and worth exactly that."
             $ spend(15)
+        "\"How's your night, Deano?\"" if "deano_a" not in flags:
+            $ flags.add("deano_a")
+            barman "My night? Nobody asks about my night."
+            barman "My night is three hundred stranded people, a stag party that's ordered forty Jägerbombs, a woman in a camel coat who sent back a martini because the olive was 'emotionally wrong,' and a pilot who won't leave."
+            barman "And my shift ends at two. So, you know. Living the dream. Thanks for asking. Really."
+            $ spend(5)
         "Nothing, thanks":
             pass
     return

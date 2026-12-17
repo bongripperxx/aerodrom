@@ -154,6 +154,20 @@ label klara_4:
         "Answer it (10 min)":
             stop sound
             kl "Show me the airport! Show me your sad little gate!"
+            $ where_txt = SUSPICIOUS_PLACES.get(here)
+            if where_txt:
+                sd "He turns the camera round before he thinks. Behind him: [where_txt]."
+                kl "That's not a gate. Where are you?"
+                menu:
+                    "\"Exploring. Six hours, I've seen everything twice.\"":
+                        kl "Mm. You hate exploring. You once stayed in the hotel in Rome for two days because 'Rome is a lot.'"
+                        $ suspect(1)
+                    "Turn the camera to the window and the snow":
+                        sd "The runway, the snow, a plane taxiing with all its lights on. It's genuinely beautiful. She goes quiet."
+                        kl "...Okay, that's pretty. You're forgiven for whatever that was."
+            else:
+                sd "He turns the camera round: the carpet, the broken charging socket, the board. AW 318 · LISBON · 23:40."
+                kl "Oh my god, it's so sad. It's so beige. Get out of there. Come home."
             if evidence:
                 $ ev = ", ".join(EVIDENCE_TEXT[e] for e in sorted(evidence))
                 sd "The camera finds what he forgot to look for: [ev]."
@@ -171,6 +185,19 @@ label klara_4:
             if not evidence and not ws:
                 kl "You look tired. You look nice. You look like you're coming home."
                 $ suspect(-1)
+            kl "Look. Look what I did."
+            sd "She walks him round the flat on the phone: the candles on every surface, the projector pointed at the church wall across the street, a cardboard sign on the table with something written on it she covers with her hand, laughing."
+            kl "No! Not the sign. The sign's for later."
+            sd "The cat walks across the counter in the background, carrying something that might once have been chorizo."
+            kl "I'm nervous. Isn't that stupid? Four years and I'm nervous about you coming home."
+            menu:
+                "\"It's not stupid. I'm nervous too.\"":
+                    kl "Good. Then we're nervous together. That's basically a relationship."
+                    $ suspect(-1)
+                "\"Don't be. It's just me.\"":
+                    kl "That's why I'm nervous, idiot. It's you."
+                "\"What's on the sign?\"":
+                    kl "Nice try. You'll see it at arrivals. You'll love it. Or you'll hate it. One of the two."
             kl "Okay. Two hours. Then the question."
             $ spend(10)
         "Decline: \"bad signal, will call when I board\"":

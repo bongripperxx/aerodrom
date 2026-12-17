@@ -34,6 +34,11 @@ define fa = Character(_("Rui"), **name_tag("#cfd3e6"))
 define captain = Character(_("Captain"), what_italic=True, **name_tag("#9fb6ff"))
 define chat = Character(_("Stream chat"), **name_tag("#ff8fd0"))
 define minor = Character(None, **name_tag("#cfd3e6"))
+define gaz = Character(_("Gaz"), **name_tag("#cfd3e6"))
+define stag = Character(_("Stag party"), **name_tag("#cfd3e6"))
+define mira = Character(_("Mira"), **name_tag("#e6d3b3"))
+define ivo = Character(_("Ivo"), **name_tag("#b3c7e6"))
+define pilot = Character(_("Off-duty pilot"), **name_tag("#cfd3e6"))
 
 ## Stage directions: shown only while Preferences > Stage directions is on.
 define sd = Character(None, what_italic=True, what_color="#b9bfd9", what_size=30,
