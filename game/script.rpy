@@ -35,6 +35,7 @@ label hub:
     show screen clock_hud
     while True:
         call klara_check
+        call airport_check
         if clock >= FINAL_CALL:
             jump missed_flight
         if clock >= BOARDING and not boarding_called:
@@ -134,6 +135,99 @@ label boarding_call:
     play sound "audio/sfx/ping.ogg"
     pa "Ladies and gentlemen, flight AW 318 to Lisbon is now boarding at gate B12. The gate closes at twenty past eleven."
     th "Twenty minutes. Twenty minutes is either nothing or everything."
+    if here == "gate_b12":
+        call women_meet
+    return
+
+
+## The announcements nobody listens to, and the delay board, which keeps finding new reasons.
+define AIRPORT_EVENTS = [
+    (18 * 60 + 45, "pa_1"),
+    (19 * 60 + 25, "pa_2"),
+    (20 * 60 + 20, "pa_3"),
+    (21 * 60 + 5, "pa_4"),
+    (21 * 60 + 45, "pa_5"),
+    (22 * 60 + 25, "pa_6"),
+    ]
+default airport_done = set()
+
+label airport_check:
+    python:
+        due = [lbl for t, lbl in AIRPORT_EVENTS if t <= clock and lbl not in airport_done]
+    ## Only the most recent one plays; the rest happened while you weren't listening.
+    if due:
+        $ airport_done.update(due)
+        call expression due[-1]
+    return
+
+label pa_1:
+    play sound "audio/sfx/ping.ogg"
+    pa "Would the owner of a live lobster in a blue cool box please return to the security checkpoint. Your lobster is fine. He is asking for you."
+    return
+
+label pa_2:
+    play sound "audio/sfx/ping.ogg"
+    pa "Passengers for flight SK 1471 to Oslo: we regret your flight is further delayed due to a goose on the runway. The goose has been asked to leave. The goose has declined."
+    return
+
+label pa_3:
+    play sound "audio/sfx/ping.ogg"
+    pa "AW 318 to Lisbon. The captain has asked us to let you know that the aircraft has left Frankfurt, and that he has found his passport. Thank you for your patience."
+    th "He'd lost his passport? Nobody told us he'd lost his passport."
+    return
+
+label pa_4:
+    play sound "audio/sfx/ping.ogg"
+    pa "A reminder that the smokers' terrace is for smoking only. It is not for proposals. We have had three tonight. Please stop."
+    return
+
+label pa_5:
+    play sound "audio/sfx/ping.ogg"
+    pa "Would a Mr. Duarte, from the Pop Con stand, please come to the information desk. Your robots have been reported. Again."
+    return
+
+label pa_6:
+    play sound "audio/sfx/ping.ogg"
+    pa "AW 318 to Lisbon: boarding will begin at twenty-three hundred. The crew have arrived. The crew are eating. The crew would like everyone to know they are also very tired."
+    return
+
+
+## Boarding: whoever you've got close to is at the same gate, at the same time, and they notice each other.
+label women_meet:
+    python:
+        close = [w for w in WOMEN if stage[w] >= 2 and not closed(w)]
+    if len(close) < 2:
+        return
+    sd "The queue for AW 318 forms the way airport queues do: everyone pretending not to rush, everyone rushing."
+    if len(close) == 3:
+        sd "Morgan, near the front, with her book. Kiki, halfway back, with Señor Bubbles under one arm. Simone, at the priority lane, with nobody in front of her because she has walked through all of them."
+        sd "Kiki sees the glitter on his collar. Then the black lipstick. Then she sniffs the air near him, very slowly, and frowns at the smoky perfume."
+        ki "...Oh my god."
+        sd "Morgan looks up from her book. She looks at Kiki. She looks at Simone. She looks at him."
+        mo "Three. Wow. That's not a secret. That's a franchise."
+        si "{dir}(without turning round){/dir} I don't share. But I also don't care. Board the plane, everyone."
+        ki "Chat would LOSE their minds."
+        mo "Don't tell chat."
+        ki "I'm not going to tell chat! I'm going to tell my therapist!"
+        th "Twenty minutes ago I was a man with a system. Now I'm a man standing very still in a queue."
+    elif "morgan" in close and "kiki" in close:
+        sd "Morgan and Kiki end up next to each other in the queue. Kiki looks at Morgan's black lipstick. Then at his collar. Then at Morgan again."
+        ki "Hi. I love your lipstick. It's on his shirt."
+        mo "I love your glitter. It's on his face."
+        sd "A long, long pause."
+        ki "...Do you want to sit together on the plane and talk about him?"
+        mo "Absolutely not. Yes."
+    elif "morgan" in close and "simone" in close:
+        sd "Simone walks past Morgan to the priority lane, stops, and comes back. She sniffs, delicately, in his direction."
+        si "Clove. And black lipstick, on the left side of the collar. You have a type, and it's 'everyone.'"
+        mo "{dir}(not looking up from her book){/dir} He likes being told what to do. You'll have noticed."
+        si "I did."
+        sd "The two of them regard each other for a moment, like two cats on the same wall, and decide on a truce."
+    else:
+        sd "Kiki bounces up to the priority lane to wave at Simone and stops dead, half a metre away."
+        ki "Wait. Is that... Is that the perfume? The dark one? That's what he smells like."
+        si "Darling, everyone in this airport smells like me now. I've been very busy."
+        ki "I— okay. Okay. That's fair. You're very pretty. I'm going back to my place in the queue."
     return
 
 
@@ -164,6 +258,31 @@ label gate_menu:
             $ spend(30)
         "Leave":
             pass
+    return
+
+
+## Security does its rounds. The same guard, every time, finds the same man somewhere he shouldn't be.
+default guard_n = 0
+
+label guard_pass:
+    $ guard_n += 1
+    if guard_n == 1:
+        sd "They freeze. The torch beam lingers, then moves on. A radio crackles."
+        guard "{dir}(into the radio){/dir} Nothing. Just the snow. Carrying on."
+    elif guard_n == 2:
+        sd "The torch finds his shoes. Just his shoes. It stays on them for a long second."
+        guard "...Evening, sir."
+        p "Evening."
+        guard "Lovely night for it."
+        sd "The beam moves on. The footsteps don't hurry."
+    elif guard_n == 3:
+        sd "The torch finds his face this time. The guard is the same guard. Of course he is."
+        guard "You again."
+        p "Me again."
+        guard "I've got four hours left on this shift, sir. I'm not paid enough to have seen this. Happy New Year."
+    else:
+        sd "The torch comes round the corner, finds him, and stops. A long, deep sigh from behind it."
+        sd "The guard switches the torch off, turns around, and walks away in the dark."
     return
 
 
@@ -245,14 +364,9 @@ label place_restroom:
         $ spend(5)
     return
 
-label place_nap_pods:
-    th "The sleep pods: a wall of glowing capsules, thirty-five euros an hour, a sign that says {i}Silence please{/i} in eleven languages."
-    menu:
-        "Rent a pod and nap (30 min)":
-            th "I lie in a plastic egg with purple lighting and do not sleep for thirty minutes."
-            $ spend(30)
-        "Not alone, thanks":
-            pass
+label place_popcon:
+    th "The Pop Con booth, shut for the night behind a sagging rope: cardboard robots, a neon sign that says SEE YOU IN LISBON, and a curtain at the back with a hand-written note pinned to it. {i}Cosplay changing. KNOCK!!{/i}"
+    $ spend(5)
     return
 
 label place_lounge:

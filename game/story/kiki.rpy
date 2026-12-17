@@ -1,6 +1,6 @@
 ## Kiki Moreira, 25. Streamer (kikiboom), pastel, loud, warm, sharper than she lets on, and a grown woman who
-## will mention her mortgage. Food court (until 20:00) → café, live on stream (19:00–21:30) → sleep pod 09
-## (from 20:30). Being on her stream is how Klara's little sister finds you.
+## will mention her mortgage. Food court (until 20:00) → café, live on stream (19:00–21:30) → the closed Pop Con
+## booth, behind the cosplay curtain (from 20:30). Being on her stream is how Klara's little sister finds you.
 ##
 ## What she likes: honesty, being a dork with her, saying things properly. Smooth lines make her roll her eyes
 ## (no harm done, no point either). Treating her like a kid, or like content, costs you.
@@ -75,6 +75,7 @@ label kiki_1:
     ki "My turn. I talk to the internet for a living. Four hundred and ten thousand people, which sounds huge until you realise most of them are watching at three in the morning in their underwear."
     ki "I play games, I build costumes, I scream when things jump out at me. People pay me to scream. It's a real job. I have an accountant. I keep saying I have an accountant because my mum still doesn't believe it."
     ki "I'm hosting the New Year's panel at Pop Con in Lisbon. At ten. In a costume that took me four months. Which is currently in a suitcase in the hold of a plane in Frankfurt, so, that's going great."
+    ki "Wait, you're on the Lisbon one too, right? AW 318? I saw you at B12 looking tragic at the board. We're delay buddies. That's a real thing. I just made it real."
     menu:
         "\"Four months? Show me.\"":
             sd "She has the phone out before he finishes the sentence. Photo after photo: foam armour being cut on a kitchen floor, a helmet with tiny lights in it, her in safety goggles with a hot-glue gun, grinning."
@@ -263,22 +264,28 @@ label kiki_2:
     ki "And you still have the sticker on. You had a gold star on your face this whole time. I kissed a man with a gold star on his face."
     p "Did you mind?"
     ki "Honestly? Best kiss I've had this year. And this year has like three hours left, so that's not even a joke. It's statistics."
-    ki "So. I booked a sleep pod. Pod 09, from half past eight, because I wanted a nap. It has a door that locks."
-    ki "That's information. Just information. Do with it what you want."
+    ki "So. You know the Pop Con booth down by pier C? The one with the cardboard robots? It's shut for the night. The guy who runs it is my friend Duarte, and Duarte texted me the code for the padlock so I could leave my ring light there."
+    ki "There's a changing cubicle at the back. For cosplayers. It has a curtain, and a mirror, and a beanbag the size of a car."
+    ki "From half past eight. That's information. Just information. Do with it what you want."
     $ set_stage("kiki", 2)
+    th "On the map, the Pop Con booth is open to me now. Through the back."
     return
 
 
 label kiki_3:
-    scene bg_nap_pods with dissolve
-    sd "Pod 09. A plastic capsule the colour of a lilac lollipop, a mattress, a fold-down shelf with Señor Bubbles on it, and Kiki, already inside, cross-legged in her socks."
+    scene bg_popcon with dissolve
+    sd "The Pop Con booth, after hours. Cardboard robots, a rack of foam swords, a neon sign that says SEE YOU IN LISBON in pink script. The rope across the front sags. The padlock hangs open."
+    sd "At the back, a black curtain with a note pinned to it: {i}Cosplay changing. KNOCK!!{/i} From behind it, a whisper."
+    ki "Knock. You have to knock. It says knock."
+    sd "He knocks on the curtain. It makes no sound at all. She giggles anyway and pulls him in."
+    sd "The cubicle: a full-length mirror with lightbulbs round it, a clothes rail of spare costume pieces, a beanbag the size of a small car, and Señor Bubbles sitting on a stool like a chaperone. Kiki is cross-legged on the beanbag in her socks."
     if "kiki_bubbles" not in flags:
-        sd "The napkin with the face drawn on it is propped on the shelf, like a guest of honour."
-    ki "Get in, it's freezing out there. Mind your head. MIND YOUR— okay. Okay. Are you alive?"
-    p "That's the third time I've hit my head today."
-    ki "Third? Who else made you hit your head?"
-    sd "The pod door slides shut. A little screen above the door says 38:00 and starts counting down."
-    sd "Inside it's warm and close and very quiet, the airport reduced to a hum through the wall. Her socks have little strawberries on them. Her phone is face down by the pillow, and for once it's not lighting up."
+        sd "The napkin with the face drawn on it is propped on the stool, like a guest of honour."
+    ki "Mind the sword. MIND THE— okay. Okay. Are you alive?"
+    p "That's the third time I've hit something today."
+    ki "Third? Who else made you hit things?"
+    sd "The neon sign outside buzzes and goes a deeper pink. Through the gap in the curtain they can see a slice of the concourse: a cleaner's trolley, a closed shutter, nobody."
+    sd "Behind the curtain it's warm and close and very quiet, the airport reduced to a hum. Her socks have little strawberries on them. Her phone is face down on the beanbag, and for once it's not lighting up."
 
     ki "I turned off notifications. First time in like, two years. My manager is going to think I died."
     ki "Can I ask you something weird?"
@@ -290,38 +297,38 @@ label kiki_3:
             p "I say 'I'm good' a lot."
             ki "Me too. 'I'm good, chat!' Every day. Even the days I'm not."
             sd "She leans her head on his shoulder in the small purple dark."
-            ki "You don't have to be good in here. That's the pod rule. I just made it up."
+            ki "You don't have to be good in here. That's the curtain rule. I just made it up."
             $ point("kiki")
         "\"No. I'm exactly like this.\"":
             ki "Liar. Nobody's exactly like this. Not even me."
             ki "...That's okay. You can tell me later. Or never."
         "\"Is that why you do the bits?\"":
-            ki "Ugh. Yes. Obviously. Don't psychoanalyse me in a pod. That's a second-date thing."
+            ki "Ugh. Yes. Obviously. Don't psychoanalyse me in a changing room. That's a second-date thing."
             ki "This is a second date, isn't it. The café was the first. Oh no. We're moving so fast."
 
     if "kiki_lied" in flags:
         play sound "audio/sfx/buzz.ogg"
-        sd "His phone lights up on the mattress between them. KLARA ❤: where are you?? 💛"
+        sd "His phone lights up on the beanbag between them. KLARA ❤: where are you?? 💛"
         ki "...Who's Klara with a heart?"
         menu:
             "\"My girlfriend. I lied to you at the claw machine. I'm sorry.\"":
                 $ flags.discard("kiki_lied")
                 $ flags.add("kiki_knows")
-                sd "She's quiet for a long time. The timer says 36:41."
+                sd "She's quiet for a long time. Outside, the neon sign buzzes."
                 ki "That sucks. That really sucks, actually."
                 ki "I'm a grown woman. I still want this. I just want you to know that I hate that you lied, and I'm choosing this anyway, and that's mine, not yours."
                 p "Okay."
                 ki "Okay."
             "\"My sister.\"":
                 ki "Your sister signs off with a yellow heart."
-                ki "Get out of my pod."
+                ki "Get out of my cubicle."
                 $ mistake("kiki")
                 $ mistake("kiki")
-                sd "He gets out of her pod. He hits his head on the way."
+                sd "He gets out of her cubicle. He walks into the foam swords on the way."
                 return
     elif "kiki_knows" in flags:
         play sound "audio/sfx/buzz.ogg"
-        sd "His phone lights up on the mattress between them. KLARA ❤: where are you?? 💛"
+        sd "His phone lights up on the beanbag between them. KLARA ❤: where are you?? 💛"
         ki "Turn it over. Tonight she's your problem, not mine."
         sd "He turns it over."
         ki "I'm not going to ask about her. I just want to say one thing, and then I'm done."
@@ -351,12 +358,14 @@ label kiki_3:
     ki "I'm very smart! Everybody forgets because of the buns!"
     call klara_interrupt("kiki")
 
-    cg "The purple light. Her hair coming loose from the buns one pin at a time; she drops each pin on the shelf next to Señor Bubbles, who watches, betrayed."
+    cg "The pink neon through the curtain. Her hair coming loose from the buns one pin at a time; she drops each pin on the stool next to Señor Bubbles, who watches, betrayed."
     cg "Her puffer jacket, which takes about a minute to get out of, and which she narrates the whole way: \"there's a zip under the zip, I'm so sorry, this is a fortress, I'm a fortress.\""
-    cg "The pod is too small for anything to be graceful. They laugh the whole time: when his elbow hits the ceiling, when her sock gets caught, when the timer beeps a warning at 10:00 and she says \"oh, shut UP\" to it."
-    cg "Then they stop laughing. Her hand flat on the curved wall, her breath fogging the plastic, her voice in his ear, saying his name like a question she already knows the answer to."
-    cg "She's not loud. That's the surprise. The girl who screams at jump scares for four hundred thousand people goes completely quiet, eyes open, holding on to him like the pod is moving."
-    cg "After. Tangled on a mattress built for one, glitter on everything, the timer at 00:47. She takes a photo of their two hands, fingers laced, nothing else. \"For me. Not for chat.\""
+    cg "The beanbag is not designed for anything graceful. They laugh the whole time: when his elbow knocks a foam helmet off the rail, when her sock gets caught, when the beanbag makes a long rude noise and she says \"that was the BEANBAG\" very seriously to nobody."
+    cg "Then they stop laughing. The mirror with its lightbulbs, and the two of them in it. Her hand flat on the glass, her breath fogging it, her voice in his ear, saying his name like a question she already knows the answer to."
+    cg "She's not loud. That's the surprise. The girl who screams at jump scares for four hundred thousand people goes completely quiet, eyes open, holding on to him like the floor is moving."
+    sd "Footsteps. Heavy ones, outside the booth. A torch beam slides over the cardboard robots and stops on the curtain."
+    call guard_pass
+    cg "After. Tangled on a beanbag built for one, glitter on everything, Señor Bubbles face down on the floor where he fell. She takes a photo of their two hands, fingers laced, nothing else. \"For me. Not for chat.\""
 
     ki "Happy almost New Year."
     p "Happy almost New Year, Kiki."
@@ -370,8 +379,8 @@ label kiki_3:
             sd "She hits him with Señor Bubbles until they're both laughing again."
     ki "You still have glitter on your face. I'm not going to tell you where else."
     $ mark("glitter")
-    ki "Go. Go before the timer does the thing where it opens the door by itself. I'm going to lie here and be a normal person about this."
-    sd "As the door slides open, she's already got the phone up, recording a voice note to nobody, whispering: \"okay. okay okay okay.\""
+    ki "Go. Go before Duarte comes back for his robots. I'm going to lie here and be a normal person about this."
+    sd "As he slips out through the curtain, she's already got the phone up, recording a voice note to nobody, whispering: \"okay. okay okay okay.\""
     $ set_stage("kiki", 3)
     return
 
@@ -408,15 +417,15 @@ label kiki_chat_1:
         ki "I'm going to think it's fate. Café at seven. Don't make me look sad on camera."
     return
 
-## Between the café and the pod (stage 2): she's back on stream at the café.
+## Between the café and the booth (stage 2): she's back on stream at the café.
 label kiki_chat_2:
     if here == "gate_b12":
         ki "You're still sparkly. I can see you from across the terminal. You're like a lighthouse."
     elif "kiki_c2a" not in flags:
         $ flags.add("kiki_c2a")
         sd "Kiki, back on stream, reading comments out loud. She sees him and does a little wave below the table, where chat can't see."
-        ki "Chat says hi. Chat also says, quote, 'pod 09 at half eight, don't be late, dentist man.' I didn't tell them that. I definitely didn't."
-        chat "we know everything / pod 09 👀 / dentist man is BACK"
+        ki "Chat says hi. Chat also says, quote, 'the booth at half eight, don't be late, dentist man.' I didn't tell them that. I definitely didn't."
+        chat "we know everything / the booth 👀 / dentist man is BACK"
         ki "I'm muting you all. Not really. Kind of."
         sd "When the stream goes to an ad break, she leans over the table and says it quietly, just for him."
         ki "I keep touching my mouth. Is that weird? It's weird. Don't answer that."
@@ -435,7 +444,7 @@ label kiki_chat_2:
         ki "Twenty minutes. Or whatever. I'm not counting. I'm counting."
     return
 
-## After the pod (stage 3), or after everything else.
+## After the booth (stage 3), or after everything else.
 label kiki_chat_3:
     if "kiki_c3a" not in flags:
         $ flags.add("kiki_c3a")
@@ -461,13 +470,13 @@ label kiki_closed:
     return
 
 label kiki_not_tonight:
-    ki "Hey. I had fun. I just don't think I want to, um, do the pod thing. With you. No offence."
+    ki "Hey. I had fun. I just don't think I want to, um, do the curtain thing. With you. No offence."
     ki "Some offence. A little."
     ki "You're nice. You're just kind of... somewhere else. The whole time. I can tell. I talk to people through a screen all day, I know what it looks like when someone isn't really there."
     return
 
 label stay_kiki:
-    scene bg_nap_pods with fade
+    scene bg_popcon with fade
     play sound "audio/sfx/ping.ogg"
     pa "This is the final call for AW 318 to Lisbon. Gate B12 is now closing."
     ki "Was that our plane?"
@@ -475,7 +484,7 @@ label stay_kiki:
     ki "My panel. My costume. My four months."
     ki "...Okay this is actually kind of the best content I've ever had."
     $ clock = 24 * 60
-    sd "At five to midnight she goes live from pod 09, just her face in the purple light and his hand in the corner of the frame. Thirty thousand people count down with them from ten."
+    sd "At five to midnight she goes live from behind the curtain, just her face in the pink neon and his hand in the corner of the frame. Thirty thousand people count down with them from ten."
     chat "10 / 9 / 8 / WHO IS THE HAND / 3 / 2 / 1 / HAPPY NEW YEAR KIKI 🎆🎆🎆"
     ki "Happy New Year, chat. Happy New Year, hand."
     play sound "audio/sfx/ringtone.ogg"
@@ -483,7 +492,7 @@ label stay_kiki:
     menu:
         "Answer, and tell her the truth.":
             stop sound
-            kl "Happy New Year! Wait. Marta is screaming. Marta says you're on kikiboom's stream. In a POD. Is that your HAND?"
+            kl "Happy New Year! Wait. Marta is screaming. Marta says you're on kikiboom's stream. In a CHANGING ROOM. Is that your HAND?"
             p "Klara. I'm not on the plane. I have to tell you something. A lot of somethings."
             sd "He tells her. Kiki turns the stream off without being asked."
             kl "I was going to ask you to move to Lisbon. Happy New Year."

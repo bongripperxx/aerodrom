@@ -1,28 +1,32 @@
 ## Klara: her messages and calls, which arrive wherever you are, at the next map after their time.
 ## Answering costs time; ignoring her costs trust. What's on you (evidence) shows on a video call.
 
-## Klara writes or calls about every half hour. If you ignored her call in Ema's hotel room (story/ema.rpy),
+## Klara writes or calls about every half hour. If you ignored her call in the Skyline Lounge with Ema (story/ema.rpy),
 ## she calls more (klara_x*), she remembers, and she calls in the middle of your later scenes (klara_interrupt).
 define KLARA_EVENTS = [
+    (18 * 60 + 10, "klara_0"),
     (18 * 60 + 30, "klara_1"),
     (18 * 60 + 50, "klara_x1"),
     (19 * 60 + 5, "klara_1b"),
     (19 * 60 + 40, "klara_2"),
+    (20 * 60, "klara_2b"),
     (20 * 60 + 15, "klara_x2"),
     (20 * 60 + 45, "klara_3"),
     (21 * 60 + 15, "klara_4b"),
+    (21 * 60 + 35, "klara_4c"),
     (21 * 60 + 50, "klara_4"),
     (22 * 60 + 15, "klara_5b"),
     (22 * 60 + 40, "klara_5"),
+    (22 * 60 + 55, "klara_6"),
     ]
 
 ## Places that would be hard to explain in a selfie or on a video call.
 define SUSPICIOUS_PLACES = {
     "lounge": _("an airline lounge you don't have a ticket for"),
-    "nap_pods": _("a glowing purple sleep pod"),
+    "popcon": _("a closed convention booth full of mannequins"),
     "gate_c30": _("a dark, closed gate on the other side of the airport"),
     "bar": _("a bar"),
-    "hotel": _("a hotel room with one bed and two glasses"),
+    "skyline": _("an empty lounge wrapped in plastic sheeting, with two glasses"),
     }
 
 label klara_check:
@@ -61,6 +65,15 @@ label klara_2:
             kl "Hiii. Are you dying? You sound like you're dying."
             p "Slowly. They gave us twelve-euro vouchers. I bought a sandwich that tastes like a cardboard box that used to have a sandwich in it."
             kl "My poor baby. I made the apartment so nice for you. There are candles. Ines from upstairs lent me a projector so we can watch the fireworks from the roof on a big wall, which makes no sense, but she was so excited."
+            kl "And I bought the good olives. The big green ones you pretend not to like and then eat the whole jar of."
+            menu:
+                "\"I don't pretend. I just like them quietly.\"":
+                    kl "You like everything quietly. It's very annoying. I like things loudly."
+                "\"You didn't have to do all that.\"":
+                    kl "I know I didn't have to. That's what makes it nice, stupid."
+                "\"I miss you.\"":
+                    kl "...Say that again but slower, I'm recording it for when you annoy me."
+                    $ suspect(-1)
             if ws:
                 sd "Behind him, someone laughs. A woman. Close."
                 kl "...Who's that?"
@@ -177,7 +190,7 @@ label klara_5:
         phone "{b}Klara ❤{/b}\n[[screenshot: a café, a pink cardigan, and behind it, very clearly, you]\n...babe is that YOU"
         menu:
             "\"Ha! She asked a random guy to play a stream game. I'm famous now.\"":
-                phone "{b}Klara ❤{/b}\nLara says you were \"giving boyfriend\". Her words."
+                phone "{b}Klara ❤{/b}\nMarta says you were \"giving boyfriend\". Her words."
                 $ suspect(2)
             "\"Lots of guys have this jacket.\"":
                 phone "{b}Klara ❤{/b}\nIt's the jacket I bought you. It has my coffee stain on the sleeve."
@@ -185,7 +198,7 @@ label klara_5:
     else:
         menu:
             "\"Pink hair, two buns? Saw her at the food court.\"":
-                phone "{b}Klara ❤{/b}\nLara is SCREAMING. Get me an autograph lol"
+                phone "{b}Klara ❤{/b}\nMarta is SCREAMING. Get me an autograph lol"
             "\"Haven't seen anyone. Just sad people and croissants.\"":
                 phone "{b}Klara ❤{/b}\nsad croissant boy 🥐 almost home"
     $ phone_time = None
@@ -199,6 +212,20 @@ label klara_call_voluntary:
     p "I just wanted to hear you."
     kl "...That's the nicest thing you've said to me since October."
     sd "They talk about nothing for a quarter of an hour: her boss, the projector, the neighbour's cat who has learned to open the fridge."
+    kl "He took a whole chorizo. A whole one. He dragged it down the stairs like a fox with a chicken. Ines says he's a genius. I say he's a criminal."
+    kl "Can I ask you something? And you have to answer straight away, without thinking."
+    p "Okay."
+    kl "Are you happy? Like, right now, in general. With us."
+    menu:
+        "\"Yes.\"":
+            kl "You paused before the yes. Tiny pause. I'm an architect, I measure things."
+            kl "It's okay. I paused too, when I asked myself. Long distance is hard. It's going to be easier soon. I promise."
+        "\"I don't know. I want to be.\"":
+            kl "...Okay. Thank you for not just saying yes."
+            kl "I want you to be too. That's sort of what the question at midnight is about."
+            $ suspect(-1)
+        "\"Why are you asking?\"":
+            kl "Because Marta asked me the same thing this morning and I said yes really fast, and then I went and cleaned the bathroom for an hour."
     kl "Okay. Go. I'll see you at the bottom of the escalator with a sign that says LIAR on it. As a joke. Because you lied about boarding."
     p "Very funny."
     kl "I thought so."
@@ -330,4 +357,84 @@ label klara_interrupt(w):
             stop sound
             sd "He turns it off. The screen goes black. Somehow the black is louder."
             $ suspect(1)
+    return
+
+## 18:10 · a picture.
+label klara_0:
+    play sound "audio/sfx/buzz.ogg"
+    $ phone_time = "18:10"
+    phone "{b}Klara ❤{/b}\n[[photo: a bottle of champagne in a fridge, wearing a tiny paper party hat]\nHe's waiting for you too 🍾 Ines made him a hat"
+    menu:
+        "\"Tell him to stay cold. I'll be there.\"":
+            phone "{b}Klara ❤{/b}\nHe says he's always cold. He's a champagne. That's his whole thing 😂"
+        "Send a heart.":
+            phone "{b}Klara ❤{/b}\n💛💛💛"
+        "Leave it for later.":
+            th "Later. Everything with Klara is later."
+    $ phone_time = None
+    return
+
+## 20:00 · a voice note.
+label klara_2b:
+    play sound "audio/sfx/buzz.ogg"
+    $ phone_time = "20:00"
+    phone "{b}Klara ❤{/b}\n🎤 Voice message · 0:41"
+    menu:
+        "Listen to it":
+            kl "{dir}(voice note, a little breathless){/dir} Okay, so, update. The cat got into the fridge again. He took the chorizo. Ines chased him down the stairs in her slippers. I'm crying. I wish you were here to see it. Okay. That's it. That's the update. Bye. Love you. Bye."
+            th "Forty-one seconds of Klara laughing at a cat. I listen to it twice."
+            menu:
+                "\"Justice for the chorizo.\"":
+                    phone "{b}Klara ❤{/b}\nJUSTICE 😭 he's sleeping on it now. on the chorizo."
+                "\"I wish I was there too.\"":
+                    phone "{b}Klara ❤{/b}\nSoon 💛"
+                    $ suspect(-1)
+        "Not now":
+            th "Forty-one seconds. I don't have forty-one seconds. That's a lie. I have six hours."
+            if "ignored_bait" in flags:
+                $ suspect(1)
+    $ phone_time = None
+    return
+
+## 21:35 · she bought him something.
+label klara_4c:
+    play sound "audio/sfx/buzz.ogg"
+    $ phone_time = "21:35"
+    phone "{b}Klara ❤{/b}\ndid you eat?? 🥺 not a sandwich. FOOD."
+    phone "{b}Klara ❤{/b}\nalso I bought you socks with little codfish on them. they're under the tree. act surprised"
+    menu:
+        "\"I'll act so surprised you'll get suspicious.\"":
+            phone "{b}Klara ❤{/b}\nI'm always suspicious of you 😘 it's how I show love"
+            th "I hope that's a joke."
+        "\"I ate. Ramen. It was fine.\"":
+            phone "{b}Klara ❤{/b}\n'fine'. ok. I made bacalhau. it's in the fridge. guarded by the cat."
+        "\"You're too good to me.\"":
+            phone "{b}Klara ❤{/b}\nI know. Remember it at midnight."
+    $ phone_time = None
+    return
+
+## 22:55 · just before boarding: is he really at the gate?
+label klara_6:
+    play sound "audio/sfx/buzz.ogg"
+    $ phone_time = "22:55"
+    phone "{b}Klara ❤{/b}\nAre you at the gate?? Send me the board. I want to see the word BOARDING with my own eyes 😂"
+    if here == "gate_b12":
+        menu:
+            "Send her the board":
+                th "AW 318 · LISBON · BOARDING 23:00. I send it. She sends back eleven exclamation marks."
+                $ suspect(-1)
+            "\"I'm here. Trust me.\"":
+                phone "{b}Klara ❤{/b}\nok ok. I trust you 💛"
+    else:
+        $ where_txt = PLACES[here][0]
+        th "I'm not at the gate. I'm at [where_txt]. The board is a five-minute walk away, and she'll know if I send an old one."
+        menu:
+            "\"Walking there now. Two minutes.\"":
+                phone "{b}Klara ❤{/b}\nWalk faster 😂 I'm watching the app"
+            "Send the screenshot from the airline app instead":
+                phone "{b}Klara ❤{/b}\nThat's the app, babe. I have the app. I asked for the BOARD."
+                $ suspect(1)
+            "Don't answer":
+                $ suspect(1)
+    $ phone_time = None
     return

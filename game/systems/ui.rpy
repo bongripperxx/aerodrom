@@ -26,7 +26,7 @@ init python:
             _("Moved to Lisbon fourteen months ago for the job of her life. Has champagne in the fridge and a question for you at midnight."),
             _("Dark hair, a sunflower dress, laughing at whoever's holding the camera. Your lock screen.")),
         "ema": ("Ema Novak", 41, _("Interior architect, divorced"),
-            _("Flying to Lisbon to spend New Year's with a man she's about to dump. Booked a day room at the transit hotel the minute the delay came up."),
+            _("Flying to Lisbon to spend New Year's with a man she's about to dump. Designed the airport's new Skyline Lounge, which opens in March. She still has the key card."),
             _("Auburn waves, a cream trench coat, reading glasses on a chain, laugh lines she refuses to hide, and a way of looking at you that makes you feel twenty.")),
         "simone": ("Simone Laurent", 29, _("Brand director, champagne house"),
             _("Flying to Lisbon to run a New Year's launch party that starts without her if this plane doesn't."),

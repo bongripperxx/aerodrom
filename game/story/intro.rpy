@@ -59,6 +59,10 @@ label intro:
             $ suspect(1)
     $ phone_time = None
 
+    sd "The gate fills up with the particular despair of people who were nearly somewhere. A man phones his mother. A stag party in matching T-shirts starts singing. The gate agent hands out twelve-euro meal vouchers like a priest giving communion to people who've lost their faith."
+    agent "Twelve euros, sir. Valid in all outlets. It will buy you a sandwich, or the feeling of having been given something."
+    th "Everyone on this flight is stuck in the same glass box until midnight. Me, three hundred strangers, and the three of them."
+
     call ema_meet
 
     th "Right. Six hours. The terminal is a long glass hall with two piers and everything an airport sells to people who can't leave."

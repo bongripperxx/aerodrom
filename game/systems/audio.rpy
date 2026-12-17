@@ -20,7 +20,7 @@ define SOFT_THEMES = {"kiki": "audio/music/kiki_soft.ogg"}
 define PLACE_AMBIENCE = {
     "gate_b12": "airport", "concourse": "airport", "duty_free": "shop", "food_court": "airport",
     "cafe": "cafe", "bar": "bar_crowd", "library": "room", "terrace": "outdoor", "lounge": "hotel_bar",
-    "lounge_shower": "room", "hotel": "room", "nap_pods": "room", "gate_c30": "room", "restroom": "room",
+    "lounge_cellar": "room", "skyline": "room", "popcon": "shop", "gate_c30": "room", "restroom": "room",
     "plane": "plane", "arrivals": "airport",
     }
 define PLACE_MUSIC = {"bar": "audio/music/bar.ogg"}

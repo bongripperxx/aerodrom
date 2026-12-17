@@ -13,15 +13,27 @@ label plane:
     scene bg_plane_cabin with fade
     $ play_place("plane")
     $ music_off(2.0)
-    $ place_caption(_("AW 318 · Seat 23C"))
-    sd "The cabin smells of de-icer and someone's egg sandwich. Seat 23C, an aisle."
-    if stage["morgan"] >= 1 and not closed("morgan"):
-        sd "23D, the window, is Morgan, already reading, boots off."
+    $ mo_on = stage["morgan"] >= 1 and not closed("morgan")
+    $ ki_on = stage["kiki"] >= 1 and not closed("kiki")
+    $ si_on = stage["simone"] >= 1 and not closed("simone")
+    $ place_caption(_("AW 318 · Seat 23B"))
+    sd "The cabin smells of de-icer and someone's egg sandwich. Seat 23B. A middle seat. Of course it's a middle seat."
+    if mo_on and ki_on:
+        sd "23A, the window, is Morgan, already reading, boots off. 23C, the aisle, is Kiki, with Señor Bubbles in a seatbelt extension."
+        mo "Of course."
+        ki "Of COURSE. Hi. Hello. This is fine. This is so normal."
+        sd "He sits down between them. Nobody says anything for a long time. Kiki offers him a gummy bear. Morgan turns a page very loudly."
+        th "Two and a half hours. Two and a half hours in the middle."
+    elif mo_on:
+        sd "23A, the window, is Morgan, already reading, boots off."
         mo "Of course. Of course it's you."
-    if stage["simone"] >= 1 and not closed("simone"):
+    elif ki_on:
+        sd "23C, the aisle, is Kiki, whispering into her phone. She sees him and her whole face goes pink."
+        ki "Chat. Chat. You will not believe who's in 23B."
+    if si_on:
         sd "Up front, through the gap in the business-class curtain: a camel coat being hung up by a flight attendant who looks slightly afraid of it."
-    if stage["kiki"] >= 1 and not closed("kiki"):
-        sd "Somewhere behind him, row 31, a phone with a hundred charms on it, and a voice whispering \"chat, chat, we're MOVING.\""
+    if "ema_met" in flags:
+        sd "Row 2, on the other side of the curtain, a cream trench coat. Ema catches his eye as he passes, raises a plastic cup of cava an inch, and goes back to her crossword."
     $ clock = DEPARTURE
     sd "At 23:41 the engines go up, the snow streams sideways past the window, and the airport falls away underneath them, a long glass box full of light."
 
@@ -57,7 +69,7 @@ label mile_choose(cands):
     th "My phone buzzes in my lap."
     python:
         texts = {
-            "morgan": _("{b}Morgan{/b} (23D, right next to me, not looking at me)\nLavatory. Two minutes. Don't make me ask twice. I'm asking twice."),
+            "morgan": _("{b}Morgan{/b} (23A, right next to me, not looking at me)\nLavatory. Two minutes. Don't make me ask twice. I'm asking twice."),
             "kiki": _("{b}Kiki 💗{/b}\nok this is insane but. rear lavatory?? 2 min?? I've never and I want to say I have"),
             "simone": _("{b}Simone{/b}\nForward lavatory. Two minutes. I've told the crew I'm feeling unwell. Be convincing."),
             }
@@ -78,7 +90,7 @@ label mile_choose(cands):
         "Go to Simone" if "simone" in cands:
             call mile_simone
         "Stay in your seat":
-            th "I stay in 23C with my plastic cup and look at the dark, and for once I don't do the thing."
+            th "I stay in 23B with my plastic cup and look at the dark, and for once I don't do the thing."
             return
     if "mile_triple" not in endings_this_run:
         $ unlock_ending("mile_high")
@@ -86,48 +98,72 @@ label mile_choose(cands):
 
 
 label mile_morgan:
+    sd "Morgan closes her book on her finger, unbuckles, and steps over his knees to the aisle without a word. Her coat brushes his face. She smells of cloves and cold air."
+    sd "He counts to sixty, very slowly. At forty he gives up and follows."
     scene bg_plane_lavatory with dissolve
-    sd "Morgan gets up first. A minute later, he follows. The lock clicks. The sign outside flips to OCCUPIED."
+    sd "The rear lavatory. The door is unlocked. She's inside, leaning against the tiny sink with her arms folded, like she's been waiting for a bus."
+    mo "You counted to forty. I heard you get up."
+    p "Forty's a respectable number."
+    mo "It's an impatient number. I like it."
+    sd "The lock clicks. The sign outside flips to OCCUPIED. There is no room. There is barely room for one person and her opinions."
+    mo "Thirty-five thousand feet. Over the Bay of Biscay. On the first minute of a year I didn't want."
     mo "Say it."
-    p "Yes."
+    p "Yes. I want you. Here."
+    mo "Good. Me too. Stop if I say stop."
     cg "A space the size of a wardrobe. Her back against the tiny mirror, his hands braced on the walls, both of them trying very hard not to laugh at the vacuum flush going off next door."
+    cg "She takes her rings off again, one by one, and this time drops them into his trouser pocket. \"Same deal. Hold these.\" Her hands, bare and cold, under his shirt."
     cg "Turbulence. She grabs his shirt, and then doesn't let go of it, and the plane drops a hundred feet and neither of them notices."
+    cg "Her forehead against his. Her eyes open the whole time. \"Happy New Year,\" she says, very quietly, into the space between them, like a secret she's decided to tell only once."
     sd "Somebody knocks. Rui."
     fa "Everything all right in there?"
     mo "{dir}(perfectly calm){/dir} Fine. Air sickness. Very sick. Both of us."
+    fa "{dir}(a long pause){/dir} Of course, madam. There are bags in the seat pocket. For the sickness."
     $ set_stage("morgan", 3)
     $ mark("lipstick")
     scene bg_plane_cabin with dissolve
-    sd "Back in 23D, she opens her book. He catches her smiling at chapter twenty-one."
+    sd "Back in 23A, she opens her book. He catches her smiling at chapter twenty-three. She doesn't take her rings back until Lisbon."
     return
 
 label mile_kiki:
+    sd "Kiki's phone lights up the whole row. She types something, deletes it, types it again, and then turns to him with the face of someone about to jump off a high diving board."
+    ki "{dir}(whispering){/dir} I'm going first. Count to a hundred. No. Fifty. Thirty. Just come."
     scene bg_plane_lavatory with dissolve
-    sd "Rear lavatory. She's already inside when he knocks the knock they agreed (shave and a haircut, she insisted)."
-    ki "Okay. Okay okay okay. We're doing this. Say yes."
+    sd "Rear lavatory. She's already inside when he knocks the knock they agreed: shave and a haircut. She insisted. She opens the door on 'two bits.'"
+    ki "Okay. Okay okay okay. We're doing this. I've never done this. Nobody on my whole stream has ever done this. I asked them once. They lied."
+    ki "Say yes."
     p "Yes."
-    ki "Pineapple's still the word."
+    ki "Say it properly."
+    p "I want you, Kiki. Right here. At thirty-five thousand feet."
+    ki "Oh no, that was so good. Okay. Pineapple's still the word."
     cg "Her lilac hair flattened against the ceiling, Señor Bubbles nowhere, glitter everywhere. They laugh so hard at the tiny sink that they have to stop and start again."
-    cg "Then they don't laugh. The engines are loud enough to cover anything. That turns out to be important."
+    cg "She sits up on the edge of the little steel counter, knees either side of him, and her trainers knock the soap dispenser off the wall. Neither of them picks it up."
+    cg "Then they don't laugh. The engines are loud enough to cover anything. That turns out to be important. She buries her face in his shoulder, and the girl who narrates everything says nothing at all."
     sd "Somebody knocks. Rui."
     fa "Sir? Madam? It's been eleven minutes."
     ki "Eleven? Oh my god. Coming. I mean— we're coming out. Exiting. Bye."
     $ set_stage("kiki", 3)
     $ mark("glitter")
     scene bg_plane_cabin with dissolve
-    sd "Back in his seat, his phone buzzes: a photo of the lavatory sign, OCCUPIED, with seventeen sparkle emojis."
+    sd "Back in his seat, his phone buzzes: a photo of the lavatory sign, OCCUPIED, with seventeen sparkle emojis and the words \"MILE HIGH CLUB 🛫💗 (do NOT tell chat)\"."
     return
 
 label mile_simone:
+    sd "A message, then nothing. Then the business-class curtain twitches, and a hand with gold rings and a perfect red nail beckons once, the way you call a waiter."
     scene bg_plane_lavatory with dissolve
     sd "The forward lavatory, past the curtain, where a man in economy is not technically allowed to go. Rui looks at him. Rui looks at the curtain. Rui decides he didn't see anything."
+    sd "Simone is inside with two glasses of business-class champagne. Real glass. She has, somehow, a third glass for no reason."
+    si "Mine. I asked. They pour my house up here. I chose the wine list in May."
+    si "Here's the brief. Two and a half hours to Lisbon. Seven minutes before someone needs this lavatory. I'd like to use all seven."
     si "In words."
     p "I want you. Here. Now."
     si "Good."
     cg "Her hand over his mouth. The business-class lavatory has a real orchid in a little vase. It doesn't survive."
-    cg "Her heels on the sink, her curls brushing the ceiling, her voice in his ear giving instructions, very low and very clear."
+    cg "Her heels on the sink, her curls brushing the ceiling, her voice in his ear giving instructions, very low and very clear. He follows every one."
+    cg "The plane banks over the coast. Lisbon somewhere ahead, a city full of fireworks, a rooftop with three hundred guests and a cellist on stilts. She doesn't think about any of it. He can tell."
     sd "When she opens the door, she's perfect again. He is not."
     si "You were never here."
+    sd "She hands him the third glass on the way out."
+    si "For the walk of shame. Economy's a long way back."
     $ set_stage("simone", 3)
     $ mark("perfume")
     scene bg_plane_cabin with dissolve
@@ -136,14 +172,16 @@ label mile_simone:
 
 label mile_triple:
     th "Three messages. One plane. Two hours to Lisbon."
+    th "This is either the best idea I've ever had or the last one."
     call mile_morgan
-    sd "Twenty minutes later."
+    sd "Twenty minutes later. Morgan is reading. Kiki is not reading. Kiki is looking at him over Señor Bubbles with enormous eyes."
     call mile_kiki
-    sd "After the drinks trolley."
+    sd "After the drinks trolley. He's had a glass of water and a small packet of pretzels and he feels, somehow, like a marathon runner."
     call mile_simone
     scene bg_plane_cabin with dissolve
-    sd "Over the Bay of Biscay, Rui stops at 23C with the trolley, takes a little enamel pin from his apron pocket, and puts it on his tray without a word: a tiny pair of gold wings, and the letters MHC."
+    sd "Over the Bay of Biscay, Rui stops at 23B with the trolley, takes a little enamel pin from his apron pocket, and puts it on his tray without a word: a tiny pair of gold wings, and the letters MHC."
     fa "Three times in one flight, sir. That's a company record. We're all very tired."
+    sd "From 23A, Morgan turns a page without looking up, and the corner of her mouth moves. From 23C, a muffled scream into an axolotl."
     $ unlock_ending("mile_triple")
     return
 
@@ -201,8 +239,11 @@ label end_caught:
     if "on_stream" in flags:
         kl "Marta made me watch the clip four times. You looked happy. You haven't looked like that on FaceTime since spring."
     if "ignored_bait" in flags:
-        kl "Six o'clock. Three calls. Declined, declined, declined. You know what I did? I opened the app that shows where your phone is. The transit hotel, [player_name]. Room 12. For forty minutes."
-    kl "I've known for a while, I think. I just wanted one nice New Year first."
+        kl "Six o'clock. Three calls. Declined, declined, declined. You know what I did? I opened the app that shows where your phone is. The Skyline Lounge, [player_name]. It doesn't open till March. You were in it for forty minutes."
+    if "ema_met" in flags:
+        sd "Behind Klara, a cream trench coat goes past towards the taxis. Ema sees him, sees the sign, and keeps walking, very slowly, so she can hear."
+    kl "I've known for a while, I think. Since the summer. Your phone face down on every table. 'Dentist' calling you on a Sunday."
+    kl "I just wanted one nice New Year first."
     kl "I was going to ask you to move here. I'm not going to ask."
     sd "She hands him a bottle of champagne, still cold, a bow on it."
     kl "Happy New Year, [player_name]. Get a taxi. Not with me."
@@ -216,6 +257,13 @@ label end_got_away:
     p "Happy New Year."
     if "ignored_bait" in flags:
         kl "You still owe me an explanation for six o'clock. I'm going to get it out of you. Slowly. Over many years."
+    sd "She sniffs his collar, nose wrinkled, like a dog at a new park."
+    kl "You smell like airport. Airport and... something. Duty Free?"
+    menu:
+        "\"Some woman sprayed me with a tester. I was defenceless.\"":
+            kl "Poor baby. Assaulted by luxury."
+        "\"Six hours. I smell like everything in that building.\"":
+            kl "Mm. Shower first, then. Then the question. No. The question first. I can't wait."
     kl "Okay. The question. I've been holding it in for two weeks, I'm going to explode."
     kl "Move here. Live with me. Lisbon. Me. The neighbour's cat who opens the fridge. Say yes."
     menu:
@@ -229,7 +277,7 @@ label end_got_away:
     if had_sex("kiki"):
         phone "{b}Kiki 💗{/b}\nhappy new year!! Pop Con, day pass, my treat 💖 Señor Bubbles says hi"
     if "ema_sex" in flags:
-        phone "{b}Ema{/b}\nI left him. On the first, like a grown-up. Lisbon's a small city, darling. Room 12 was nice."
+        phone "{b}Ema{/b}\nI left him. On the first, like a grown-up. Lisbon's a small city, darling. The Skyline opens in March. I'll save you the daybed."
     if had_sex("morgan"):
         phone "{b}Morgan{/b}\nMy sister lives four streets from the address on your luggage tag. Small city. Happy New Year, liar."
     th "Lisbon is a very small city."

@@ -512,51 +512,82 @@ def lounge():
     finish(img, "lounge")
 
 
-def lounge_shower():
-    img = vgrad(W, H, [(0, (40, 36, 34)), (1, (16, 14, 14))])
+def lounge_cellar():
+    """The Aurora Lounge's champagne store: racks to the ceiling, crates, one bulb, cold."""
+    img = vgrad(W, H, [(0, (22, 24, 30)), (1, (8, 8, 12))])
     d = ImageDraw.Draw(img)
-    for y in range(0, H, 90):
-        for x in range(0, W, 90):
-            d.rectangle((x + 2, y + 2, x + 88, y + 88), fill=(58 + (x // 90 + y // 90) % 2 * 4, 54, 50))
-    rr(d, (1060, 60, 1860, 1080), 10, fill=(70, 80, 86))
-    glass = layer()
-    gd = ImageDraw.Draw(glass)
-    gd.rectangle((1080, 80, 1840, 1080), fill=(200, 220, 230, 60))
-    img.alpha_composite(glass)
-    d = ImageDraw.Draw(img)
-    d.ellipse((1380, 120, 1560, 170), fill=(190, 190, 200))
-    rr(d, (120, 520, 760, 640), 12, fill=(220, 214, 206))
-    rr(d, (200, 120, 680, 480), 20, fill=(120, 130, 136), outline=(200, 190, 170), width=6)
-    img = add_glow(img, [("ellipse", (100, 60, 800, 400), (120, 90, 50)), ("ellipse", (1200, 100, 1760, 700), (60, 60, 60))], 90)
-    steam = layer()
-    sd = ImageDraw.Draw(steam)
-    rnd = random.Random(81)
-    for _ in range(30):
-        x, y = rnd.randint(900, 1900), rnd.randint(0, 900)
-        r = rnd.randint(80, 220)
-        sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 22))
-    img.alpha_composite(steam.filter(ImageFilter.GaussianBlur(50)))
-    finish(img, "lounge_shower")
+    rnd = random.Random(83)
+    for x0 in (60, 520, 1320):
+        rr(d, (x0, 80, x0 + 420, 900), 6, fill=(34, 30, 28))
+        for y in range(110, 880, 46):
+            d.line((x0 + 10, y + 36, x0 + 410, y + 36), fill=(54, 46, 40), width=4)
+            for x in range(x0 + 20, x0 + 400, 34):
+                if rnd.random() < 0.85:
+                    d.ellipse((x, y + 8, x + 26, y + 34), fill=(24, 40, 28) if rnd.random() < 0.8 else (60, 50, 20))
+                    d.ellipse((x + 9, y + 17, x + 17, y + 25), fill=(200, 170, 90))
+    for i, (x, y) in enumerate(((980, 760), (1100, 800), (1000, 860), (1150, 880))):
+        rr(d, (x, y, x + 200, y + 120), 4, fill=(92, 70, 48), outline=(60, 44, 30), width=3)
+        d.text((x + 30, y + 44), "LAURENT & FILS", font=font(18), fill=(40, 28, 18))
+    d.line((1060, 0, 1060, 120), fill=(30, 30, 30), width=4)
+    d.ellipse((1040, 120, 1080, 160), fill=(255, 230, 170))
+    img = add_glow(img, [("ellipse", (760, -100, 1360, 520), (150, 120, 60)), ("ellipse", (900, 600, 1400, 1080), (60, 46, 24))], 80)
+    img = floor(img, 900, top=(40, 38, 40), bottom=(14, 14, 16))
+    img = sign(img, (1500, 940, 1860, 1010), "STAFF ONLY  ·  8°C", size=26, fg=(200, 220, 240), glow=False)
+    finish(img, "lounge_cellar", 0.7)
 
 
-def nap_pods():
-    img = vgrad(W, H, [(0, (14, 12, 24)), (1, (6, 6, 12))])
+def popcon():
+    """The Pop Con promo booth, closed for the night, with the cosplay curtain at the back."""
+    img = vgrad(W, H, [(0, (20, 14, 30)), (1, (8, 6, 14))])
+    img = floor(img, 820, top=(40, 30, 50), bottom=(12, 10, 18), reflections=[(960, (160, 60, 140), 300)])
     d = ImageDraw.Draw(img)
-    shapes = []
-    for row, y in enumerate((140, 520)):
-        for i in range(5):
-            x = 80 + i * 360
-            rr(d, (x, y, x + 320, y + 300), 120, fill=(40, 38, 56))
-            rr(d, (x + 30, y + 40, x + 290, y + 260), 100, fill=(30, 20, 46))
-            lit = (row, i) in ((0, 1), (1, 3), (0, 4))
-            if lit:
-                rr(d, (x + 40, y + 50, x + 280, y + 250), 96, fill=(120, 70, 160))
-                shapes.append(("ellipse", (x, y, x + 320, y + 300), (90, 40, 110)))
-            d.text((x + 140, y + 262), "%02d" % (row * 5 + i + 1), font=font(26), fill=(200, 190, 230))
-    img = add_glow(img, shapes, 50)
-    img = floor(img, 860, top=(26, 24, 38), bottom=(8, 8, 14))
-    img = sign(img, (700, 30, 1220, 100), "SLEEP POD  ·  by the hour", size=30, fg=(210, 180, 255))
-    finish(img, "nap_pods")
+    # back wall of the booth + curtain
+    rr(d, (360, 140, 1560, 820), 10, fill=(34, 26, 46))
+    for x in range(1080, 1500, 30):
+        d.rectangle((x, 220, x + 22, 820), fill=(12, 10, 16))
+    rr(d, (1140, 360, 1300, 440), 6, fill=(240, 230, 200))
+    d.text((1158, 384), "KNOCK!!", font=font(28), fill=(200, 40, 90))
+    # cardboard robots and a sword rack
+    for x, h in ((440, 420), (620, 360), (800, 460)):
+        rr(d, (x, 820 - h, x + 120, 820), 8, fill=(150, 120, 80))
+        rr(d, (x + 20, 820 - h - 90, x + 100, 820 - h), 8, fill=(170, 140, 96))
+        d.ellipse((x + 34, 820 - h - 64, x + 52, 820 - h - 46), fill=(60, 220, 255))
+        d.ellipse((x + 68, 820 - h - 64, x + 86, 820 - h - 46), fill=(60, 220, 255))
+    for i in range(6):
+        d.line((960 + i * 18, 520, 940 + i * 22, 820), fill=(200, 200, 220), width=8)
+    # rope in front
+    d.line((200, 900, 1720, 940), fill=(180, 40, 60), width=10)
+    img = neon(img, (520, 170), "SEE YOU IN LISBON", (255, 90, 200), 72)
+    img = add_glow(img, [("rect", (480, 150, 1460, 270), (140, 30, 110))], 60)
+    img = sign(img, (60, 40, 560, 110), "POP CON LISBON  ·  CLOSED", size=26, fg=(255, 160, 220))
+    finish(img, "popcon")
+
+
+def skyline():
+    """The new Skyline Lounge, finished but not open: furniture in plastic, one work lamp, the runway."""
+    img = vgrad(W, H, [(0, (24, 20, 22)), (1, (8, 7, 9))])
+    img = window_wall(img, (700, 80, W, 640), seed=111, plane_at=(1500, 0.5), mullions=4, heavy_snow=True)
+    img = floor(img, 640, top=(62, 52, 50), bottom=(20, 16, 16))
+    d = ImageDraw.Draw(img)
+    # brass bar on the left
+    rr(d, (60, 520, 640, 700), 10, fill=(120, 92, 46), outline=(200, 160, 80), width=4)
+    rr(d, (60, 700, 640, 900), 6, fill=(40, 32, 30))
+    # sofas and armchairs in their plastic
+    plastic = layer()
+    pd = ImageDraw.Draw(plastic)
+    for box in ((760, 760, 1240, 940), (1340, 780, 1600, 940), (1660, 780, 1900, 940)):
+        rr(d, box, 40, fill=(70, 50, 44))
+        pd.rounded_rectangle((box[0] - 14, box[1] - 30, box[2] + 14, box[3] + 10), 50, fill=(220, 230, 240, 70))
+    img.alpha_composite(plastic)
+    d = ImageDraw.Draw(img)
+    # the work lamp on its tripod
+    d.line((420, 360, 360, 520), fill=(40, 40, 40), width=6)
+    d.line((420, 360, 480, 520), fill=(40, 40, 40), width=6)
+    d.line((420, 200, 420, 360), fill=(40, 40, 40), width=8)
+    rr(d, (380, 160, 470, 220), 8, fill=(255, 200, 80))
+    img = add_glow(img, [("ellipse", (200, -100, 700, 400), (200, 140, 60)), ("ellipse", (100, 300, 1100, 1080), (70, 46, 20))], 90)
+    img = sign(img, (60, 40, 620, 110), "SKYLINE LOUNGE  ·  OPENING MARCH", size=26, fg=(240, 200, 150))
+    finish(img, "skyline")
 
 
 def gate_c30():
@@ -586,27 +617,6 @@ def restroom():
         d.rectangle((x - 10, 590, x + 10, 650), fill=(170, 176, 180))
     img = floor(img, 760, top=(150, 156, 160), bottom=(90, 94, 98))
     finish(img, "restroom", 0.3)
-
-
-def hotel_room():
-    img = vgrad(W, H, [(0, (34, 26, 30)), (1, (14, 10, 12))])
-    img = window_wall(img, (1180, 120, 1820, 620), seed=101, plane_at=(60, 0.5), mullions=2)
-    img = floor(img, 760, top=(60, 40, 44), bottom=(22, 14, 16))
-    d = ImageDraw.Draw(img)
-    # headboard + bed
-    rr(d, (160, 420, 1000, 640), 20, fill=(70, 46, 50))
-    rr(d, (120, 600, 1040, 900), 26, fill=(220, 214, 206))
-    rr(d, (120, 600, 1040, 680), 26, fill=(236, 232, 226))
-    rr(d, (200, 560, 440, 640), 30, fill=(248, 246, 242))
-    rr(d, (700, 560, 940, 640), 30, fill=(248, 246, 242))
-    d.polygon([(560, 700), (1040, 700), (1040, 900), (420, 900)], fill=(140, 40, 54))
-    # bedside lamp
-    rr(d, (1060, 600, 1160, 760), 10, fill=(50, 34, 30))
-    d.line((1110, 470, 1110, 600), fill=(30, 22, 20), width=6)
-    d.pieslice((1050, 420, 1170, 520), 180, 360, fill=(250, 210, 140))
-    img = add_glow(img, [("ellipse", (950, 380, 1270, 700), (160, 110, 50)), ("ellipse", (100, 500, 1100, 1000), (40, 24, 10))], 70)
-    img = sign(img, (1300, 660, 1700, 720), "Room 12  ·  Do not disturb", size=24, fg=(255, 200, 180), glow=False)
-    finish(img, "hotel_room")
 
 
 def plane_cabin():
@@ -705,11 +715,11 @@ if __name__ == "__main__":
     bar()
     terrace()
     lounge()
-    lounge_shower()
-    nap_pods()
+    lounge_cellar()
+    popcon()
+    skyline()
     gate_c30()
     restroom()
-    hotel_room()
     plane_cabin()
     plane_lavatory()
     arrivals()

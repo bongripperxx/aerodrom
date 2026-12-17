@@ -19,17 +19,17 @@ label test_perfect:
     $ player_name = "Test"
     $ test_pick = "first"
     $ flags.add("test_no_mistakes")
-    $ test_route = ["food_court", "bar", "library", "terrace", "cafe", "duty_free", "gate_c30", "nap_pods", "lounge"]
+    $ test_route = ["food_court", "bar", "library", "terrace", "cafe", "duty_free", "gate_c30", "popcon", "lounge"]
     call intro
     jump hub
 
-## Ignore Klara in Ema's room, and every time after.
+## Ignore Klara in the Skyline Lounge, and every time after.
 label test_ignore:
     $ _test_fast()
     $ player_name = "Test"
     $ test_pick = ["Answer it", "Tell her everything"]
     $ flags.add("test_no_mistakes")
-    $ test_route = ["food_court", "bar", "library", "terrace", "cafe", "duty_free", "gate_c30", "nap_pods", "lounge"]
+    $ test_route = ["food_court", "bar", "library", "terrace", "cafe", "duty_free", "gate_c30", "popcon", "lounge"]
     call intro
     jump hub
 
@@ -42,12 +42,12 @@ label test_secret:
     call intro
     jump hub
 
-## Ema's room at nine, after answering Klara at six.
+## The Skyline Lounge at nine, after answering Klara at six.
 label test_ema_later:
     $ _test_fast()
     $ player_name = "Test"
     $ test_pick = "first"
-    $ test_route = ["hotel", "restroom", "hotel"]
+    $ test_route = ["skyline", "restroom", "skyline"]
     call intro
     $ clock = 21 * 60
     jump hub

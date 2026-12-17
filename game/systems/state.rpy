@@ -43,7 +43,7 @@ define ROUTES = {
     "kiki": [
         ("food_court", START_TIME, 20 * 60, "kiki_1", 15),
         ("cafe", 19 * 60, 21 * 60 + 30, "kiki_2", 25),
-        ("nap_pods", 20 * 60 + 30, FINAL_CALL, "kiki_3", 30),
+        ("popcon", 20 * 60 + 30, FINAL_CALL, "kiki_3", 30),
         ],
     "simone": [
         ("bar", START_TIME, 20 * 60, "simone_1", 15),
@@ -63,8 +63,8 @@ define PLACES = {
     "bar":        (_("Runway Bar"), (1350, 555), "bg_bar"),
     "restroom":   (_("Restrooms"), (1640, 555), "bg_restroom"),
     "lounge":     (_("Aurora Lounge"), (1450, 285), "bg_lounge"),
-    "hotel":      (_("Transit hotel"), (1450, 420), "bg_hotel_room"),
-    "nap_pods":   (_("Sleep pods"), (1475, 735), "bg_nap_pods"),
+    "skyline":    (_("Skyline Lounge (closed)"), (1450, 420), "bg_skyline"),
+    "popcon":     (_("Pop Con booth"), (1475, 735), "bg_popcon"),
     "gate_c30":   (_("Gate C30"), (1475, 885), "bg_gate_c30"),
     }
 
@@ -74,7 +74,7 @@ define ENDINGS = [
     ("mile_triple", _("Mile High Club ★ Triple Crown"), _("All three, at 35,000 feet, one after another.")),
     ("mile_high", _("Mile High Club"), _("Midnight in the lavatory of AW 318.")),
     ("stay_morgan", _("Midnight at Gate C30"), _("You let the plane go without you. Morgan stayed.")),
-    ("stay_kiki", _("Pod 09"), _("You let the plane go without you. Kiki went live at midnight.")),
+    ("stay_kiki", _("Behind the Curtain"), _("You let the plane go without you. Kiki went live at midnight.")),
     ("stay_simone", _("After Hours"), _("You let the plane go without you. Simone opened the champagne.")),
     ("caught", _("Caught at Arrivals"), _("Klara already knew.")),
     ("got_away", _("Got Away With It"), _("Klara never found out. Your phone buzzed in the taxi.")),
@@ -204,8 +204,10 @@ init python:
     def place_locked(loc):
         if loc == "lounge" and store.stage["simone"] < 2:
             return _("Members and guests only")
-        if loc == "hotel" and "ema_met" not in store.flags:
-            return _("Guests only")
+        if loc == "skyline" and "ema_met" not in store.flags:
+            return _("Closed for renovation")
+        if loc == "popcon" and store.stage["kiki"] < 2:
+            return _("Closed for the night")
         if loc == "gate_c30" and store.stage["morgan"] < 2:
             return _("Closed for the night")
         return None
