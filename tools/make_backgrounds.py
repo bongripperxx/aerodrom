@@ -667,38 +667,251 @@ def arrivals():
     finish(img, "arrivals")
 
 
+def _rot(pts, ang, cx, cy):
+    c, s = math.cos(ang), math.sin(ang)
+    return [(cx + x * c - y * s, cy + x * s + y * c) for x, y in pts]
+
+
+def plane_top(d, cx, cy, ang, s=1.0, col=(150, 160, 200), snow=False):
+    """A parked plane seen from above. ang: the direction the nose points (radians, 0 = right)."""
+    k = s
+    body = [(46, 0), (40, -6), (-40, -6), (-48, -2), (-48, 2), (-40, 6), (40, 6)]
+    wing = [(10, -6), (-8, -52), (-18, -52), (-12, -6), (-12, 6), (-18, 52), (-8, 52), (10, 6)]
+    tail = [(-34, -4), (-46, -20), (-50, -20), (-46, -4), (-46, 4), (-50, 20), (-46, 20), (-34, 4)]
+    for shape in (wing, tail, body):
+        d.polygon(_rot([(x * k, y * k) for x, y in shape], ang, cx, cy), fill=col)
+    if snow:
+        d.polygon(_rot([(x * k, y * k) for x, y in [(30, -3), (-30, -3), (-30, 3), (30, 3)]], ang, cx, cy), fill=(220, 226, 240))
+
+
+def _thick(d, a, b, w, fill):
+    d.line((a, b), fill=fill, width=w)
+    r = w / 2
+    for (x, y) in (a, b):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=fill)
+
+
 def map_base():
-    """The floor plan behind the map screen: one long concourse with two piers."""
-    img = vgrad(W, H, [(0, (10, 12, 26)), (1, (6, 7, 16))])
+    """The map screen's floor plan: a fictional Terminal 2 drawn like a real airside map. A round central
+    atrium with a winter garden under a glass dome (shops, food, the bar), pier B out to the north-west with the
+    smokers' roof terrace, pier C to the south-east (closed for the night), a lounge level above the atrium
+    reached by escalator, security below, and the apron, taxiways and runway outside. The right-hand column is
+    left free for Klara and the phone."""
+    rnd = random.Random(7)
+    img = vgrad(W, H, [(0, (13, 16, 30)), (1, (8, 9, 20))])
     d = ImageDraw.Draw(img)
-    for x in range(0, W, 48):
-        d.line((x, 0, x, H), fill=(16, 19, 38))
-    for y in range(0, H, 48):
-        d.line((0, y, W, y), fill=(16, 19, 38))
-    # outside: runway stripe at the bottom, apron at the top
-    d.rectangle((0, 980, W, 1040), fill=(20, 22, 40))
-    for x in range(0, W, 120):
-        d.rectangle((x, 1006, x + 60, 1012), fill=(70, 74, 110))
-    body = (28, 32, 60)
-    edge = (70, 80, 140)
-    # main concourse
-    rr(d, (150, 470, 1770, 640), 40, fill=body, outline=edge, width=4)
-    # pier B (up) and pier C (down right)
-    rr(d, (330, 160, 520, 500), 40, fill=body, outline=edge, width=4)
-    rr(d, (1380, 600, 1570, 950), 40, fill=body, outline=edge, width=4)
-    rr(d, (1240, 200, 1660, 500), 40, fill=body, outline=edge, width=4)
-    d.rectangle((152, 500, 1768, 610), fill=body)
-    d.rectangle((333, 490, 517, 520), fill=body)
-    d.rectangle((1383, 600, 1567, 640), fill=body)
-    d.rectangle((1243, 480, 1657, 520), fill=body)
-    # little planes parked at the piers
-    for (px, py, ang) in ((250, 230, 0), (600, 260, 0), (1300, 820, 0), (1650, 880, 0)):
-        d.polygon([(px, py - 40), (px + 10, py - 10), (px + 60, py), (px + 10, py + 10), (px, py + 40), (px - 10, py + 10), (px - 60, py), (px - 10, py - 10)], fill=(40, 46, 80))
-    img = add_glow(img, [("rect", (150, 470, 1770, 640), (14, 16, 40))], 40)
-    d = ImageDraw.Draw(img)
-    f = font(22, bold=False)
-    for txt, xy in (("PIER B", (380, 170)), ("PIER C", (1430, 912)), ("MAIN CONCOURSE", (840, 610)), ("RUNWAY 09L", (60, 1048)), ("AIRSIDE · TERMINAL 2", (60, 40))):
-        d.text(xy, txt, font=f, fill=(80, 90, 150))
+
+    # --- outside: apron, taxiways, runway ---------------------------------------------------------------
+    for x in range(0, 1360, 64):
+        d.line((x, 0, x, H), fill=(15, 18, 34))
+    for y in range(0, H, 64):
+        d.line((0, y, 1360, y), fill=(15, 18, 34))
+    d.rectangle((0, 22, 1350, 92), fill=(22, 24, 40))                       # runway 09L/27R
+    for x in range(30, 1340, 90):
+        d.rectangle((x, 55, x + 46, 59), fill=(200, 200, 215))
+    for x in range(14, 80, 12):
+        d.rectangle((x, 30, x + 6, 84), fill=(200, 200, 215))                 # threshold stripes
+    d.text((100, 64), "09L", font=font(20), fill=(200, 200, 215), anchor="lm")
+    d.text((1260, 64), "27R", font=font(20), fill=(200, 200, 215), anchor="lm")
+    tw = (150, 128, 40)
+    d.line((0, 120, 1350, 120), fill=tw, width=2)                            # parallel taxiway
+    for x0 in (120, 640, 1180):
+        d.line((x0, 92, x0 + 40, 120), fill=tw, width=2)
+    for x, y, t in ((40, 140, "A"), (1320, 140, "A")):
+        rr(d, (x - 13, y - 13, x + 13, y + 13), 4, fill=(26, 26, 30), outline=tw, width=2)
+        d.text((x, y), t, font=font(16), fill=tw, anchor="mm")
+    # control tower
+    d.ellipse((1265, 720, 1315, 770), fill=(30, 34, 56), outline=(90, 100, 160), width=3)
+    d.ellipse((1283, 738, 1297, 752), fill=(240, 196, 109))
+    d.text((1290, 782), "TOWER", font=font(13, bold=False), fill=(90, 100, 160), anchor="mm")
+
+    # --- the terminal's shape (one mask), then glass roof, zone tints, outline ------------------------
+    hub = (450, 395, 990, 735)
+    pierB = ((600, 480), (250, 270))
+    pierC = ((900, 680), (1150, 880))
+    bgl, cgl = (250, 270, 88), (1160, 890, 80)
+    mask = Image.new("L", (W, H), 0)
+    m = ImageDraw.Draw(mask)
+    m.ellipse(hub, fill=255)
+    _thick(m, *pierB, 118, 255)
+    m.ellipse((bgl[0] - bgl[2], bgl[1] - bgl[2], bgl[0] + bgl[2], bgl[1] + bgl[2]), fill=255)   # pier B gate lounge
+    _thick(m, *pierC, 112, 255)
+    m.ellipse((cgl[0] - cgl[2], cgl[1] - cgl[2], cgl[0] + cgl[2], cgl[1] + cgl[2]), fill=255)   # pier C gate lounge
+    rr(m, (250, 590, 500, 690), 40, fill=255)                                 # west wing, quiet zone (library)
+    rr(m, (960, 490, 1225, 660), 40, fill=255)                                # east wing, the bar
+    rr(m, (640, 720, 800, 820), 20, fill=255)                                 # security hall
+    rr(m, (410, 255, 548, 340), 24, fill=255)                                 # roof terrace (pier B)
+
+    floor_col = Image.new("RGBA", (W, H), (34, 38, 70, 255))
+    fd = ImageDraw.Draw(floor_col)
+    for i in range(-H, W, 26):                                               # glass roof grid
+        fd.line((i, 0, i + H, H), fill=(40, 45, 82), width=1)
+        fd.line((i + H, 0, i, H), fill=(40, 45, 82), width=1)
+    tl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    tint = ImageDraw.Draw(tl)
+    _thick(tint, *pierB, 118, (80, 200, 190, 24))
+    tint.ellipse((bgl[0] - bgl[2], bgl[1] - bgl[2], bgl[0] + bgl[2], bgl[1] + bgl[2]), fill=(80, 200, 190, 24))
+    _thick(tint, *pierC, 112, (255, 90, 90, 18))
+    tint.ellipse((cgl[0] - cgl[2], cgl[1] - cgl[2], cgl[0] + cgl[2], cgl[1] + cgl[2]), fill=(255, 90, 90, 18))
+    tint.ellipse(hub, fill=(242, 196, 109, 26))                              # replaces the piers' ends
+    rr(tint, (410, 255, 548, 340), 24, fill=(200, 220, 255, 22))
+    floor_col = Image.alpha_composite(floor_col, tl)
+    img.paste(floor_col, (0, 0), mask)
+
+    edge = mask.filter(ImageFilter.MaxFilter(7))
+    edge = ImageChops.subtract(edge, mask)
+    glow = edge.filter(ImageFilter.GaussianBlur(6))
+    img.paste(Image.new("RGBA", (W, H), (110, 125, 210, 255)), (0, 0), glow.point(lambda p: int(p * 0.7)))
+    img.paste(Image.new("RGBA", (W, H), (120, 135, 225, 255)), (0, 0), edge)
+    d = ImageDraw.Draw(img, "RGBA")
+
+    # pier C is closed: hatching and a strip of security tape across its mouth
+    hatch = Image.new("L", (W, H), 0)
+    hd = ImageDraw.Draw(hatch)
+    for i in range(-H, W, 18):
+        hd.line((i, 0, i + H, H), fill=90, width=3)
+    cmask = Image.new("L", (W, H), 0)
+    cm = ImageDraw.Draw(cmask)
+    _thick(cm, (950, 720), pierC[1], 112, 255)
+    cm.ellipse((cgl[0] - cgl[2], cgl[1] - cgl[2], cgl[0] + cgl[2], cgl[1] + cgl[2]), fill=255)
+    hubm = Image.new("L", (W, H), 255)
+    ImageDraw.Draw(hubm).ellipse(hub, fill=0)
+    img.paste(Image.new("RGBA", (W, H), (8, 8, 16, 255)), (0, 0), ImageChops.multiply(ImageChops.multiply(hatch, cmask), hubm))
+    d = ImageDraw.Draw(img, "RGBA")
+    tape = _rot([(-70, -7), (70, -7), (70, 7), (-70, 7)], math.atan2(-(pierC[1][0] - pierC[0][0]), pierC[1][1] - pierC[0][1]) + math.pi / 2, 965, 735)
+    d.polygon(tape, fill=(240, 200, 40))
+    for j in range(-60, 70, 24):
+        seg = _rot([(j, -7), (j + 10, -7), (j + 4, 7), (j - 6, 7)], math.atan2(-(pierC[1][0] - pierC[0][0]), pierC[1][1] - pierC[0][1]) + math.pi / 2, 965, 735)
+        d.polygon(seg, fill=(20, 20, 20))
+
+    # the walkway ring round the atrium, with shop fronts along it
+    for k in range(0, 360, 6):
+        a = math.radians(k)
+        x, y = 720 + math.cos(a) * 225, 565 + math.sin(a) * 128
+        d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(150, 140, 110, 160))
+    for k in range(0, 360, 20):
+        a0, a1 = math.radians(k + 3), math.radians(k + 17)
+        pts = [(720 + math.cos(a) * 262, 565 + math.sin(a) * 160) for a in (a0, a1)] + \
+              [(720 + math.cos(a) * 240, 565 + math.sin(a) * 144) for a in (a1, a0)]
+        d.polygon(pts, fill=(60, 58, 70, 255), outline=(110, 100, 80, 255))
+
+    # winter garden under the dome in the middle of the atrium
+    cx, cy = 720, 565
+    img = add_glow(img, [("ellipse", (cx - 70, cy - 46, cx + 70, cy + 46), (30, 90, 60))], 26)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse((cx - 56, cy - 36, cx + 56, cy + 36), fill=(24, 60, 46), outline=(90, 170, 120), width=2)
+    for _ in range(40):
+        a = rnd.uniform(0, 2 * math.pi)
+        r = rnd.uniform(0, 1)
+        x, y = cx + math.cos(a) * 46 * r, cy + math.sin(a) * 28 * r
+        s = rnd.randint(5, 10)
+        d.ellipse((x - s, y - s, x + s, y + s), fill=(50 + rnd.randint(0, 40), 120 + rnd.randint(0, 60), 80, 200))
+    d.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=(240, 196, 109))
+    d.text((cx, cy + 50), "WINTER GARDEN", font=font(13, bold=False), fill=(110, 190, 140), anchor="mm")
+
+    # parked planes and jet bridges: pier B (busy), the far end of pier C (one plane, snowed in)
+    ax, ay = pierB[0]
+    bx, by = pierB[1]
+    L = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / L, (by - ay) / L
+    nx, ny = -uy, ux
+    stands = []
+    for t, side, gate in ((0.35, -1, "B10"), (0.65, -1, "B11"), (0.82, 1, "B14")):
+        px, py = ax + ux * L * t, ay + uy * L * t
+        stands.append((px + nx * side * 62, py + ny * side * 62, px + nx * side * 138, py + ny * side * 138, gate))
+    for ang_deg, gate in ((180, "B12"), (140, "B13"), (225, "B15")):
+        a = math.radians(ang_deg)
+        stands.append((bgl[0] + math.cos(a) * 86, bgl[1] + math.sin(a) * 86, bgl[0] + math.cos(a) * 166, bgl[1] + math.sin(a) * 166, gate))
+    for x0, y0, x1, y1, gate in stands:
+        ex, ey = x1 + (x1 - x0) * 0.75, y1 + (y1 - y0) * 0.75
+        d.line((x0, y0, ex, ey), fill=(150, 128, 40, 255), width=2)          # stand lead-in line
+        d.line((x0, y0, x1 - (x1 - x0) * 0.42, y1 - (y1 - y0) * 0.42), fill=(150, 160, 205), width=6)
+        ang = math.atan2(y0 - y1, x0 - x1)
+        plane_top(d, x1, y1, ang, 0.9, col=(170, 178, 215) if gate != "B12" else (242, 214, 150))
+        lx, ly = x0 + (x1 - x0) * 0.25 - math.sin(ang) * 24, y0 + (y1 - y0) * 0.25 + math.cos(ang) * 24
+        d.text((lx, ly), gate, font=font(14), fill=(120, 210, 200) if gate != "B12" else GOLD, anchor="mm")
+        if gate == "B12":
+            d.text((x1, y1 + 62), "AW 318", font=font(13), fill=GOLD, anchor="mm")
+    a = math.radians(0)
+    x0, y0 = cgl[0] + math.cos(a) * 78, cgl[1] + math.sin(a) * 78
+    x1, y1 = cgl[0] + math.cos(a) * 140, cgl[1] + math.sin(a) * 140
+    d.line((x0, y0, x1 - (x1 - x0) * 0.42, y1 - (y1 - y0) * 0.42), fill=(70, 74, 100), width=6)
+    plane_top(d, x1, y1, a + math.pi, 0.9, col=(70, 76, 104), snow=True)
+
+    # level 2: the lounges, on a mezzanine above the atrium, reached by escalator
+    lv = (860, 150, 1335, 400)
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle((lv[0] + 14, lv[1] + 18, lv[2] + 14, lv[3] + 18), 34, fill=(0, 0, 0, 150))
+    img = Image.alpha_composite(img, shadow.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(img, "RGBA")
+    rr(d, lv, 34, fill=(44, 36, 78), outline=(170, 140, 240), width=3)
+    for i in range(lv[0] + 20, lv[2] - 10, 22):
+        d.line((i, lv[1] + 6, i - 30, lv[3] - 6), fill=(52, 42, 90), width=1)
+    rr(d, lv, 34, fill=None, outline=(170, 140, 240), width=3)
+    d.text((lv[0] + 26, lv[1] + 8), "LEVEL 2  ·  LOUNGES", font=font(16), fill=(190, 165, 250))
+    # escalator from the atrium up to level 2
+    for k in range(7):
+        y = 420 - k * 6
+        x = 900 + k * 7
+        d.line((x, y, x + 24, y), fill=(190, 165, 250), width=3)
+    d.polygon([(944, 438), (952, 424), (960, 438)], fill=(190, 165, 250))
+    d.text((966, 431), "escalator", font=font(13, bold=False), fill=(190, 165, 250), anchor="lm")
+
+    # security below the atrium, and the way in from landside
+    d.text((720, 800), "SECURITY", font=font(15), fill=(150, 160, 210), anchor="mm")
+    d.line((720, 860, 720, 826), fill=(150, 160, 210), width=3)
+    d.polygon([(712, 830), (728, 830), (720, 818)], fill=(150, 160, 210))
+    d.text((720, 876), "from check-in, landside", font=font(13, bold=False), fill=(100, 110, 160), anchor="mm")
+
+    # labels for the parts of the building
+    for txt, xy, col in (("PIER B", (425, 380), (120, 210, 200)), ("THE ATRIUM", (720, 380), (242, 196, 109)),
+                         ("PIER C  ·  CLOSED FOR THE NIGHT", (900, 925), (230, 120, 110))):
+        d.text(xy, txt, font=font(15), fill=col, anchor="mm")
+
+    # snow on the apron, never on the building
+    flakes = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    fdraw = ImageDraw.Draw(flakes)
+    for _ in range(700):
+        x, y = rnd.randint(0, 1350), rnd.randint(0, H)
+        s = rnd.choice((1, 1, 2, 2, 3))
+        fdraw.ellipse((x, y, x + s, y + s), fill=(230, 236, 255, rnd.randint(60, 170)))
+    inv = mask.point(lambda p: 255 - p)
+    img.paste(flakes, (0, 0), ImageChops.multiply(flakes.split()[3], inv))
+    d = ImageDraw.Draw(img, "RGBA")
+
+    # compass and title, bottom right of the map area
+    d.text((1400, 990), "TERMINAL 2  ·  AIRSIDE  ·  DEPARTURES", font=font(18), fill=(110, 120, 180))
+    ccx, ccy = 1300, 470
+    d.ellipse((ccx - 26, ccy - 26, ccx + 26, ccy + 26), outline=(110, 120, 180), width=2)
+    d.polygon([(ccx, ccy - 22), (ccx + 7, ccy), (ccx, ccy - 4), (ccx - 7, ccy)], fill=GOLD)
+    d.polygon([(ccx, ccy + 22), (ccx + 7, ccy), (ccx, ccy + 4), (ccx - 7, ccy)], fill=(110, 120, 180))
+    d.text((ccx, ccy - 38), "N", font=font(14), fill=(110, 120, 180), anchor="mm")
+
+    # the right-hand column: a quiet strip for Klara and the phone
+    col = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(col).rectangle((1350, 0, W, H), fill=(6, 7, 16, 170))
+    img = Image.alpha_composite(img, col)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.line((1350, 0, 1350, H), fill=(40, 46, 90), width=2)
+    # map key, bottom of the right-hand column
+    kx, ky = 1400, 760
+    d.text((kx, ky), "MAP KEY", font=font(17), fill=(150, 160, 210))
+    plane_top(d, kx + 22, ky + 50, 0, 0.4, col=(242, 214, 150))
+    d.text((kx + 56, ky + 50), "AW 318 to Lisbon, gate B12", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
+    hb = Image.new("L", (40, 22), 0)
+    hdk = ImageDraw.Draw(hb)
+    for i in range(-22, 40, 7):
+        hdk.line((i, 0, i + 22, 22), fill=255, width=2)
+    rr(d, (kx + 2, ky + 78, kx + 42, ky + 100), 6, fill=(40, 30, 44))
+    img.paste(Image.new("RGBA", (40, 22), (110, 60, 70, 255)), (kx + 2, ky + 78), hb)
+    d = ImageDraw.Draw(img, "RGBA")
+    d.text((kx + 56, ky + 89), "Closed for the night", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
+    rr(d, (kx + 2, ky + 114, kx + 42, ky + 136), 6, fill=(44, 36, 78), outline=(170, 140, 240), width=2)
+    d.text((kx + 56, ky + 125), "Level 2, up the escalator", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
+    for k in range(5):
+        d.ellipse((kx + 6 + k * 8, ky + 157, kx + 10 + k * 8, ky + 161), fill=(150, 140, 110))
+    d.text((kx + 56, ky + 160), "Walking anywhere: 5 min", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
+
     MAP.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(MAP / "map_base.png")
     print("map_base")

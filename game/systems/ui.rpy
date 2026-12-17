@@ -142,7 +142,7 @@ screen airport_map():
     modal True
     add "images/map/map_base.png"
 
-    ## Time, bottom left (the top left is pier B).
+    ## Time, bottom left.
     frame:
         background Frame("gui/frame.png", 24, 24)
         xpos 36 ypos 700 padding (34, 20, 40, 22)
@@ -155,46 +155,47 @@ screen airport_map():
                 text time_left_text() size 26 color "#d8dcf0"
             text _("AW 318 to Lisbon · departs 23:40") size 20 color "#8f96b8"
 
-    ## Klara, top right.
-    frame:
-        background Frame("gui/frame.png", 24, 24)
-        xalign 1.0 xoffset -36 ypos 28 padding (34, 20, 34, 22) xsize 520
-        vbox:
-            spacing 6
-            hbox:
-                spacing 14
-                text _("Klara") size 30 color "#6fd3c7" bold True
-                text klara_mood() size 24 color "#d8dcf0" yalign 0.5
-            if evidence:
-                text _("On you:") size 20 color "#ff9a7a"
-                for e in sorted(evidence):
-                    text "· " + EVIDENCE_TEXT[e] size 20 color "#ffc2a8"
-            else:
-                text _("Nothing on you. For now.") size 20 color "#8f96b8"
+    ## The right-hand column: Klara, then the last text from each woman who has your number.
+    vbox:
+        xpos 1374 ypos 28 spacing 16
+        frame:
+            background Frame("gui/frame.png", 24, 24)
+            padding (34, 20, 34, 22) xsize 520
+            vbox:
+                spacing 6
+                hbox:
+                    spacing 14
+                    text _("Klara") size 30 color "#6fd3c7" bold True
+                    text klara_mood() size 24 color "#d8dcf0" yalign 0.5
+                if evidence:
+                    text _("On you:") size 20 color "#ff9a7a"
+                    for e in sorted(evidence):
+                        text "· " + EVIDENCE_TEXT[e] size 20 color "#ffc2a8"
+                else:
+                    text _("Nothing on you. For now.") size 20 color "#8f96b8"
+        if any(inbox[w] for w in WOMEN):
+            button:
+                xsize 520
+                padding (34, 16, 34, 18)
+                background Frame("gui/frame.png", 24, 24)
+                hover_background Frame(Transform("gui/frame.png", matrixcolor=BrightnessMatrix(0.18)), 24, 24)
+                action Show("phone_inbox_map")
+                vbox:
+                    spacing 8
+                    text _("PHONE  ·  click to read everything") size 18 color "#c8902e" bold True
+                    for w in WOMEN:
+                        if inbox[w]:
+                            $ t, body = inbox[w][-1]
+                            vbox:
+                                text t + "  " + WOMAN_NAMES[w] size 18 color WOMAN_COLORS[w] bold True substitute False
+                                text body size 18 color "#d8dcf0" substitute False
 
     for key in PLACES:
         use map_card(key)
 
-    ## Their texts, bottom middle: the last one from each woman who has your number.
-    if any(inbox[w] for w in WOMEN):
-        button:
-            xpos 470 ypos 668 xsize 760
-            padding (28, 14, 28, 16)
-            background Frame("gui/frame.png", 24, 24)
-            hover_background Frame(Transform("gui/frame.png", matrixcolor=BrightnessMatrix(0.18)), 24, 24)
-            action Show("phone_inbox_map")
-            vbox:
-                spacing 4
-                text _("PHONE  ·  click to read everything") size 18 color "#c8902e" bold True
-                for w in WOMEN:
-                    if inbox[w]:
-                        $ t, body = inbox[w][-1]
-                        $ short = body if len(body) <= 58 else body[:56] + "…"
-                        text t + "  " + WOMAN_NAMES[w] + ": " + short size 19 color WOMAN_COLORS[w] substitute False
-
     frame:
         background Frame("gui/caption.png", 30, 12)
-        xalign 0.5 yalign 1.0 yoffset -64 padding (30, 10)
+        xcenter 690 yalign 1.0 yoffset -64 padding (30, 10)
         if clock >= BOARDING:
             text _("Boarding at B12. Go to the gate to board, or stay out a little longer.") size 22 color "#ffb0a0"
         else:
@@ -207,8 +208,8 @@ screen map_card(key):
     $ is_here = (key == here)
     $ boarding_glow = (key == "gate_b12" and clock >= BOARDING)
     button:
-        xcenter pos[0] ycenter pos[1] xsize 240
-        padding (18, 10, 18, 12)
+        xcenter pos[0] ycenter pos[1] xsize 232
+        padding (16, 8, 16, 10)
         background Frame(Transform("gui/frame.png", alpha=(0.55 if lock else 0.95)), 20, 20)
         hover_background Frame(Transform("gui/frame.png", matrixcolor=BrightnessMatrix(0.18)), 20, 20)
         action (NullAction() if lock else Return(key))

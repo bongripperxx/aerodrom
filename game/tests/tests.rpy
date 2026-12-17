@@ -154,6 +154,7 @@ label test_map:
     $ rdv["morgan"] = (21 * 60, 22 * 60)
     $ inbox["morgan"] = [("18:02", "This is me. Don't save me as anything stupid."), ("20:31", RDV_TEXTS["morgan"] % "21:00")]
     $ inbox["kiki"] = [("18:30", "This is me. Don't save me as anything stupid."), ("20:30", MOVE_TEXTS["kiki"]["cafe"])]
+    $ inbox["simone"] = [("19:58", INVITE_TEXTS["simone"])]
     scene bg_terrace
     show screen clock_hud
     cg "Snow on her eyelashes. She pulls him down by his scarf, and her mouth is cold for exactly one second. Then it isn't."

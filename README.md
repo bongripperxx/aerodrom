@@ -31,6 +31,12 @@ The **Mile High Club** on the plane is the main ending; the Triple Crown (all th
 
 ## The map
 
+A fictional Terminal 2, drawn like a real airside map: a round central atrium with a winter garden under the
+dome (café, food court, Duty Free, with the bar and restrooms in the east wing and the library in the quiet west
+wing), pier B out to the north-west with gate B12 and the smokers' roof terrace, pier C to the south-east (closed
+for the night: the Pop Con booth and gate C30), the lounges on level 2 up the escalator, security below, and the
+apron, taxiways and runway outside. Klara and the phone sit in the right-hand column.
+
 | Place | Who, and when |
 |---|---|
 | Gate B12 | Home base: wait, call Klara, read your texts, board. Everyone ends up here before boarding. |

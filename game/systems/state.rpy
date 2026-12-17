@@ -64,18 +64,18 @@ define RDV_WAIT = 60
 
 ## Places on the map: name, where the card sits on the floor plan (centre), background.
 define PLACES = {
-    "gate_b12":   (_("Gate B12"), (425, 245), "bg_gate_b12"),
-    "terrace":    (_("Smokers' terrace"), (425, 395), "bg_terrace"),
-    "library":    (_("Library"), (290, 555), "bg_library"),
-    "cafe":       (_("Café Bean There"), (555, 555), "bg_cafe"),
-    "duty_free":  (_("Duty Free"), (820, 555), "bg_duty_free"),
-    "food_court": (_("Food court"), (1085, 555), "bg_food_court"),
-    "bar":        (_("Runway Bar"), (1350, 555), "bg_bar"),
-    "restroom":   (_("Restrooms"), (1640, 555), "bg_restroom"),
-    "lounge":     (_("Aurora Lounge"), (1450, 285), "bg_lounge"),
-    "skyline":    (_("Skyline Lounge (closed)"), (1450, 420), "bg_skyline"),
-    "popcon":     (_("Pop Con booth"), (1475, 735), "bg_popcon"),
-    "gate_c30":   (_("Gate C30"), (1475, 885), "bg_gate_c30"),
+    "gate_b12":   (_("Gate B12"), (250, 270), "bg_gate_b12"),
+    "terrace":    (_("Smokers' terrace"), (482, 297), "bg_terrace"),
+    "library":    (_("Library"), (365, 640), "bg_library"),
+    "cafe":       (_("Café Bean There"), (598, 476), "bg_cafe"),
+    "duty_free":  (_("Duty Free"), (720, 680), "bg_duty_free"),
+    "food_court": (_("Food court"), (845, 476), "bg_food_court"),
+    "bar":        (_("Runway Bar"), (1095, 528), "bg_bar"),
+    "restroom":   (_("Restrooms"), (1095, 624), "bg_restroom"),
+    "lounge":     (_("Aurora Lounge"), (1000, 245), "bg_lounge"),
+    "skyline":    (_("Skyline Lounge (closed)"), (1192, 332), "bg_skyline"),
+    "popcon":     (_("Pop Con booth"), (1012, 780), "bg_popcon"),
+    "gate_c30":   (_("Gate C30"), (1160, 890), "bg_gate_c30"),
     }
 
 ## Secret endings show as "· · · (secret)" in the Endings list until reached.
