@@ -1,0 +1,716 @@
+#!/usr/bin/env python3
+"""Placeholder backgrounds for Layover, drawn with Pillow: flat, soft, night-time airport.
+
+    python3 tools/make_backgrounds.py        (needs Pillow)
+
+Writes game/images/bg/bg_<place>.webp (1920x1080) and game/images/map/map_base.png.
+These stand in until real art exists: a real file with the same name replaces one, nothing else changes.
+"""
+import math
+import random
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+BG = ROOT / "game" / "images" / "bg"
+MAP = ROOT / "game" / "images" / "map"
+FONT = ROOT / "game" / "fonts" / "Lexend-SemiBold.ttf"
+FONT_REG = ROOT / "game" / "fonts" / "Lexend-Regular.ttf"
+W, H = 1920, 1080
+
+NAVY = (11, 13, 28)
+GOLD = (242, 196, 109)
+
+
+def font(size, bold=True):
+    return ImageFont.truetype(str(FONT if bold else FONT_REG), size)
+
+
+def lerp(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
+
+
+def vgrad(w, h, stops):
+    """Vertical gradient from a list of (t, colour)."""
+    img = Image.new("RGB", (1, h))
+    px = img.load()
+    for y in range(h):
+        t = y / max(1, h - 1)
+        for i in range(len(stops) - 1):
+            t0, c0 = stops[i]
+            t1, c1 = stops[i + 1]
+            if t0 <= t <= t1:
+                px[0, y] = lerp(c0, c1, (t - t0) / max(1e-6, t1 - t0))
+                break
+    return img.resize((w, h)).convert("RGBA")
+
+
+def layer():
+    return Image.new("RGBA", (W, H), (0, 0, 0, 0))
+
+
+def add_glow(img, shapes, blur, strength=1.0):
+    """shapes: list of (kind, box, colour). Drawn on a layer, blurred, added on top (screen-like)."""
+    g = Image.new("RGB", img.size, (0, 0, 0))
+    d = ImageDraw.Draw(g)
+    for kind, box, col in shapes:
+        col = tuple(int(c * strength) for c in col[:3])
+        if kind == "ellipse":
+            d.ellipse(box, fill=col)
+        elif kind == "rect":
+            d.rectangle(box, fill=col)
+        elif kind == "line":
+            d.line(box, fill=col, width=6)
+    g = g.filter(ImageFilter.GaussianBlur(blur))
+    base = img.convert("RGB")
+    out = ImageChops.add(base, g)
+    out = out.convert("RGBA")
+    return out
+
+
+def vignette(img, amount=0.55):
+    v = Image.new("L", img.size, 0)
+    d = ImageDraw.Draw(v)
+    d.ellipse((-W * 0.25, -H * 0.35, W * 1.25, H * 1.35), fill=255)
+    v = v.filter(ImageFilter.GaussianBlur(220))
+    dark = Image.new("RGBA", img.size, (5, 6, 14, 255))
+    mask = v.point(lambda p: int((255 - p) * amount))
+    img = img.copy()
+    img.paste(dark, (0, 0), mask)
+    return img
+
+
+def rr(d, box, r, fill, outline=None, width=1):
+    d.rounded_rectangle(box, r, fill=fill, outline=outline, width=width)
+
+
+def night_sky(w, h, seed=1, horizon=(56, 40, 92)):
+    rnd = random.Random(seed)
+    sky = vgrad(w, h, [(0, (6, 8, 22)), (0.6, (18, 18, 48)), (1, horizon)])
+    d = ImageDraw.Draw(sky)
+    for _ in range(int(w * h / 9000)):
+        x, y = rnd.randrange(w), rnd.randrange(int(h * 0.7))
+        a = rnd.randint(60, 200)
+        d.point((x, y), fill=(a, a, a + 30 if a < 225 else 255))
+    return sky
+
+
+def snow(img, seed=3, n=900, box=None, size=(1, 4), alpha=(80, 210)):
+    rnd = random.Random(seed)
+    x0, y0, x1, y1 = box or (0, 0, W, H)
+    s = layer()
+    d = ImageDraw.Draw(s)
+    for _ in range(n):
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        r = rnd.uniform(*size)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(235, 240, 255, rnd.randint(*alpha)))
+    s = s.filter(ImageFilter.GaussianBlur(0.8))
+    img.alpha_composite(s)
+    return img
+
+
+def plane(d, x, y, s=1.0, col=(22, 24, 44), windows=True):
+    """A side-on airliner, nose to the right, at (x, y) = bottom left of the fuselage."""
+    L, Hh = 900 * s, 110 * s
+    d.rounded_rectangle((x, y - Hh, x + L, y), int(Hh / 2), fill=col)
+    d.polygon([(x + L - 60 * s, y - Hh), (x + L + 70 * s, y - Hh * 0.45), (x + L - 40 * s, y)], fill=col)
+    d.polygon([(x + 40 * s, y - Hh + 10 * s), (x - 30 * s, y - Hh - 200 * s), (x + 60 * s, y - Hh - 200 * s), (x + 190 * s, y - Hh + 10 * s)], fill=col)
+    d.polygon([(x + 330 * s, y - 30 * s), (x + 470 * s, y + 70 * s), (x + 560 * s, y + 70 * s), (x + 520 * s, y - 30 * s)], fill=col)
+    d.rounded_rectangle((x + 420 * s, y + 10 * s, x + 560 * s, y + 60 * s), int(25 * s), fill=col)
+    if windows:
+        for i in range(26):
+            wx = x + 170 * s + i * 26 * s
+            d.ellipse((wx, y - Hh * 0.62, wx + 11 * s, y - Hh * 0.62 + 14 * s), fill=(255, 214, 150))
+    d.ellipse((x + 3 * s, y - Hh - 205 * s, x + 18 * s, y - Hh - 190 * s), fill=(255, 60, 60))
+
+
+def window_wall(img, box, seed=1, plane_at=None, runway=True, mullions=6, heavy_snow=False):
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    sky = night_sky(w, h, seed)
+    d = ImageDraw.Draw(sky)
+    # far city glow and runway lights
+    hy = int(h * 0.78)
+    d.rectangle((0, hy, w, h), fill=(16, 14, 30))
+    if runway:
+        rnd = random.Random(seed + 5)
+        for i in range(0, w, 34):
+            d.ellipse((i, hy + 10, i + 6, hy + 16), fill=(90, 140, 255))
+        for i in range(0, w, 52):
+            d.ellipse((i + 10, hy + 40, i + 18, hy + 48), fill=(255, 196, 90))
+        for _ in range(40):
+            cx = rnd.randrange(w)
+            d.ellipse((cx, hy - 6, cx + 3, hy - 3), fill=(255, 230, 180))
+    if plane_at is not None:
+        px, scale = plane_at
+        plane(d, px, hy + 30, scale)
+    img.alpha_composite(sky, (x0, y0))
+    g = add_glow(Image.new("RGBA", (w, h), (0, 0, 0, 255)), [("rect", (0, hy - 30, w, hy + 50), (60, 50, 110))], 40)
+    glow_layer = ImageChops.add(img.crop(box).convert("RGB"), g.convert("RGB")).convert("RGBA")
+    img.paste(glow_layer, (x0, y0))
+    snow(img, seed + 7, n=1500 if heavy_snow else 500, box=box, size=(1, 3.5 if heavy_snow else 2.5))
+    d = ImageDraw.Draw(img)
+    for i in range(mullions + 1):
+        mx = x0 + int(i * w / mullions)
+        d.rectangle((mx - 5, y0, mx + 5, y1), fill=(14, 15, 28))
+    d.rectangle((x0, y0 - 8, x1, y0 + 6), fill=(14, 15, 28))
+    d.rectangle((x0, y1 - 6, x1, y1 + 8), fill=(14, 15, 28))
+    return img
+
+
+def floor(img, y, top=(34, 32, 50), bottom=(14, 14, 24), reflections=()):
+    f = vgrad(W, H - y, [(0, top), (1, bottom)])
+    img.alpha_composite(f, (0, y))
+    if reflections:
+        g = Image.new("RGB", img.size, (0, 0, 0))
+        d = ImageDraw.Draw(g)
+        for x, col, wdt in reflections:
+            d.rectangle((x - wdt, y + 10, x + wdt, H), fill=col)
+        g = g.filter(ImageFilter.GaussianBlur(26))
+        img = ImageChops.add(img.convert("RGB"), g.point(lambda p: int(p * 0.35))).convert("RGBA")
+    return img
+
+
+def ceiling_lights(img, y, n=7, col=(255, 236, 200), size=(80, 18), x0=80, x1=W - 80):
+    shapes = []
+    d = ImageDraw.Draw(img)
+    for i in range(n):
+        cx = x0 + (x1 - x0) * (i + 0.5) / n
+        box = (cx - size[0], y - size[1], cx + size[0], y + size[1])
+        d.ellipse(box, fill=col)
+        shapes.append(("ellipse", (box[0] - 20, box[1] - 10, box[2] + 20, box[3] + 40), tuple(int(c * 0.6) for c in col)))
+    return add_glow(img, shapes, 40)
+
+
+def seats(d, y, x0, x1, col=(28, 30, 52), seat=70, gap=10, h=70, back=60):
+    x = x0
+    while x + seat <= x1:
+        rr(d, (x, y - back - h * 0.25, x + seat, y - h * 0.3), 14, fill=lerp(col, (0, 0, 0), 0.25))
+        rr(d, (x - 2, y - h * 0.4, x + seat + 2, y), 12, fill=col)
+        x += seat + gap
+    d.rectangle((x0, y, x - gap, y + 10), fill=lerp(col, (0, 0, 0), 0.4))
+    for lx in (x0 + 20, x - gap - 30):
+        d.rectangle((lx, y + 10, lx + 10, y + 50), fill=lerp(col, (0, 0, 0), 0.5))
+
+
+def sign(img, box, text, bg=(18, 20, 36), fg=GOLD, size=44, glow=True, sub=None):
+    d = ImageDraw.Draw(img)
+    rr(d, box, 12, fill=bg, outline=lerp(fg, bg, 0.6), width=2)
+    f = font(size)
+    tw = d.textlength(text, font=f)
+    cx = (box[0] + box[2]) / 2
+    ty = box[1] + (box[3] - box[1]) / 2 - size * 0.62 - (size * 0.4 if sub else 0)
+    d.text((cx - tw / 2, ty), text, font=f, fill=fg)
+    if sub:
+        fs = font(int(size * 0.5), bold=False)
+        sw = d.textlength(sub, font=fs)
+        d.text((cx - sw / 2, ty + size * 1.2), sub, font=fs, fill=lerp(fg, (255, 255, 255), 0.3))
+    if glow:
+        img = add_glow(img, [("rect", box, tuple(int(c * 0.35) for c in fg))], 30)
+    return img
+
+
+def neon(img, xy, text, col, size=60):
+    t = layer()
+    d = ImageDraw.Draw(t)
+    d.text(xy, text, font=font(size), fill=col + (255,))
+    blur = t.filter(ImageFilter.GaussianBlur(14))
+    img.alpha_composite(blur)
+    img.alpha_composite(blur)
+    img.alpha_composite(t)
+    return img
+
+
+def finish(img, name, vig=0.5):
+    img = vignette(img, vig)
+    BG.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").save(BG / ("bg_%s.webp" % name), quality=88)
+    print("bg_%s" % name)
+
+
+# ---------------------------------------------------------------- the places
+
+def gate_b12(fireworks=False, name="gate_b12"):
+    img = vgrad(W, H, [(0, (20, 20, 36)), (1, (12, 12, 22))])
+    img = window_wall(img, (0, 90, W, 640), seed=11, plane_at=(760, 0.95), mullions=7)
+    if fireworks:
+        rnd = random.Random(4)
+        shapes = []
+        fw = layer()
+        d = ImageDraw.Draw(fw)
+        for cx, cy, col in ((330, 230, (255, 190, 90)), (1480, 190, (255, 120, 170)), (1100, 300, (140, 200, 255))):
+            for k in range(36):
+                a = k * math.tau / 36
+                r = rnd.uniform(70, 130)
+                d.line((cx + math.cos(a) * 18, cy + math.sin(a) * 18, cx + math.cos(a) * r, cy + math.sin(a) * r), fill=col + (220,), width=3)
+            shapes.append(("ellipse", (cx - 110, cy - 110, cx + 110, cy + 110), tuple(int(c * 0.35) for c in col)))
+        img.alpha_composite(fw.filter(ImageFilter.GaussianBlur(1.2)))
+        img = add_glow(img, shapes, 50)
+    img = floor(img, 640, reflections=[(300, (60, 50, 30), 40), (1640, (60, 50, 30), 40)])
+    img = ceiling_lights(img, 40, n=6)
+    d = ImageDraw.Draw(img)
+    # gate desk on the left
+    rr(d, (90, 560, 520, 760), 18, fill=(30, 32, 56))
+    d.rectangle((90, 560, 520, 590), fill=(48, 52, 86))
+    img = sign(img, (110, 400, 500, 520), "B12", size=72, sub="LISBON  ·  AW 318")
+    # departure board on the right
+    d = ImageDraw.Draw(img)
+    rr(d, (1330, 360, 1830, 560), 14, fill=(8, 9, 18), outline=(60, 62, 90), width=3)
+    f = font(30)
+    fr = font(28, bold=False)
+    rows = [("AW 318", "LISBON", "DELAYED 23:40", (255, 176, 70)), ("KQ 211", "OSLO", "BOARDING", (120, 220, 140)),
+            ("NB 904", "PARIS", "CANCELLED", (255, 90, 90)), ("AW 122", "ROME", "22:15", (200, 205, 230))]
+    for i, (fl, city, st, col) in enumerate(rows):
+        yy = 382 + i * 42
+        d.text((1356, yy), fl, font=f, fill=(230, 230, 240))
+        d.text((1500, yy), city, font=fr, fill=(200, 205, 230))
+        d.text((1640, yy), st, font=font(24), fill=col)
+    img = add_glow(img, [("rect", (1330, 360, 1830, 560), (40, 30, 10))], 40)
+    d = ImageDraw.Draw(img)
+    seats(d, 900, 160, 1000)
+    seats(d, 1010, 700, 1800, col=(24, 26, 46), seat=86, h=86, back=74)
+    finish(img, name)
+
+
+def concourse():
+    img = vgrad(W, H, [(0, (24, 24, 44)), (0.5, (30, 28, 48)), (1, (12, 12, 22))])
+    d = ImageDraw.Draw(img)
+    vx, vy = W / 2, 470
+    # side shop fronts in perspective
+    shops = [((255, 150, 200), "DUTY FREE"), ((120, 200, 255), "PHARMACY"), ((255, 196, 100), "BEAN THERE"), ((170, 140, 255), "BOOKS")]
+    for side in (-1, 1):
+        for i, (col, name) in enumerate(shops):
+            t0, t1 = 0.12 + i * 0.2, 0.28 + i * 0.2
+            xa = vx + side * (W / 2) * (1 - t0)
+            xb = vx + side * (W / 2) * (1 - t1)
+            top_a, top_b = vy - 420 * (1 - t0), vy - 420 * (1 - t1)
+            bot_a, bot_b = vy + 520 * (1 - t0), vy + 520 * (1 - t1)
+            c = col if side == -1 else tuple(col[::-1])
+            d.polygon([(xa, top_a + 90 * (1 - t0)), (xb, top_b + 90 * (1 - t1)), (xb, bot_b), (xa, bot_a)], fill=lerp(c, (20, 20, 36), 0.72))
+            d.polygon([(xa, top_a + 40 * (1 - t0)), (xb, top_b + 40 * (1 - t1)), (xb, top_b + 90 * (1 - t1)), (xa, top_a + 90 * (1 - t0))], fill=lerp(c, (20, 20, 36), 0.25))
+    # floor
+    d.polygon([(0, H), (W, H), (vx + 60, vy + 20), (vx - 60, vy + 20)], fill=(30, 30, 46))
+    for k in range(-8, 9):
+        d.line((vx + k * 8, vy + 20, vx + k * 260, H), fill=(40, 40, 60), width=2)
+    # ceiling
+    d.polygon([(0, 0), (W, 0), (vx + 60, vy - 330), (vx - 60, vy - 330)], fill=(18, 18, 32))
+    shapes = []
+    for i in range(9):
+        t = i / 9
+        yy = vy - 330 * (1 - t) ** 0.1 * 0 - (vy - 20) * (1 - t) + 40
+        ww = 260 * (1 - t) + 10
+        box = (vx - ww, yy - 8 * (1 - t) - 2, vx + ww, yy + 8 * (1 - t) + 2)
+        d.ellipse(box, fill=(255, 240, 210))
+        shapes.append(("ellipse", box, (120, 110, 90)))
+    img = add_glow(img, shapes, 30)
+    img = sign(img, (vx - 330, 150, vx + 330, 250), "Gates B1–B20  ·  C21–C40", size=40)
+    img = sign(img, (vx - 160, 290, vx + 160, 350), "Info  ·  Toilets", size=28, fg=(200, 210, 240))
+    finish(img, "concourse")
+
+
+def cafe():
+    img = vgrad(W, H, [(0, (40, 26, 22)), (1, (16, 12, 12))])
+    img = window_wall(img, (1080, 70, 1880, 560), seed=21, mullions=4)
+    img = floor(img, 700, top=(52, 36, 30), bottom=(20, 14, 12), reflections=[(400, (90, 60, 20), 60)])
+    d = ImageDraw.Draw(img)
+    # menu board
+    rr(d, (120, 250, 700, 580), 16, fill=(24, 30, 26), outline=(90, 70, 50), width=6)
+    f, fs = font(44), font(30, bold=False)
+    d.text((160, 275), "BEAN THERE", font=f, fill=(255, 220, 160))
+    for i, (it, pr) in enumerate([("Flat white", "4.90"), ("Oat latte", "5.40"), ("Hot chocolate", "4.60"), ("Matcha (pink, why)", "5.90"), ("Croissant", "3.80")]):
+        d.text((160, 345 + i * 44), it, font=fs, fill=(230, 230, 220))
+        d.text((580, 345 + i * 44), pr, font=fs, fill=(255, 220, 160))
+    # counter + machine
+    rr(d, (60, 600, 1040, 820), 14, fill=(70, 44, 32))
+    d.rectangle((60, 600, 1040, 630), fill=(110, 78, 58))
+    rr(d, (740, 470, 1000, 600), 16, fill=(150, 150, 160))
+    rr(d, (760, 490, 980, 540), 10, fill=(60, 60, 70))
+    for i in range(3):
+        d.rectangle((790 + i * 70, 540, 810 + i * 70, 580), fill=(40, 40, 46))
+    # pendant lamps
+    shapes = []
+    for x in (260, 560, 860):
+        d.line((x, 0, x, 160), fill=(30, 20, 16), width=4)
+        d.pieslice((x - 60, 130, x + 60, 230), 180, 360, fill=(220, 160, 80))
+        shapes.append(("ellipse", (x - 110, 150, x + 110, 300), (140, 90, 30)))
+    img = add_glow(img, shapes, 60)
+    d = ImageDraw.Draw(img)
+    for x in (1200, 1560):
+        rr(d, (x - 120, 820, x + 120, 850), 12, fill=(80, 54, 40))
+        d.rectangle((x - 8, 850, x + 8, 1000), fill=(40, 28, 22))
+    finish(img, "cafe")
+
+
+def library():
+    img = vgrad(W, H, [(0, (26, 22, 36)), (1, (12, 10, 18))])
+    rnd = random.Random(31)
+    d = ImageDraw.Draw(img)
+    palette = [(120, 40, 60), (40, 70, 110), (160, 120, 60), (60, 90, 60), (90, 60, 120), (190, 170, 140), (30, 30, 40), (140, 60, 40)]
+    for sx0, sx1 in ((40, 700), (1280, 1880)):
+        rr(d, (sx0, 80, sx1, 880), 8, fill=(46, 30, 24))
+        for row in range(7):
+            yb = 180 + row * 110
+            d.rectangle((sx0 + 16, yb, sx1 - 16, yb + 12), fill=(70, 46, 34))
+            x = sx0 + 24
+            while x < sx1 - 40:
+                bw = rnd.randint(14, 34)
+                bh = rnd.randint(60, 92)
+                d.rectangle((x, yb - bh, x + bw, yb), fill=lerp(rnd.choice(palette), (0, 0, 0), rnd.uniform(0.1, 0.45)))
+                x += bw + rnd.randint(1, 4)
+    img = window_wall(img, (740, 120, 1240, 640), seed=33, mullions=2)
+    img = floor(img, 860, top=(48, 30, 36), bottom=(18, 12, 16))
+    d = ImageDraw.Draw(img)
+    # rug + armchairs
+    d.ellipse((520, 880, 1400, 1060), fill=(80, 30, 40))
+    for cx in (640, 1280):
+        rr(d, (cx - 130, 740, cx + 130, 900), 40, fill=(110, 40, 50))
+        rr(d, (cx - 100, 800, cx + 100, 920), 30, fill=(130, 50, 60))
+    # reading lamp
+    d.line((960, 620, 960, 900), fill=(40, 30, 20), width=8)
+    d.pieslice((890, 560, 1030, 680), 180, 360, fill=(240, 200, 130))
+    img = add_glow(img, [("ellipse", (820, 560, 1100, 820), (150, 110, 50)), ("ellipse", (500, 850, 1420, 1060), (60, 40, 20))], 70)
+    img = sign(img, (790, 40, 1190, 110), "QUIET ZONE  ·  LIBRARY", size=30, fg=(220, 200, 255))
+    finish(img, "library")
+
+
+def duty_free():
+    img = vgrad(W, H, [(0, (40, 34, 46)), (1, (20, 16, 24))])
+    rnd = random.Random(41)
+    d = ImageDraw.Draw(img)
+    for bx0, bx1, base in ((60, 860, (255, 200, 120)), (1060, 1860, (255, 150, 200))):
+        rr(d, (bx0, 140, bx1, 860), 10, fill=(236, 230, 236))
+        rr(d, (bx0 + 14, 154, bx1 - 14, 846), 8, fill=(56, 48, 60))
+        for row in range(4):
+            yb = 320 + row * 170
+            d.rectangle((bx0 + 14, yb, bx1 - 14, yb + 10), fill=(230, 220, 230))
+            x = bx0 + 30
+            while x < bx1 - 60:
+                bw = rnd.randint(30, 50)
+                bh = rnd.randint(70, 140)
+                col = lerp(base, (rnd.randint(40, 255), rnd.randint(40, 200), rnd.randint(40, 200)), 0.5)
+                rr(d, (x, yb - bh, x + bw, yb), 10, fill=col)
+                d.rectangle((x + bw / 2 - 6, yb - bh - 18, x + bw / 2 + 6, yb - bh), fill=(40, 40, 40))
+                x += bw + rnd.randint(10, 22)
+    img = add_glow(img, [("rect", (60, 140, 860, 860), (70, 50, 30)), ("rect", (1060, 140, 1860, 860), (70, 30, 50))], 60)
+    img = floor(img, 860, top=(230, 226, 232), bottom=(150, 146, 156))
+    d = ImageDraw.Draw(img)
+    rr(d, (720, 760, 1200, 900), 16, fill=(30, 26, 36))
+    d.rectangle((720, 760, 1200, 784), fill=GOLD)
+    img = sign(img, (700, 30, 1220, 120), "DUTY FREE", size=56, bg=(26, 22, 30))
+    finish(img, "duty_free", 0.35)
+
+
+def food_court():
+    img = vgrad(W, H, [(0, (22, 18, 34)), (1, (12, 10, 20))])
+    d = ImageDraw.Draw(img)
+    for x0, col in ((60, (255, 90, 90)), (680, (255, 200, 80)), (1300, (90, 200, 255))):
+        rr(d, (x0, 160, x0 + 560, 560), 10, fill=lerp(col, (16, 14, 26), 0.82))
+        rr(d, (x0 + 20, 420, x0 + 540, 560), 8, fill=lerp(col, (16, 14, 26), 0.6))
+    img = neon(img, (150, 210), "RAMEN 24h", (255, 110, 110), 70)
+    img = neon(img, (760, 210), "BURGER LAB", (255, 210, 90), 70)
+    img = neon(img, (1380, 210), "POKE·POKE", (110, 210, 255), 70)
+    img = floor(img, 640, top=(40, 34, 54), bottom=(16, 14, 24), reflections=[(340, (90, 30, 30), 50), (960, (90, 70, 20), 50), (1580, (20, 60, 90), 50)])
+    d = ImageDraw.Draw(img)
+    # claw machine
+    rr(d, (1540, 470, 1860, 1050), 24, fill=(255, 140, 200))
+    rr(d, (1570, 520, 1830, 820), 14, fill=(60, 40, 80))
+    rnd = random.Random(43)
+    for _ in range(18):
+        x, y = rnd.randint(1585, 1800), rnd.randint(700, 790)
+        d.ellipse((x, y, x + 34, y + 30), fill=rnd.choice([(255, 200, 220), (180, 230, 255), (255, 240, 160), (200, 255, 200)]))
+    d.line((1700, 520, 1700, 640), fill=(220, 220, 220), width=4)
+    d.arc((1670, 630, 1730, 690), 0, 180, fill=(220, 220, 220), width=5)
+    rr(d, (1590, 850, 1810, 930), 12, fill=(200, 90, 150))
+    img = add_glow(img, [("rect", (1540, 470, 1860, 1050), (110, 40, 80))], 50)
+    d = ImageDraw.Draw(img)
+    for x in (200, 560, 920, 1280):
+        rr(d, (x - 130, 860, x + 130, 890), 12, fill=(70, 64, 90))
+        d.rectangle((x - 8, 890, x + 8, 1040), fill=(30, 28, 40))
+    finish(img, "food_court")
+
+
+def bar():
+    img = vgrad(W, H, [(0, (16, 14, 26)), (1, (8, 8, 14))])
+    img = window_wall(img, (1220, 80, 1890, 600), seed=51, plane_at=(80, 0.55), mullions=3)
+    d = ImageDraw.Draw(img)
+    rr(d, (40, 80, 1160, 620), 10, fill=(40, 26, 20))
+    rnd = random.Random(53)
+    for row in range(3):
+        yb = 250 + row * 150
+        d.rectangle((60, yb, 1140, yb + 8), fill=(120, 90, 60))
+        x = 80
+        while x < 1100:
+            bw = rnd.randint(26, 40)
+            bh = rnd.randint(70, 120)
+            col = rnd.choice([(120, 70, 30), (60, 90, 50), (150, 120, 60), (90, 40, 50), (200, 200, 210)])
+            rr(d, (x, yb - bh, x + bw, yb), 8, fill=col)
+            d.rectangle((x + bw / 2 - 5, yb - bh - 16, x + bw / 2 + 5, yb - bh), fill=(30, 30, 30))
+            x += bw + rnd.randint(8, 18)
+    img = add_glow(img, [("rect", (40, 610, 1160, 640), (40, 120, 200)), ("rect", (40, 80, 1160, 620), (50, 30, 10))], 40)
+    img = floor(img, 860, top=(30, 22, 22), bottom=(10, 8, 10))
+    d = ImageDraw.Draw(img)
+    rr(d, (0, 680, 1300, 880), 10, fill=(64, 36, 26))
+    d.rectangle((0, 680, 1300, 712), fill=(110, 70, 46))
+    for x in (180, 480, 780, 1080):
+        d.ellipse((x - 70, 880, x + 70, 920), fill=(30, 22, 20))
+        d.rectangle((x - 6, 910, x + 6, 1060), fill=(24, 18, 16))
+    img = neon(img, (1330, 612), "RUNWAY BAR", (110, 190, 255), 52)
+    finish(img, "bar")
+
+
+def terrace():
+    img = night_sky(W, H, seed=61, horizon=(70, 50, 100))
+    d = ImageDraw.Draw(img)
+    hy = 640
+    d.rectangle((0, hy, W, H), fill=(18, 18, 30))
+    for i in range(0, W, 40):
+        d.ellipse((i, hy + 20, i + 7, hy + 27), fill=(90, 140, 255))
+    for i in range(0, W, 70):
+        d.ellipse((i + 20, hy + 70, i + 29, hy + 79), fill=(255, 190, 90))
+    plane(d, 1180, hy - 210, 0.35, col=(30, 30, 50))
+    img = add_glow(img, [("rect", (0, hy - 20, W, hy + 90), (50, 50, 90)), ("ellipse", (1450, hy - 330, 1550, hy - 270), (90, 20, 20))], 40)
+    d = ImageDraw.Draw(img)
+    # glass fence + concrete floor
+    d.rectangle((0, 760, W, H), fill=(38, 38, 48))
+    fence = layer()
+    fd = ImageDraw.Draw(fence)
+    fd.rectangle((0, 560, W, 780), fill=(170, 200, 230, 40))
+    for x in range(0, W, 320):
+        fd.rectangle((x, 540, x + 14, 790), fill=(60, 64, 80, 255))
+    fd.rectangle((0, 540, W, 556), fill=(70, 74, 90, 255))
+    img.alpha_composite(fence)
+    d = ImageDraw.Draw(img)
+    # heat lamp + ashtray
+    d.rectangle((330, 300, 346, 900), fill=(50, 50, 60))
+    d.polygon([(250, 300), (430, 300), (380, 250), (300, 250)], fill=(60, 60, 70))
+    rr(d, (1500, 790, 1560, 960), 12, fill=(80, 84, 96))
+    img = add_glow(img, [("ellipse", (180, 260, 500, 560), (200, 80, 20)), ("ellipse", (150, 700, 560, 1000), (80, 30, 10))], 60)
+    img = snow(img, 63, n=2200, size=(1, 4))
+    img = sign(img, (60, 40, 560, 110), "SMOKING AREA  ·  OUTDOOR", size=28, fg=(200, 220, 240))
+    finish(img, "terrace")
+
+
+def lounge():
+    img = vgrad(W, H, [(0, (18, 28, 34)), (1, (8, 12, 16))])
+    img = window_wall(img, (0, 60, W, 600), seed=71, plane_at=(1100, 0.6), mullions=5)
+    img = floor(img, 600, top=(40, 40, 44), bottom=(14, 14, 18))
+    d = ImageDraw.Draw(img)
+    # fireplace
+    rr(d, (120, 640, 620, 860), 14, fill=(26, 26, 30))
+    rr(d, (160, 690, 580, 820), 10, fill=(16, 14, 14))
+    img = add_glow(img, [("ellipse", (200, 720, 540, 840), (255, 140, 40)), ("ellipse", (100, 600, 660, 980), (90, 50, 20))], 40)
+    d = ImageDraw.Draw(img)
+    for x0 in (760, 1340):
+        rr(d, (x0, 800, x0 + 460, 960), 40, fill=(30, 70, 76))
+        rr(d, (x0 + 20, 740, x0 + 440, 840), 30, fill=(38, 86, 92))
+    # champagne bar
+    rr(d, (1500, 600, 1880, 720), 10, fill=(40, 36, 30))
+    for i in range(6):
+        d.polygon([(1530 + i * 55, 560), (1550 + i * 55, 560), (1544 + i * 55, 600), (1536 + i * 55, 600)], fill=(250, 220, 140))
+    img = sign(img, (760, 20, 1160, 90), "AURORA LOUNGE", size=34, fg=(160, 230, 220))
+    finish(img, "lounge")
+
+
+def lounge_shower():
+    img = vgrad(W, H, [(0, (40, 36, 34)), (1, (16, 14, 14))])
+    d = ImageDraw.Draw(img)
+    for y in range(0, H, 90):
+        for x in range(0, W, 90):
+            d.rectangle((x + 2, y + 2, x + 88, y + 88), fill=(58 + (x // 90 + y // 90) % 2 * 4, 54, 50))
+    rr(d, (1060, 60, 1860, 1080), 10, fill=(70, 80, 86))
+    glass = layer()
+    gd = ImageDraw.Draw(glass)
+    gd.rectangle((1080, 80, 1840, 1080), fill=(200, 220, 230, 60))
+    img.alpha_composite(glass)
+    d = ImageDraw.Draw(img)
+    d.ellipse((1380, 120, 1560, 170), fill=(190, 190, 200))
+    rr(d, (120, 520, 760, 640), 12, fill=(220, 214, 206))
+    rr(d, (200, 120, 680, 480), 20, fill=(120, 130, 136), outline=(200, 190, 170), width=6)
+    img = add_glow(img, [("ellipse", (100, 60, 800, 400), (120, 90, 50)), ("ellipse", (1200, 100, 1760, 700), (60, 60, 60))], 90)
+    steam = layer()
+    sd = ImageDraw.Draw(steam)
+    rnd = random.Random(81)
+    for _ in range(30):
+        x, y = rnd.randint(900, 1900), rnd.randint(0, 900)
+        r = rnd.randint(80, 220)
+        sd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 22))
+    img.alpha_composite(steam.filter(ImageFilter.GaussianBlur(50)))
+    finish(img, "lounge_shower")
+
+
+def nap_pods():
+    img = vgrad(W, H, [(0, (14, 12, 24)), (1, (6, 6, 12))])
+    d = ImageDraw.Draw(img)
+    shapes = []
+    for row, y in enumerate((140, 520)):
+        for i in range(5):
+            x = 80 + i * 360
+            rr(d, (x, y, x + 320, y + 300), 120, fill=(40, 38, 56))
+            rr(d, (x + 30, y + 40, x + 290, y + 260), 100, fill=(30, 20, 46))
+            lit = (row, i) in ((0, 1), (1, 3), (0, 4))
+            if lit:
+                rr(d, (x + 40, y + 50, x + 280, y + 250), 96, fill=(120, 70, 160))
+                shapes.append(("ellipse", (x, y, x + 320, y + 300), (90, 40, 110)))
+            d.text((x + 140, y + 262), "%02d" % (row * 5 + i + 1), font=font(26), fill=(200, 190, 230))
+    img = add_glow(img, shapes, 50)
+    img = floor(img, 860, top=(26, 24, 38), bottom=(8, 8, 14))
+    img = sign(img, (700, 30, 1220, 100), "SLEEP POD  ·  by the hour", size=30, fg=(210, 180, 255))
+    finish(img, "nap_pods")
+
+
+def gate_c30():
+    img = vgrad(W, H, [(0, (8, 10, 20)), (1, (4, 5, 10))])
+    img = window_wall(img, (0, 80, W, 660), seed=91, plane_at=(1240, 0.4), mullions=8, heavy_snow=True)
+    dark = Image.new("RGBA", img.size, (0, 0, 20, 110))
+    img.alpha_composite(dark)
+    img = floor(img, 660, top=(18, 22, 36), bottom=(6, 6, 12), reflections=[(900, (40, 60, 110), 280)])
+    d = ImageDraw.Draw(img)
+    seats(d, 880, 100, 900, col=(18, 20, 34))
+    seats(d, 1020, 1000, 1880, col=(16, 18, 30), seat=86, h=86, back=74)
+    img = sign(img, (1400, 420, 1820, 520), "C30  ·  CLOSED", size=44, fg=(255, 90, 90))
+    img = add_glow(img, [("rect", (60, 700, 140, 730), (0, 160, 60))], 20)
+    finish(img, "gate_c30", 0.7)
+
+
+def restroom():
+    img = vgrad(W, H, [(0, (200, 210, 214)), (1, (120, 128, 134))])
+    d = ImageDraw.Draw(img)
+    for y in range(0, 620, 60):
+        for x in range(0, W, 60):
+            d.rectangle((x + 1, y + 1, x + 59, y + 59), fill=(186, 196, 202))
+    rr(d, (200, 120, 1720, 520), 8, fill=(140, 160, 172), outline=(220, 226, 230), width=8)
+    d.rectangle((0, 620, W, 760), fill=(230, 232, 234))
+    for x in (420, 960, 1500):
+        d.ellipse((x - 120, 650, x + 120, 730), fill=(250, 250, 252))
+        d.rectangle((x - 10, 590, x + 10, 650), fill=(170, 176, 180))
+    img = floor(img, 760, top=(150, 156, 160), bottom=(90, 94, 98))
+    finish(img, "restroom", 0.3)
+
+
+def hotel_room():
+    img = vgrad(W, H, [(0, (34, 26, 30)), (1, (14, 10, 12))])
+    img = window_wall(img, (1180, 120, 1820, 620), seed=101, plane_at=(60, 0.5), mullions=2)
+    img = floor(img, 760, top=(60, 40, 44), bottom=(22, 14, 16))
+    d = ImageDraw.Draw(img)
+    # headboard + bed
+    rr(d, (160, 420, 1000, 640), 20, fill=(70, 46, 50))
+    rr(d, (120, 600, 1040, 900), 26, fill=(220, 214, 206))
+    rr(d, (120, 600, 1040, 680), 26, fill=(236, 232, 226))
+    rr(d, (200, 560, 440, 640), 30, fill=(248, 246, 242))
+    rr(d, (700, 560, 940, 640), 30, fill=(248, 246, 242))
+    d.polygon([(560, 700), (1040, 700), (1040, 900), (420, 900)], fill=(140, 40, 54))
+    # bedside lamp
+    rr(d, (1060, 600, 1160, 760), 10, fill=(50, 34, 30))
+    d.line((1110, 470, 1110, 600), fill=(30, 22, 20), width=6)
+    d.pieslice((1050, 420, 1170, 520), 180, 360, fill=(250, 210, 140))
+    img = add_glow(img, [("ellipse", (950, 380, 1270, 700), (160, 110, 50)), ("ellipse", (100, 500, 1100, 1000), (40, 24, 10))], 70)
+    img = sign(img, (1300, 660, 1700, 720), "Room 12  ·  Do not disturb", size=24, fg=(255, 200, 180), glow=False)
+    finish(img, "hotel_room")
+
+
+def plane_cabin():
+    img = vgrad(W, H, [(0, (20, 22, 46)), (1, (8, 8, 18))])
+    d = ImageDraw.Draw(img)
+    vx, vy = W / 2, 420
+    d.polygon([(0, 0), (W, 0), (vx + 140, vy - 120), (vx - 140, vy - 120)], fill=(36, 38, 60))
+    d.polygon([(0, 0), (vx - 140, vy - 120), (vx - 160, vy + 40), (0, 420)], fill=(48, 50, 76))
+    d.polygon([(W, 0), (vx + 140, vy - 120), (vx + 160, vy + 40), (W, 420)], fill=(48, 50, 76))
+    d.polygon([(560, H), (W - 560, H), (vx + 50, vy + 60), (vx - 50, vy + 60)], fill=(40, 36, 70))
+    for i in range(7):
+        t = (i / 7) ** 1.6
+        s = 1 - t * 0.85
+        for side in (-1, 1):
+            cx = vx + side * (520 * s + 60)
+            y = vy + 60 + 560 * s
+            wdt, hh = 440 * s, 420 * s
+            rr(d, (cx - wdt / 2, y - hh, cx + wdt / 2, y), int(40 * s) + 2, fill=lerp((34, 40, 90), (18, 18, 36), t))
+            rr(d, (cx - wdt / 2 + 10 * s, y - hh - 30 * s, cx + wdt / 2 - 10 * s, y - hh + 80 * s), int(20 * s) + 2, fill=(230, 230, 236) if i % 2 == 0 else (210, 210, 220))
+    shapes = [("line", (vx - 140, vy - 116, 0, 4), (60, 70, 160)), ("line", (vx + 140, vy - 116, W, 4), (60, 70, 160))]
+    img = add_glow(img, shapes, 20)
+    img = sign(img, (vx - 90, vy - 100, vx + 90, vy - 50), "EXIT", size=26, fg=(120, 255, 140))
+    finish(img, "plane_cabin")
+
+
+def plane_lavatory():
+    img = vgrad(W, H, [(0, (70, 60, 50)), (1, (30, 26, 24))])
+    d = ImageDraw.Draw(img)
+    rr(d, (560, 80, 1360, 560), 16, fill=(110, 120, 126), outline=(180, 180, 180), width=8)
+    rr(d, (520, 640, 1400, 820), 30, fill=(210, 206, 200))
+    d.ellipse((800, 660, 1120, 760), fill=(160, 160, 166))
+    img = add_glow(img, [("ellipse", (600, -60, 1320, 260), (160, 120, 60))], 70)
+    img = sign(img, (1500, 120, 1820, 200), "OCCUPIED", size=34, fg=(255, 110, 110))
+    img = sign(img, (100, 120, 440, 200), "No smoking", size=26, fg=(230, 230, 230), glow=False)
+    finish(img, "plane_lavatory")
+
+
+def arrivals():
+    img = vgrad(W, H, [(0, (22, 26, 40)), (1, (12, 12, 20))])
+    d = ImageDraw.Draw(img)
+    img = ceiling_lights(img, 60, n=8, col=(240, 245, 255))
+    img = floor(img, 700, top=(60, 62, 76), bottom=(20, 20, 28), reflections=[(960, (60, 60, 70), 300)])
+    d = ImageDraw.Draw(img)
+    rr(d, (560, 220, 1360, 700), 20, fill=(30, 34, 50))
+    rr(d, (600, 260, 1320, 700), 12, fill=(80, 90, 120))
+    d.rectangle((0, 820, W, 860), fill=(170, 170, 180))
+    img = sign(img, (560, 100, 1360, 190), "CHEGADAS  ·  ARRIVALS", size=44, fg=(255, 220, 120))
+    finish(img, "arrivals")
+
+
+def map_base():
+    """The floor plan behind the map screen: one long concourse with two piers."""
+    img = vgrad(W, H, [(0, (10, 12, 26)), (1, (6, 7, 16))])
+    d = ImageDraw.Draw(img)
+    for x in range(0, W, 48):
+        d.line((x, 0, x, H), fill=(16, 19, 38))
+    for y in range(0, H, 48):
+        d.line((0, y, W, y), fill=(16, 19, 38))
+    # outside: runway stripe at the bottom, apron at the top
+    d.rectangle((0, 980, W, 1040), fill=(20, 22, 40))
+    for x in range(0, W, 120):
+        d.rectangle((x, 1006, x + 60, 1012), fill=(70, 74, 110))
+    body = (28, 32, 60)
+    edge = (70, 80, 140)
+    # main concourse
+    rr(d, (150, 470, 1770, 640), 40, fill=body, outline=edge, width=4)
+    # pier B (up) and pier C (down right)
+    rr(d, (330, 160, 520, 500), 40, fill=body, outline=edge, width=4)
+    rr(d, (1380, 600, 1570, 950), 40, fill=body, outline=edge, width=4)
+    rr(d, (1240, 200, 1660, 500), 40, fill=body, outline=edge, width=4)
+    d.rectangle((152, 500, 1768, 610), fill=body)
+    d.rectangle((333, 490, 517, 520), fill=body)
+    d.rectangle((1383, 600, 1567, 640), fill=body)
+    d.rectangle((1243, 480, 1657, 520), fill=body)
+    # little planes parked at the piers
+    for (px, py, ang) in ((250, 230, 0), (600, 260, 0), (1300, 820, 0), (1650, 880, 0)):
+        d.polygon([(px, py - 40), (px + 10, py - 10), (px + 60, py), (px + 10, py + 10), (px, py + 40), (px - 10, py + 10), (px - 60, py), (px - 10, py - 10)], fill=(40, 46, 80))
+    img = add_glow(img, [("rect", (150, 470, 1770, 640), (14, 16, 40))], 40)
+    d = ImageDraw.Draw(img)
+    f = font(22, bold=False)
+    for txt, xy in (("PIER B", (380, 170)), ("PIER C", (1430, 912)), ("MAIN CONCOURSE", (840, 610)), ("RUNWAY 09L", (60, 1048)), ("AIRSIDE · TERMINAL 2", (60, 40))):
+        d.text(xy, txt, font=f, fill=(80, 90, 150))
+    MAP.mkdir(parents=True, exist_ok=True)
+    img.convert("RGB").save(MAP / "map_base.png")
+    print("map_base")
+
+
+if __name__ == "__main__":
+    gate_b12()
+    gate_b12(fireworks=True, name="title")
+    concourse()
+    cafe()
+    library()
+    duty_free()
+    food_court()
+    bar()
+    terrace()
+    lounge()
+    lounge_shower()
+    nap_pods()
+    gate_c30()
+    restroom()
+    hotel_room()
+    plane_cabin()
+    plane_lavatory()
+    arrivals()
+    map_base()

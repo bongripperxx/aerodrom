@@ -1,1 +1,123 @@
-# aerodrom
+# Layover
+
+**An 18+ visual novel.** Adults only: sexual content, cheating, strong language. Every character in a sexual role
+is an adult and says so on screen (Kiki 25, Morgan 27, Klara 28, Simone 29, Ema 41).
+
+> 31 December, 17:40, gate B12. [Luka] (29, renameable) sells scheduling software to dentists and is flying to
+> Lisbon to see Klara, his girlfriend of four years, for New Year's. She moved there fourteen months ago. He has been
+> cheating on her for about thirteen of them. Then flight AW 318 is delayed to 23:40, and he has six hours in an
+> airport with three women who are all stuck on the same plane, and Ema, 41, who has a day room at the transit hotel.
+
+Version 0.1: the whole story plays from the gate to ten endings, with placeholder pictures and no character art.
+
+## The game in one breath
+
+A map of the terminal and a clock. Every place you go and everything you do costs minutes; boarding starts at
+23:00 and the gate closes at 23:20. Each woman has three scenes (meet, heat, sex) at three places, and each scene
+is only possible in its time window. Klara texts and calls about every half hour, and whatever is still on you
+(lipstick, glitter, perfume) is what she sees.
+
+**The bait.** Ten minutes in, Ema sits down next to you with two cups of airport wine and takes you to Room 12 of
+the transit hotel. Just as it's about to happen, Klara calls. Answer, and the moment's gone (Ema says come back
+after nine). Ignore it, and it happens, and Klara doesn't forget: she calls more often, she calls in the middle of
+your later scenes, and at arrivals she knows where your phone was at six.
+
+The **Mile High Club** on the plane is the main ending; the Triple Crown (all three) is the perfect run.
+
+## The map
+
+| Place | Who, and when |
+|---|---|
+| Gate B12 | Home base: wait, call Klara, board. Whoever missed her moment or is done with you sits here. |
+| Library | **Morgan** meets you (until 20:30) |
+| Smokers' terrace | **Morgan**: the kiss (19:00 to 22:00) |
+| Gate C30 (closed wing) | **Morgan**: sex (from 20:30, unlocked by the kiss) |
+| Food court | **Kiki** meets you at the claw machine (until 20:00) |
+| Café Bean There | **Kiki** live on stream, then the kiss (19:00 to 21:30) |
+| Sleep pods | **Kiki**: sex in pod 09 (from 20:30) |
+| Runway Bar | **Simone** meets you (until 20:00) |
+| Duty Free | **Simone**: perfume, then the kiss (19:00 to 21:30) |
+| Aurora Lounge | **Simone**: sex in the shower suite (from 20:30, unlocked by her guest pass) |
+| Transit hotel | **Ema**: Room 12, after nine, if it didn't happen at six |
+| Restrooms | Wash off the evidence (10 min) |
+
+Walking costs 5 minutes. A meeting takes 15, a kiss 25, sex 30, a chat 10. All three women fit in one evening
+only if you plan it, and only if you don't spend too long on the phone with Klara.
+
+## Rules of the routes
+
+- **Points and mistakes.** A good answer is a point (♥ +1), a bad one a mistake; two mistakes and she's done with
+  you. Sex needs at least 2 points with her. A chat between scenes (she's there, but her next window hasn't
+  opened) is worth a point once per stage.
+- **Each woman reacts to Klara differently.** Morgan can tell when you lie and likes being asked. Kiki gets hurt by
+  lies, but is the one who rewards you for one at first. Simone doesn't care, and likes that you won't fall in
+  love with her.
+- **Klara's suspicion** goes up when you ignore her, lie badly, send a selfie from the wrong place, or show up on
+  Kiki's stream (Klara's sister watches it). Evidence on you at a video call or at the arrivals hug counts too.
+  4 or more and she knows by the time you land.
+- **Missing the plane.** If her last scene would run past 23:20, she warns you. Stay anyway, and you spend
+  midnight at the airport with her.
+
+## Endings (10, one secret)
+
+| Ending | How |
+|---|---|
+| Mile High Club ★ Triple Crown | Sex with all three before boarding, then all three on the plane |
+| Mile High Club | The lavatory at midnight with one of them |
+| Midnight at Gate C30 / Pod 09 / After Hours | Miss the flight to stay with Morgan / Kiki / Simone |
+| Caught at Arrivals | Klara's suspicion reaches 4 |
+| Got Away With It | Sex with someone, Klara never finds out (your phone buzzes in the taxi) |
+| Clean Break | Tell Klara the truth (on the plane, or at midnight if you stayed) |
+| Secret: Home for New Year | No sex with anyone at the airport (Ema included), say nothing: Klara's flat in Alfama |
+| Stranded | Miss the plane alone |
+
+The main menu's **Endings** lists the ones you've reached.
+
+## Playing it
+
+It's a Ren'Py 8.6.2 project, 1920 x 1080, like Passport Virgin. With the SDK in `../renpy-8.6.2-sdk`:
+
+```bash
+../renpy-8.6.2-sdk/renpy.sh .            # play
+../renpy-8.6.2-sdk/renpy.sh . lint       # check the scripts
+tools/run_tests.sh                       # automated playthroughs (see below)
+```
+
+Or open the Ren'Py launcher, set the projects folder to `program/`, and pick Layover.
+
+**Preferences > Story** has two switches: *Stage directions* (italic notes that say what happens while there are no
+character pictures) and *Route points* (a small note for each point, mistake and change in Klara's mood).
+
+## The parts of the project
+
+| Where | What |
+|---|---|
+| `game/script.rpy` | The 18+ gate, the start, the loop (Klara → map → place), the gate, the places when nobody's there |
+| `game/systems/state.rpy` | The clock, the routes and their time windows (`ROUTES`), the map's places (`PLACES`), points, mistakes, suspicion, evidence, endings |
+| `game/systems/ui.rpy` | The map, the clock, the phone box, event-picture cards, profile cards, the endings list, the end card |
+| `game/systems/characters.rpy` | Who speaks and in what colour: Morgan violet, Kiki pink, Simone caramel, Ema rose, Klara teal, you gold |
+| `game/systems/audio.rpy` | Each woman's theme, each place's ambience (placeholders from Passport Virgin) |
+| `game/story/intro.rpy` | 17:38 at gate B12 |
+| `game/story/ema.rpy` | Ema, the bait in Room 12, and her second chance after nine |
+| `game/story/morgan.rpy`, `kiki.rpy`, `simone.rpy` | Her three scenes, her chats, her "stay" ending |
+| `game/story/klara.rpy` | Klara's messages and calls, the extra ones if you ignored her, her calls mid-scene |
+| `game/story/endings.rpy` | The plane, the Mile High Club, arrivals, every ending |
+| `game/tests/tests.rpy` | Automated playthroughs (not shipped) |
+| `tools/make_backgrounds.py` | Draws the placeholder backgrounds and the map's floor plan (needs Pillow) |
+| `tools/make_ui.py` | Draws the dialogue box, buttons and frames (Passport Virgin's, recoloured to champagne gold) |
+| `docs/character-prompts.md` | Prompts for drawing the characters |
+
+## Art
+
+There is no character art yet. The women are voices with a profile card the first time you learn their name, and
+every intimate moment is an **event picture** card that describes what the picture will show. A picture saved as
+`game/images/bg/bg_<place>.webp` replaces a placeholder background; sprites go in `game/images/char/` as
+`<who>_<outfit>_<expression>.webp` and are picked up automatically, as in Passport Virgin.
+
+## Tests
+
+`tools/run_tests.sh` plays the game on a throwaway copy (your saves are never touched): `perfect` takes the best
+route with every first answer and checks that it reaches the Triple Crown, `ignore_klara` ignores her call in
+Room 12 and every one after, `secret` checks the secret ending, `ema_later` plays Room 12 after nine, `random_1` to `random_4` wander at
+random to an ending, `screens` and `map_screen` take screenshots into `tests/screenshots/`. On Linux without a
+screen it uses `xvfb-run`.

@@ -1,0 +1,45 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Builds and exports (engine folders get added once we pick one)
+/build/
+/builds/
+/exports/
+
+# Each computer keeps its own local Claude settings
+.claude/settings.local.json
+
+# Ren'Py: folders and files the engine writes
+/game/saves/
+/game/cache/
+/game/**/*.rpyc
+/game/**/*.rpymc
+/game/**/*.bak
+/errors.txt
+/files.txt
+/image_cache.txt
+/log.txt
+/save_dump.txt
+/traceback.txt
+/dialogue.tab
+/dialogue.txt
+/strings.json
+
+# Playthrough test output
+/tests/screenshots/
+/tests/*.log
+/tests/traceback-*.txt
+
+# Sprite checks on dark grey (made by tools/key_sprite.sh, not used by the game)
+/art/characters/check/
+/game/log.txt
+
+# Downloaded by tools/make_audio.py (GeneralUser GS SoundFont)
+/tools/.cache/
