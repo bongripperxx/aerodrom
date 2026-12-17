@@ -1,12 +1,15 @@
 ## Kiki Moreira, 25. Streamer (kikiboom), pastel, loud, warm, sharper than she lets on, and a grown woman who
-## will mention her mortgage. Food court (until 20:00) → café, live on stream (19:00–21:30) → the closed Pop Con
-## booth, behind the cosplay curtain (from 20:30). Being on her stream is how Klara's little sister finds you.
+## will mention her mortgage. She moves around the terminal (food court, Duty Free, café, bar, the gate; SCHEDULES
+## in state.rpy). You can meet her anywhere; the kiss happens live on stream at the café (from 19:00); then she
+## texts you a time at the closed Pop Con booth, behind the cosplay curtain. Being on her stream is how Klara's little sister finds you.
 ##
 ## What she likes: honesty, being a dork with her, saying things properly. Smooth lines make her roll her eyes
 ## (no harm done, no point either). Treating her like a kid, or like content, costs you.
 ## The chats between her scenes change each time you come back (kiki_c1a, kiki_c1b, ...).
 
 label kiki_1:
+    if here != "food_court":
+        jump kiki_1_elsewhere
     sd "The claw machine in the corner of the food court, pink and glowing. She's pressed against the glass with both hands, watching the claw drop, close on a pink axolotl plush, lift it, and let it go."
     ki_q "NO. No no no no. You had it. You HAD it."
     sd "She feeds it another two euros. Her phone is on a little tripod on the machine, filming nothing in particular."
@@ -39,15 +42,45 @@ label kiki_1:
             ki_q "See? Old enough to do it myself."
             $ flags.add("kiki_bubbles")
             $ mistake("kiki")
+    jump kiki_1_after
 
+## Anywhere but the food court: she's already won him.
+label kiki_1_elsewhere:
+    $ flags.add("kiki_bubbles")
+    if here == "duty_free":
+        sd "Duty Free, the make-up counter. A girl in a pink puffer jacket is testing lip glosses on the back of her hand in a neat row, like a paint chart. A pink axolotl plush watches from under her arm."
+    elif here == "cafe":
+        sd "Café Bean There. A girl in a pink puffer jacket is setting up a ring light on a corner table, a pink axolotl plush propped against the sugar like a tiny producer."
+    elif here == "bar":
+        sd "The Runway Bar. A girl in a pink puffer jacket sits at the end of the counter with a pink cocktail she clearly ordered for the colour, a pink axolotl plush on the stool next to her."
+    else:
+        sd "Gate B12. A girl in a pink puffer jacket is sitting cross-legged on the floor by the only working socket, a pink axolotl plush in her lap, her phone charging on 3%%."
+    sd "Her phone is on a little tripod, filming nothing in particular. She catches him looking and holds up the axolotl like a police badge."
+    ki_q "This is Señor Bubbles. I won him from the claw machine in the food court. It took forty euros. He was worth every cent and I will fight anyone who says otherwise."
+    menu:
+        "\"He looks like he's worth more.\"":
+            ki_q "RIGHT? Thank you. Finally, a man of taste."
+            $ point("kiki")
+        "\"Forty euros? You know those machines are rigged?\"":
+            ki_q "Yes! I know! That's the whole point! It's gambling for people who like plushies!"
+            ki_q "...Okay, that came out sad."
+        "\"Aren't you a bit old for stuffed animals?\"":
+            ki_q "Aren't you a bit old to be rude to strangers in airports?"
+            sd "She turns Señor Bubbles to face away from him, to protect him."
+            $ mistake("kiki")
+
+label kiki_1_after:
     sd "She hugs the axolotl to her chest and looks at him over its head, properly, for the first time. Lilac hair in two buns, glitter on her cheekbones, a pink puffer jacket that could survive the Arctic."
     ki "I'm Kiki. Kiki Moreira. Kikiboom, if you're terminally online."
     call show_profile("kiki")
     p "[player_name]. Not online at all, apparently."
     ki "That's okay. That's honestly kind of hot. A man with no notifications."
-    ki "Sit. Sit with me. I bought noodles and then I got distracted by Señor Bubbles and now they're cold, and cold noodles are better shared. That's a fact."
-
-    sd "A plastic table between a burger place and a sushi counter with three sad salmon rolls going round and round. She pushes the noodles into the middle and hands him the second fork like it's a formality."
+    if here == "food_court":
+        ki "Sit. Sit with me. I bought noodles and then I got distracted by Señor Bubbles and now they're cold, and cold noodles are better shared. That's a fact."
+        sd "A plastic table between a burger place and a sushi counter with three sad salmon rolls going round and round. She pushes the noodles into the middle and hands him the second fork like it's a formality."
+    else:
+        ki "Sit. Sit with me. I bought way too many snacks for the stream and I can't be seen eating all of them, it's bad for the brand."
+        sd "She clears a space and pushes a bag of gummy sharks into the middle, and holds it open for him like it's a formality."
     ki "So. What do you do? And don't say 'this and that.' Men who say 'this and that' are either spies or unemployed."
     menu:
         "\"I sell booking software. To dentists.\"":
@@ -96,7 +129,7 @@ label kiki_1:
             $ flags.add("kiki_knows")
             ki "Oh. Okay. Thanks for saying it. Most guys wait till they've already, like, bought me a drink."
             ki "That's, um. Noted. I'm noting it."
-            sd "She twirls a noodle round the fork for a long time."
+            sd "She fiddles with Señor Bubbles' gills for a long time."
             ki "Is she nice?"
             p "She's very nice."
             ki "Yeah. That's the worst answer. Okay. I'm still glad you sat down."
@@ -105,9 +138,9 @@ label kiki_1:
             ki "Huh. My boyfriend-energy radar is usually so good. It's broken. Señor Bubbles broke it."
             $ point("kiki")
 
-    sd "Her phone buzzes against the tray. Then again. Then it doesn't stop."
+    sd "Her phone buzzes against the table. Then again. Then it doesn't stop."
     ki "That's chat. They know I'm at an airport, they think I'm doing a bit. I'm always doing a bit. I don't know how to not do a bit."
-    ki "I'm going live from the café at seven. 'Stuck at the airport on New Year's,' very relatable content. You could be my mysterious stranger cameo."
+    ki "I'm going live from the café later. 'Stuck at the airport on New Year's,' very relatable content. You could be my mysterious stranger cameo. I'll text you when."
     ki "You don't have to. Unless you want to. I'm just saying the café is a place that exists."
     menu:
         "\"I'll be there.\"":
@@ -266,7 +299,7 @@ label kiki_2:
     ki "Honestly? Best kiss I've had this year. And this year has like three hours left, so that's not even a joke. It's statistics."
     ki "So. You know the Pop Con booth down by pier C? The one with the cardboard robots? It's shut for the night. The guy who runs it is my friend Duarte, and Duarte texted me the code for the padlock so I could leave my ring light there."
     ki "There's a changing cubicle at the back. For cosplayers. It has a curtain, and a mirror, and a beanbag the size of a car."
-    ki "From half past eight. That's information. Just information. Do with it what you want."
+    ki "I'll text you a time. That's information. Just information. Do with it what you want."
     $ set_stage("kiki", 2)
     th "On the map, the Pop Con booth is open to me now. Through the back."
     return
@@ -385,9 +418,9 @@ label kiki_3:
     return
 
 
-## Between the food court and the café (stage 1): she's still at the food court, or it's too late.
+## Between meeting her and the café (stage 1). At the gate late in the evening, the café is over.
 label kiki_chat_1:
-    if here == "gate_b12":
+    if here == "gate_b12" and clock >= 22 * 60:
         sd "Kiki, at the gate, ring light folded in her lap, Señor Bubbles wearing her sunglasses."
         ki "I waited at the café. Like, a normal amount. Then a slightly sad amount."
         ki "It's fine! Chat said you were probably saving a puppy. Were you saving a puppy?"
@@ -395,8 +428,8 @@ label kiki_chat_1:
         ki "Yeah. I figured."
     elif "kiki_c1a" not in flags:
         $ flags.add("kiki_c1a")
-        sd "Kiki, still at the food court, now ranking every food stall on a napkin. Burger place: 6. Sushi conveyor: 2. Churros: 11 out of 10."
-        ki "Café. Seven. Mysterious stranger cameo. I'm practising your intro."
+        sd "Kiki is ranking every food in the airport on a napkin. Burger place: 6. Sushi conveyor: 2. Churros: 11 out of 10."
+        ki "The café, later. Mysterious stranger cameo. I'll text you. I'm practising your intro."
         ki "'He came from nowhere. He sells something. Possibly to dentists.'"
         ki "Okay, help me. Churros or the sad sushi for the stream snack? Be honest. My brand depends on it."
         menu:
@@ -414,17 +447,17 @@ label kiki_chat_1:
         sd "She says it lightly, and then she bumps her shoulder against his so it doesn't have to be a big deal."
     else:
         ki "You keep coming back. Chat's going to think it's fate."
-        ki "I'm going to think it's fate. Café at seven. Don't make me look sad on camera."
+        ki "I'm going to think it's fate. Keep your phone on. Don't make me look sad on camera."
     return
 
-## Between the café and the booth (stage 2): she's back on stream at the café.
+## Between the café and the booth (stage 2): she's back on stream, wherever she is.
 label kiki_chat_2:
     if here == "gate_b12":
         ki "You're still sparkly. I can see you from across the terminal. You're like a lighthouse."
     elif "kiki_c2a" not in flags:
         $ flags.add("kiki_c2a")
-        sd "Kiki, back on stream, reading comments out loud. She sees him and does a little wave below the table, where chat can't see."
-        ki "Chat says hi. Chat also says, quote, 'the booth at half eight, don't be late, dentist man.' I didn't tell them that. I definitely didn't."
+        sd "Kiki, live again, phone on the tripod, reading comments out loud. She sees him and does a little wave below the table, where chat can't see."
+        ki "Chat says hi. Chat also says, quote, 'check your phone, dentist man.' I didn't tell them that. I definitely didn't."
         chat "we know everything / the booth 👀 / dentist man is BACK"
         ki "I'm muting you all. Not really. Kind of."
         sd "When the stream goes to an ad break, she leans over the table and says it quietly, just for him."
@@ -441,14 +474,14 @@ label kiki_chat_2:
                 ki "Yes. A big one. You'll find out."
                 sd "She smiles, but she goes back to the camera a little quicker than she needs to."
     else:
-        ki "Twenty minutes. Or whatever. I'm not counting. I'm counting."
+        ki "Check your phone. Or whatever. I'm not counting. I'm counting."
     return
 
 ## After the booth (stage 3), or after everything else.
 label kiki_chat_3:
     if "kiki_c3a" not in flags:
         $ flags.add("kiki_c3a")
-        sd "Kiki, at the gate, hair back up in buns that are not quite as neat as before, Señor Bubbles in her lap."
+        sd "Kiki, hair back up in buns that are not quite as neat as before, Señor Bubbles in her lap."
         ki "Don't look at me like that, I'll start giggling, and then everyone will know, and then I'll have to make a video about it."
         ki "I'm joking. I won't make a video. It's mine."
     else:

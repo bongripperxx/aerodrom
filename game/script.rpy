@@ -35,6 +35,7 @@ label hub:
     show screen clock_hud
     while True:
         call klara_check
+        call women_phone
         call airport_check
         if clock >= FINAL_CALL:
             jump missed_flight
@@ -64,10 +65,31 @@ label visit(loc):
         call gate_menu
         return
     $ ws = women_at(loc)
-    if ws:
+    if len(ws) == 1:
         call woman(ws[0])
+    elif ws:
+        call two_here(ws)
     else:
         call expression "place_" + loc
+    return
+
+
+## More than one of them in the same place. The one who's ready for you (♥) comes first.
+define UNMET_NAMES = {"morgan": _("the woman in black"), "kiki": _("the girl in pastel"), "simone": _("the woman in the camel coat")}
+
+label two_here(ws):
+    python:
+        names = " and ".join((WOMAN_NAMES[w] if known(w) else WOMAN_HINTS[w]) for w in ws)
+        items = []
+        for w in sorted(ws, key=lambda w: (not where(w)[1], WOMEN.index(w))):
+            items.append((_("Go to %s") % (WOMAN_NAMES[w] if known(w) else UNMET_NAMES[w]) + ("  ♥" if where(w)[1] else ""), w))
+        items.append((_("Leave them to it"), None))
+        renpy.say(th, _("%s, both here, a few metres apart, pretending not to notice each other.") % names, interact=False)
+        pick = renpy.display_menu(items)
+    if pick:
+        call woman(pick)
+    else:
+        $ spend(5)
     return
 
 
@@ -80,7 +102,7 @@ label woman(w):
     if not ready:
         call chat(w)
         return
-    $ wloc, wstart, wend, wlabel, wcost = next_scene(w)
+    $ wloc, wstart, wlabel, wcost = next_scene(w)
     if stage[w] == 2 and points[w] < SEX_POINTS:
         call expression w + "_not_tonight"
         $ spend(CHAT_COST)
@@ -94,10 +116,20 @@ label woman(w):
             th "There isn't time for this any more. Not if I want to be on that plane."
             return
     $ play_theme(w)
+    $ before = stage[w]
     call expression wlabel
     $ spend(wcost)
     if staying_with == w:
         jump expression "stay_" + w
+    if before == 0 and stage[w] == 1:
+        $ met_at[w] = clock
+        $ last_loc[w] = where(w)[0]
+        call got_number(w)
+    elif before == 1 and stage[w] == 2:
+        $ last_loc[w] = where(w)[0]
+        call set_rdv(w)
+    elif before == 2 and stage[w] == 3:
+        $ rdv.pop(w, None)
     $ play_place(here)
     return
 
@@ -242,10 +274,18 @@ label gate_menu:
             return
         "Talk to Morgan" if "morgan" in ws and known("morgan"):
             call woman("morgan")
+        "Talk to the woman in black" if "morgan" in ws and not known("morgan") and not closed("morgan"):
+            call woman("morgan")
         "Talk to Kiki" if "kiki" in ws and known("kiki"):
+            call woman("kiki")
+        "Talk to the girl in pastel" if "kiki" in ws and not known("kiki") and not closed("kiki"):
             call woman("kiki")
         "Talk to Simone" if "simone" in ws and known("simone"):
             call woman("simone")
+        "Talk to the woman in the camel coat" if "simone" in ws and not known("simone") and not closed("simone"):
+            call woman("simone")
+        "Read your messages" if any(inbox[w] for w in WOMEN) and test_route is None:
+            call screen phone_inbox
         "Call Klara (15 min)" if "called_klara" not in flags:
             call klara_call_voluntary
         "Ask the gate agent about the plane" if "asked_agent" not in flags:

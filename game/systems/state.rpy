@@ -31,26 +31,36 @@ define EVIDENCE_TEXT = {
     }
 define WOMAN_COLORS = {"morgan": "#b48cff", "kiki": "#ff8fd0", "simone": "#f0a868", "ema": "#e07a8f", "klara": "#6fd3c7"}
 
-## Each woman's three scenes: where it happens, the window when it can happen (from, to), its label and how
-## long it takes. Before the window opens she is still where her last scene was; after it closes she has
-## given up on the evening and sits at gate B12 with everyone else.
-define ROUTES = {
+## Where each woman is, all evening: (from, place). She stays at a place until her next entry. Nobody waits for
+## you: they move every half hour or so, and once you've met them they text you where they've gone.
+define SCHEDULES = {
     "morgan": [
-        ("library", START_TIME, 20 * 60 + 30, "morgan_1", 15),
-        ("terrace", 19 * 60, 22 * 60, "morgan_2", 25),
-        ("gate_c30", 20 * 60 + 30, FINAL_CALL, "morgan_3", 30),
+        (START_TIME, "library"), (18 * 60 + 30, "food_court"), (19 * 60, "terrace"),
+        (19 * 60 + 50, "library"), (20 * 60 + 20, "terrace"), (21 * 60 + 10, "duty_free"),
+        (21 * 60 + 40, "terrace"), (22 * 60 + 15, "library"), (22 * 60 + 40, "gate_b12"),
         ],
     "kiki": [
-        ("food_court", START_TIME, 20 * 60, "kiki_1", 15),
-        ("cafe", 19 * 60, 21 * 60 + 30, "kiki_2", 25),
-        ("popcon", 20 * 60 + 30, FINAL_CALL, "kiki_3", 30),
+        (START_TIME, "food_court"), (18 * 60 + 30, "duty_free"), (19 * 60, "cafe"),
+        (20 * 60, "food_court"), (20 * 60 + 30, "cafe"), (21 * 60 + 20, "bar"),
+        (21 * 60 + 50, "cafe"), (22 * 60 + 20, "gate_b12"),
         ],
     "simone": [
-        ("bar", START_TIME, 20 * 60, "simone_1", 15),
-        ("duty_free", 19 * 60, 21 * 60 + 30, "simone_2", 25),
-        ("lounge", 20 * 60 + 30, FINAL_CALL, "simone_3", 30),
+        (START_TIME, "bar"), (18 * 60 + 45, "duty_free"), (19 * 60 + 30, "lounge"),
+        (20 * 60, "duty_free"), (20 * 60 + 50, "bar"), (21 * 60 + 20, "duty_free"),
+        (21 * 60 + 50, "lounge"), (22 * 60 + 35, "gate_b12"),
         ],
     }
+
+## Each woman's three scenes. The meeting happens wherever you find her (not in the lounge, which you can't get
+## into yet). The kiss needs her at her place, from a given time. Sex is at her hiding spot, at the time she
+## texts you (a rendezvous). (place or None, earliest time, label, minutes it takes)
+define SCENES = {
+    "morgan": [(None, START_TIME, "morgan_1", 15), ("terrace", 19 * 60, "morgan_2", 25), ("gate_c30", 20 * 60 + 30, "morgan_3", 30)],
+    "kiki": [(None, START_TIME, "kiki_1", 15), ("cafe", 19 * 60, "kiki_2", 25), ("popcon", 20 * 60 + 30, "kiki_3", 30)],
+    "simone": [(None, START_TIME, "simone_1", 15), ("duty_free", 19 * 60, "simone_2", 25), ("lounge", 20 * 60 + 30, "simone_3", 30)],
+    }
+define HIDEOUTS = {"morgan": "gate_c30", "kiki": "popcon", "simone": "lounge"}
+define RDV_WAIT = 60
 
 ## Places on the map: name, where the card sits on the floor plan (centre), background.
 define PLACES = {
@@ -96,6 +106,13 @@ default klara_done = set()
 default flags = set()
 default boarding_called = False
 default staying_with = None
+## After the kiss she names a time at her hiding spot: rdv[w] = (from, to). rdv_tries[w]: how many she's set.
+default rdv = {}
+default rdv_tries = {w: 0 for w in WOMEN}
+default met_at = {}
+## Her texts: inbox[w] = list of (time, text), newest last. last_loc[w]: where she last told you she was.
+default inbox = {w: [] for w in WOMEN}
+default last_loc = {}
 default endings_this_run = []
 default phone_time = None
 ## Automated tests only (game/tests/): a list of places to walk to instead of the map, or "random";
@@ -177,17 +194,37 @@ init python:
         """Something of hers is on you: lipstick, glitter or perfume."""
         store.evidence.add(what)
 
+    def scheduled_place(w, t=None):
+        t = store.clock if t is None else t
+        loc = SCHEDULES[w][0][1]
+        for start, place in SCHEDULES[w]:
+            if start <= t:
+                loc = place
+        return loc
+
+    def in_rdv(w, t=None):
+        t = store.clock if t is None else t
+        r = store.rdv.get(w)
+        return bool(r) and r[0] <= t < r[1] and store.stage[w] == 2
+
     def where(w):
-        """Where she is on the map right now, and whether her next scene can play there."""
+        """Where she is right now, and whether her next scene can happen there."""
         s = store.stage[w]
-        if closed(w) or s >= 3:
+        if closed(w):
             return "gate_b12", False
-        loc, start, end, label, cost = ROUTES[w][s]
-        if store.clock < start:
-            return ROUTES[w][s - 1][0] if s > 0 else loc, False
-        if store.clock <= end:
-            return loc, True
-        return "gate_b12", False
+        if in_rdv(w):
+            return HIDEOUTS[w], True
+        loc = scheduled_place(w)
+        if s >= 3:
+            return loc, False
+        place, earliest, label, cost = SCENES[w][s]
+        if store.clock < earliest:
+            return loc, False
+        if s == 0:
+            return loc, loc != "lounge"
+        if s == 1:
+            return loc, loc == place and store.clock >= store.met_at.get(w, 0) + 20
+        return loc, False
 
     def women_at(loc):
         return [w for w in WOMEN if where(w)[0] == loc]
@@ -196,7 +233,7 @@ init python:
         s = store.stage[w]
         if s >= 3:
             return None
-        return ROUTES[w][s]
+        return SCENES[w][s]
 
     def known(w):
         return store.stage[w] >= 1
@@ -235,6 +272,26 @@ init python:
         return 0
 
     def test_next_place():
+        if store.test_route == "smart":
+            ## Wherever one of them is ready for her next scene (her hiding spot when she's waiting there),
+            ## otherwise the gate, which passes the time.
+            if store.clock >= BOARDING:
+                return "gate_b12"
+            ## The one whose chance ends soonest: her rendezvous, or her next move.
+            def deadline(w):
+                if in_rdv(w):
+                    return store.rdv[w][1]
+                return min([t for t, _p in SCHEDULES[w] if t > store.clock] or [FINAL_CALL])
+            now = store.clock
+            best = None
+            for w in WOMEN:
+                loc = where(w)[0]
+                store.clock = now + (0 if loc == store.here else TRAVEL)   # she has to still be there when you arrive
+                ok = where(w) == (loc, True) and not place_locked(loc)
+                if ok and (best is None or deadline(w) < best[0]):
+                    best = (deadline(w), loc)
+                store.clock = now
+            return best[1] if best else "gate_b12"
         if store.test_route == "random":
             options = [k for k in PLACES if not place_locked(k)]
             if store.clock >= BOARDING and renpy.random.random() < 0.5:

@@ -1,6 +1,6 @@
 ## Automated playthroughs (not part of the game; not shipped). Run them with tools/run_tests.sh.
-##   perfect    the best route, every menu answered with its first choice and no mistakes: all three women,
-##              the Mile High Club Triple Crown, and the end card.
+##   perfect    the best route (go wherever one of them is ready, as the texts say), every menu answered with
+##              its first choice and no mistakes: all three women, the Mile High Club Triple Crown, the end card.
 ##   random_N   random places and random answers, from the start to the end card.
 
 init python:
@@ -19,7 +19,7 @@ label test_perfect:
     $ player_name = "Test"
     $ test_pick = "first"
     $ flags.add("test_no_mistakes")
-    $ test_route = ["food_court", "bar", "library", "terrace", "cafe", "duty_free", "gate_c30", "popcon", "lounge"]
+    $ test_route = "smart"
     call intro
     jump hub
 
@@ -29,7 +29,7 @@ label test_ignore:
     $ player_name = "Test"
     $ test_pick = ["Answer it", "Tell her everything"]
     $ flags.add("test_no_mistakes")
-    $ test_route = ["food_court", "bar", "library", "terrace", "cafe", "duty_free", "gate_c30", "popcon", "lounge"]
+    $ test_route = "smart"
     call intro
     jump hub
 
@@ -151,6 +151,9 @@ label test_map:
     $ evidence.add("lipstick")
     $ klara_done.update(["klara_1", "klara_2"])
     $ here = "terrace"
+    $ rdv["morgan"] = (21 * 60, 22 * 60)
+    $ inbox["morgan"] = [("18:02", "This is me. Don't save me as anything stupid."), ("20:31", RDV_TEXTS["morgan"] % "21:00")]
+    $ inbox["kiki"] = [("18:30", "This is me. Don't save me as anything stupid."), ("20:30", MOVE_TEXTS["kiki"]["cafe"])]
     scene bg_terrace
     show screen clock_hud
     cg "Snow on her eyelashes. She pulls him down by his scarf, and her mouth is cold for exactly one second. Then it isn't."

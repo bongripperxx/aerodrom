@@ -175,6 +175,23 @@ screen airport_map():
     for key in PLACES:
         use map_card(key)
 
+    ## Their texts, bottom middle: the last one from each woman who has your number.
+    if any(inbox[w] for w in WOMEN):
+        button:
+            xpos 470 ypos 668 xsize 760
+            padding (28, 14, 28, 16)
+            background Frame("gui/frame.png", 24, 24)
+            hover_background Frame(Transform("gui/frame.png", matrixcolor=BrightnessMatrix(0.18)), 24, 24)
+            action Show("phone_inbox_map")
+            vbox:
+                spacing 4
+                text _("PHONE  ·  click to read everything") size 18 color "#c8902e" bold True
+                for w in WOMEN:
+                    if inbox[w]:
+                        $ t, body = inbox[w][-1]
+                        $ short = body if len(body) <= 58 else body[:56] + "…"
+                        text t + "  " + WOMAN_NAMES[w] + ": " + short size 19 color WOMAN_COLORS[w] substitute False
+
     frame:
         background Frame("gui/caption.png", 30, 12)
         xalign 0.5 yalign 1.0 yoffset -64 padding (30, 10)

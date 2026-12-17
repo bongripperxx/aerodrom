@@ -1,17 +1,35 @@
 ## Morgan Vale, 27. Mortuary make-up artist, goth, deadpan, a secret romantic. She can tell when you lie,
-## and she likes being asked. Library (until 20:30) → smokers' terrace (19:00–22:00) → gate C30, the closed
-## wing (from 20:30).
+## and she likes being asked. She moves around the terminal (library, smokers' terrace, food court, Duty Free;
+## SCHEDULES in state.rpy). You can meet her anywhere; the kiss happens on the terrace (from 19:00); then she
+## texts you a time at gate C30, the closed wing.
 ##
 ## What she likes: honesty, being asked, someone who doesn't flinch at the dead. Smooth lines bore her; telling
 ## her to smile, or lying to her face twice, costs you.
 
 label morgan_1:
     $ flags.add("morgan_seen")
-    sd "The quiet zone. She's in the armchair under the reading lamp, boots on the footstool, the book held close. The dust jacket says A PRACTICAL GUIDE TO EMBALMING."
-    th "Black lipstick. Silver rings on every finger but one. She looks like the last scene of a music video about a funeral."
-    sd "He sits in the armchair opposite. She doesn't look up."
+    if here == "library":
+        sd "The quiet zone. She's in the armchair under the reading lamp, boots on the footstool, the book held close. The dust jacket says A PRACTICAL GUIDE TO EMBALMING."
+        th "Black lipstick. Silver rings on every finger but one. She looks like the last scene of a music video about a funeral."
+        sd "He sits in the armchair opposite. She doesn't look up."
+    elif here == "terrace":
+        sd "The smokers' terrace, a cage of glass and wire on the roof of pier B, snow coming in sideways under the heat lamp. She's at the fence with a clove cigarette, a book held close in one gloved hand. The dust jacket says A PRACTICAL GUIDE TO EMBALMING."
+        th "Black lipstick. Silver rings on every finger but one. She looks like the last scene of a music video about a funeral."
+        sd "He doesn't smoke. He leans on the fence next to her anyway. She doesn't look up."
+    elif here == "food_court":
+        sd "The food court, the corner table nobody wants, under the light that flickers. A paper cone of chips she isn't eating, and a book held close. The dust jacket says A PRACTICAL GUIDE TO EMBALMING."
+        th "Black lipstick. Silver rings on every finger but one. She looks like the last scene of a music video about a funeral."
+        sd "He sits across from her with his coffee. She doesn't look up."
+    elif here == "duty_free":
+        sd "Duty Free, the perfume aisle. She's reading in front of a wall of pink bottles, as if she's daring them to try something. The dust jacket says A PRACTICAL GUIDE TO EMBALMING."
+        th "Black lipstick. Silver rings on every finger but one. She looks like the last scene of a music video about a funeral."
+        sd "He picks up a tester he doesn't want and stands next to her. She doesn't look up."
+    else:
+        sd "The far end of the row at B12, where the seats face the dark window. She's reading, the book held close. The dust jacket says A PRACTICAL GUIDE TO EMBALMING."
+        th "Black lipstick. Silver rings on every finger but one. She looks like the last scene of a music video about a funeral."
+        sd "He sits two seats down. She doesn't look up."
     mo_q "Don't."
-    p "You said that already. At the gate."
+    p "You said that already. By the departures board."
     mo_q "And yet here you are, not listening."
     p "I haven't said anything."
     mo_q "You were going to say something about my lipstick. Or ask if I'm cold. Or tell me I'd be pretty if I smiled. They always do one of the three."
@@ -36,7 +54,7 @@ label morgan_1:
         "\"You'd look less scary if you smiled a bit.\"":
             mo "There it is. Number three."
             sd "She puts her headphones on. After a long minute, she takes one side off again, without looking at him."
-            mo "That was a test. You failed it. I'm giving you one more because the library's boring."
+            mo "That was a test. You failed it. I'm giving you one more because this airport's boring."
             $ mistake("morgan")
 
     p "What's it like? The dead."
@@ -53,7 +71,7 @@ label morgan_1:
         "\"I couldn't do it.\" (smooth)":
             mo "Nobody asked you to."
 
-    sd "Across the quiet zone, the man in the suit is still asleep with the book about leadership on his face. A teenage couple share one set of headphones. An old woman is knitting something enormous and red."
+    sd "A few metres away, a man in a suit is asleep sitting up, a book about leadership open on his face. A teenage couple share one set of headphones. An old woman is knitting something enormous and red."
     mo "Do you want to play a game? It's the only one I play. You look at someone and guess their secret."
     p "Sure."
     mo "Him. The leadership book."
@@ -88,7 +106,12 @@ label morgan_1:
     p "Are you going to?"
     mo "I bought a dark green dress. It's colour. Technically."
     mo "Same flight as you, before you ask. B12. I watched you get the news. You took it like a man who's been told he has to stay for dessert."
-    mo "I'm going out on the terrace at seven. Clove cigarettes and judging aeroplanes. It's the only New Year's tradition I've got."
+    if here == "terrace":
+        mo "This terrace is mine tonight, by the way. Clove cigarettes and judging aeroplanes. It's the only New Year's tradition I've got."
+        mo "Come back later, when it's dark enough. I'll text you the weather."
+    else:
+        mo "Later I'll be out on the smokers' terrace. Clove cigarettes and judging aeroplanes. It's the only New Year's tradition I've got."
+        mo "I'll text you the weather."
     p "Is that an invitation?"
     mo "It's a weather report."
     $ set_stage("morgan", 1)
@@ -185,7 +208,7 @@ label morgan_2:
     mo "You're wearing my lipstick. It's on your collar too. You look like you lost a fight with a goth."
     $ mark("lipstick")
     mo "There's a wing on the far side, pier C. Gate C30. Closed for the night, no cameras that work, no lights, and the best view of the runway in this whole airport. I go there when I can't take the people."
-    mo "From half eight. If you're still interested. Bring nothing."
+    mo "I'll text you when. If you're still interested. Bring nothing."
     $ set_stage("morgan", 2)
     th "On the map, Gate C30 is open to me now. Somehow."
     return
@@ -252,24 +275,24 @@ label morgan_chat_0:
     mo "We had a window. You didn't use it. That's fine. Most people don't."
     return
 
-## Between the library and the terrace (stage 1).
+## Between meeting her and the terrace (stage 1). At the gate it's late, and the terrace is over.
 label morgan_chat_1:
     if here == "gate_b12":
         mo "You again."
         mo "I waited on the terrace. Not long. Long enough to finish a cigarette I didn't want."
     elif "morgan_c1a" not in flags:
         $ flags.add("morgan_c1a")
-        sd "Morgan, still in the armchair, still on chapter nineteen."
+        sd "Morgan, still on chapter nineteen."
         mo "He's just bitten her. Consensually. There was a whole page about consent. I was very moved."
-        mo "Terrace. Seven. Weather report."
+        mo "When the weather's right, I'll text you. That's the weather report."
     elif "morgan_c1b" not in flags:
         $ flags.add("morgan_c1b")
-        sd "Morgan has moved to the window seat. She's watching the old woman with the knitting, who has fallen asleep with the needles still in her hands."
+        sd "Morgan is watching the old woman with the knitting, a few seats away, who has fallen asleep with the needles still in her hands. She has followed Morgan round the terminal all evening, or Morgan has followed her."
         mo "She's been knitting the same scarf since five o'clock. It's three metres long. I think it's for someone tall. Or someone she misses a lot."
         mo "Sit. Don't talk. I like it when people can sit without talking."
         sd "He sits. They don't talk. It's the nicest ten minutes he's had since the board went red."
     else:
-        mo "I like that you're not trying too hard. Don't start now. Terrace at seven."
+        mo "I like that you're not trying too hard. Don't start now."
     return
 
 ## Between the terrace and C30 (stage 2).
@@ -278,21 +301,26 @@ label morgan_chat_2:
         mo "Your collar's still black. You should do something about that. Or don't. I'm not your conscience."
     elif "morgan_c2a" not in flags:
         $ flags.add("morgan_c2a")
-        sd "Morgan, at the fence, the snow and the smoke."
-        mo "Half eight. Gate C30. I don't say things twice. I'm saying it twice."
+        sd "Morgan, with snow still melting in her hair from the terrace."
+        mo "Gate C30. Check your phone. I don't say things twice. I'm saying it twice."
     elif "morgan_c2b" not in flags:
         $ flags.add("morgan_c2b")
-        sd "Morgan is catching snowflakes on the sleeve of her black coat and looking at them very closely before they melt."
-        mo "Every single one is different. You know that's true? People think it's a thing you say to children. It's true."
-        mo "I find that very upsetting, for some reason."
+        if here == "terrace":
+            sd "Morgan is catching snowflakes on the sleeve of her black coat and looking at them very closely before they melt."
+            mo "Every single one is different. You know that's true? People think it's a thing you say to children. It's true."
+            mo "I find that very upsetting, for some reason."
+        else:
+            sd "Morgan is reading the departures board like it's a list of the dead. She knows which flights are going to be cancelled before the board does."
+            mo "Bucharest. Gone. I could feel it."
+            sd "Three seconds later, Bucharest goes red."
     else:
-        mo "You keep coming out here. You're going to get frostbite and I'm going to have to do your make-up."
+        mo "You keep finding me. That's either romantic or a security concern."
     return
 
 label morgan_chat_3:
     if "morgan_c3a" not in flags:
         $ flags.add("morgan_c3a")
-        sd "Morgan, at the gate, back in her armchair-posture on a plastic seat, a new chapter."
+        sd "Morgan, back in her armchair posture on whatever seat she's found, a new chapter."
         mo "Don't look at me like that in front of everyone. People will think we're in love. Which would be tragic. For them."
     else:
         sd "Morgan doesn't look up from her book. She just holds it slightly to the side so he can see the page: chapter twenty-two. Someone has underlined a sentence in pencil. {i}He was hers, briefly, and briefly was enough.{/i}"

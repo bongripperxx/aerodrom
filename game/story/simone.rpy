@@ -1,20 +1,29 @@
 ## Simone Laurent, 29. Brand director for a champagne house, Martinican father, Parisian mother, sharp and in
-## charge. Lies don't bother her; boring men do. Runway Bar (until 20:00) → Duty Free (19:00–21:30) →
-## Aurora Lounge, and the lounge's champagne store behind the bar, which her house stocks (from 20:30).
+## charge. Lies don't bother her; boring men do. She moves between the Runway Bar, the Aurora Lounge and Duty
+## Free (SCHEDULES in state.rpy). You can meet her anywhere but the lounge; the kiss happens in Duty Free (from
+## 19:00); then she texts you a time in the Aurora Lounge, and its champagne store, which her house stocks.
 ##
 ## What she likes: confidence, a clear answer, being surprised. Bold works; smooth bores her; anything that
 ## sounds like a man asking permission to have an opinion costs you.
 
 label simone_1:
-    sd "The Runway Bar. She's at the end of the counter with a martini, a laptop, two phones and the camel coat folded over the next stool so nobody can sit there."
+    if here == "bar":
+        sd "The Runway Bar. She's at the end of the counter with a martini, a laptop, two phones and the camel coat folded over the next stool so nobody can sit there."
+        $ si_thing, si_bit = _("that martini"), _("The olive.")
+    elif here == "duty_free":
+        sd "Duty Free, the champagne wall. She's standing in front of a pyramid of gold bottles with a laptop open on the display case, two phones, and the camel coat over the trolley so nobody can come near."
+        $ si_thing, si_bit = _("one of those bottles"), _("The cork.")
+    else:
+        sd "Gate B12. She has taken the end of a row of seats like it's an office: a laptop, two phones, and the camel coat folded over the next seat so nobody can sit there."
+        $ si_thing, si_bit = _("a glass of what you sell"), _("The bubbles.")
     th "The coat is the most efficient bouncer in the building."
-    sd "He stands by the stool. She doesn't look up from her laptop."
+    sd "He stands next to the coat. She doesn't look up from her laptop."
     si_q "If you're going to talk to me, be interesting. You have one minute."
     menu:
-        "\"Same flight. I've done the maths: the twelve-euro voucher buys exactly a third of that martini.\"":
-            sd "She looks up. She picks the coat off the stool and drops it on her lap."
+        "\"Same flight. I've done the maths: the twelve-euro voucher buys exactly a third of [si_thing].\"":
+            sd "She looks up. She picks up the coat and drops it over her arm."
             si_q "Which third?"
-            p "The olive."
+            p "[si_bit]"
             si_q "Sit down."
             $ point("simone")
         "\"Do you come here often?\"":
@@ -34,7 +43,7 @@ label simone_1:
     si "I run launches for a champagne house. Tonight is the biggest one of my life. Three hundred guests on a rooftop in Lisbon, a DJ I had to fly in from Berlin, and a cellist on stilts. All of it starts at ten. Without me."
     si "You're on AW 318 as well. I saw you at the desk at 17:40. You were the only one who wasn't shouting. I respected that, briefly."
     si "My deputy, Céline, is very good. That's the problem. If it goes well without me, I'm decorative."
-    sd "She turns on the stool to face him. The bar light catches her freckles. Up close she smells of something smoky and expensive, and of gin."
+    sd "She turns to face him. The light catches her freckles. Up close she smells of something smoky and expensive, and of gin."
     si "And you? Let me guess. Consultant. No. Something with a lanyard. Something you're slightly embarrassed by."
     menu:
         "\"Booking software. For dentists.\"":
@@ -54,9 +63,14 @@ label simone_1:
             si "Oh, please. You sound like a hotel concierge."
             si "Try again when you've had a drink."
 
-    si "Deano. Two glasses of whatever you're calling champagne tonight. And one of the real thing. Don't tell me which is which."
-    barman "{dir}(with deep weariness){/dir} Yes, madam."
-    sd "Three flutes appear on the bar. She pushes them towards him."
+    if here == "bar":
+        si "Deano. Two glasses of whatever you're calling champagne tonight. And one of the real thing. Don't tell me which is which."
+        barman "{dir}(with deep weariness){/dir} Yes, madam."
+        sd "Three flutes appear on the bar. She pushes them towards him."
+    elif here == "duty_free":
+        sd "There's a tasting stand at the end of the aisle, a bored student in a waistcoat behind it. Simone says three words to him in Portuguese. He lines up three plastic flutes, fills them, and leaves."
+    else:
+        sd "She takes three miniature bottles out of her bag, no labels, and three paper cups from the water fountain, and pours without spilling a drop."
     si "Blind tasting. One of these is champagne. Mine, actually, at a criminal markup. The others are not. Find it and I'll tell you a secret."
     menu:
         "Taste all three, slowly, and pick the left one":
@@ -90,7 +104,7 @@ label simone_1:
 
     sd "One of her phones lights up. CÉLINE. She looks at it for a second, then turns it over."
     si "She wants to know whether the cellist can wear sequins on stilts. I'm not answering. It'll make her braver."
-    si "I'm going to Duty Free at seven to buy something I'll expense. You can carry it."
+    si "Later I'm going to Duty Free to buy something I'll expense. I'll text you. You can carry it."
     p "Is that an invitation?"
     si "It's a job offer. The pay is terrible. The benefits are negotiable."
     $ set_stage("simone", 1)
@@ -163,7 +177,7 @@ label simone_2:
     sd "She takes a card from her coat pocket. AURORA LOUNGE · GUEST PASS · VALID 31/12."
     si "The Aurora Lounge pours my champagne. Every bottle in that place came from my house. Which means the lounge manager owes me favours, and the champagne store behind the bar has a key."
     si "It's cold in there. It's dark. Nobody goes in until a quarter to midnight, when they need the bottles for the toast."
-    si "From half past eight. Bring the magnum. Don't drop it."
+    si "I'll text you when. Bring the magnum. Don't drop it."
     $ set_stage("simone", 2)
     th "On the map, the Aurora Lounge is open to me now."
     return
@@ -239,21 +253,24 @@ label simone_chat_1:
         si "Nobody's ever here first. I'll allow it."
     elif "simone_c1a" not in flags:
         $ flags.add("simone_c1a")
-        sd "Simone, at the bar, on a call, in French, very calm, destroying someone."
-        si "{dir}(covering the phone){/dir} Seven. Duty Free. You're carrying things."
+        sd "Simone, on a call, in French, very calm, destroying someone."
+        si "{dir}(covering the phone){/dir} Duty Free, later. I'll text you. You're carrying things."
         si "{dir}(into the phone){/dir} Non. Non. Céline, if the DJ wants more money he can play the cello."
     elif "simone_c1b" not in flags:
         $ flags.add("simone_c1b")
-        sd "Simone has closed her laptop. She's looking out at the runway, martini untouched, chin on her hand."
+        sd "Simone has closed her laptop. She's looking out at the runway, chin on her hand."
         si "Do you ever think about how many people are in the air right now? Tonight. All going somewhere to be happy on time."
-        si "And us. Sitting in a bar called Runway, which is not a runway."
+        if here == "bar":
+            si "And us. Sitting in a bar called Runway, which is not a runway."
+        else:
+            si "And us. In an airport. Which is the opposite of somewhere."
         menu:
             "\"I'm happy enough here.\"":
                 si "Liar. Nice liar. Sit down for five minutes, then."
             "\"Is the great Simone feeling sorry for herself?\"":
                 si "For exactly forty seconds. Then I'll go back to being great. Don't tell anyone."
     else:
-        si "Deano's cutting me off after this one. He thinks I'm sad. I'm not sad, I'm strategic. Seven o'clock."
+        si "Everyone in this airport thinks I'm sad because I'm alone. I'm not sad, I'm strategic. Keep your phone on."
     return
 
 label simone_chat_2:
@@ -261,11 +278,11 @@ label simone_chat_2:
         si "Have you got the guest pass? Don't lose the guest pass. I'm not doing the speech twice."
     elif "simone_c2a" not in flags:
         $ flags.add("simone_c2a")
-        si "You smell like the dark one. Good. Half eight. Lounge. The magnum."
+        si "You smell like the dark one. Good. Check your phone. The lounge. The magnum."
         si "And don't come early. Early is a kind of begging."
     elif "simone_c2b" not in flags:
         $ flags.add("simone_c2b")
-        sd "Simone is testing lipsticks on the back of her hand, a row of red stripes like a bar chart."
+        sd "Simone is testing lipsticks from her bag on the back of her hand, a row of red stripes like a bar chart."
         si "Which one? Quickly. Don't think."
         menu:
             "Point at the darkest":
@@ -273,13 +290,13 @@ label simone_chat_2:
             "\"The one you're wearing.\"":
                 si "Clever. Cowardly, but clever."
     else:
-        si "Half eight. I said it once. I'm saying it twice. Don't make me say it three times, I'll start to sound keen."
+        si "You've got the time. I said it once. I'm saying it twice. Don't make me say it three times, I'll start to sound keen."
     return
 
 label simone_chat_3:
     if "simone_c3a" not in flags:
         $ flags.add("simone_c3a")
-        sd "Simone, at the gate, perfectly composed, reading an email with one eyebrow up."
+        sd "Simone, perfectly composed, reading an email with one eyebrow up."
         si "Don't sit next to me. Sit two seats away and look at your phone. We're strangers. It's sexier."
     else:
         sd "Two seats away, Simone doesn't look up from her phone. Her foot, in its heel, touches his ankle under the seats, once, and goes back."

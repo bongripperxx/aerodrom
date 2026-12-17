@@ -15,9 +15,12 @@ Everything happens inside the terminal (the sex scenes are hiding spots), except
 ## The game in one breath
 
 A map of the terminal and a clock. Every place you go and everything you do costs minutes; boarding starts at
-23:00 and the gate closes at 23:20. Each woman has three scenes (meet, heat, sex) at three places, and each scene
-is only possible in its time window. Klara texts and calls about every half hour, and whatever is still on you
-(lipstick, glitter, perfume) is what she sees.
+23:00 and the gate closes at 23:20. Nobody stays put: Morgan, Kiki and Simone wander the terminal all evening
+(each has her own timetable), so the story is wherever you go. Each has three scenes: meet her wherever you find
+her, kiss her at her place, then sex at her hiding spot at the time she texts you. Once you've met them they text
+you: where they've gone, when something can happen, and the time and place of the rendezvous (miss it and she
+gives you one more chance, then she's gone). Klara texts and calls about every half hour too, and whatever is
+still on you (lipstick, glitter, perfume) is what she sees.
 
 **The bait.** Ten minutes in, Ema sits down next to you with two cups of airport wine and takes you behind the
 hoarding into the Skyline Lounge, finished but not open until March. Just as it's about to happen, Klara calls. Answer, and the moment's gone (Ema says come back
@@ -30,18 +33,21 @@ The **Mile High Club** on the plane is the main ending; the Triple Crown (all th
 
 | Place | Who, and when |
 |---|---|
-| Gate B12 | Home base: wait, call Klara, board. Whoever missed her moment or is done with you sits here. |
-| Library | **Morgan** meets you (until 20:30) |
-| Smokers' terrace | **Morgan**: the kiss (19:00 to 22:00) |
-| Gate C30 (closed wing) | **Morgan**: sex (from 20:30, unlocked by the kiss) |
-| Food court | **Kiki** meets you at the claw machine (until 20:00) |
-| Café Bean There | **Kiki** live on stream, then the kiss (19:00 to 21:30) |
-| Pop Con booth (closed) | **Kiki**: sex behind the cosplay curtain (from 20:30, unlocked by the kiss) |
-| Runway Bar | **Simone** meets you (until 20:00) |
-| Duty Free | **Simone**: perfume, then the kiss (19:00 to 21:30) |
-| Aurora Lounge | **Simone**: sex in the champagne store behind the bar (from 20:30, unlocked by her guest pass) |
+| Gate B12 | Home base: wait, call Klara, read your texts, board. Everyone ends up here before boarding. |
+| Library | Morgan reads here (early, and again later) |
+| Smokers' terrace | **Morgan**: the kiss, whenever she's out here from 19:00 (she texts you the weather) |
+| Gate C30 (closed wing) | **Morgan**: sex, at the time she texts you (unlocked by the kiss) |
+| Food court | Kiki at the claw machine at the start; Morgan and Kiki drift back here to eat |
+| Café Bean There | **Kiki**: live on stream, then the kiss, whenever she's streaming here from 19:00 |
+| Pop Con booth (closed) | **Kiki**: sex behind the cosplay curtain, at the time she texts you |
+| Runway Bar | Simone at the start and later; Kiki and the stag party late on |
+| Duty Free | **Simone**: perfume, then the kiss, whenever she's shopping here from 19:00 |
+| Aurora Lounge | **Simone**: sex in the champagne store, at the time she texts you (her guest pass gets you in) |
 | Skyline Lounge (closed) | **Ema**: after nine, if it didn't happen at six |
 | Restrooms | Wash off the evidence (10 min) |
+
+The timetables are `SCHEDULES` in `game/systems/state.rpy`; the texts are in `game/story/phone.rpy`. The map
+shows who is where right now (♥: something can happen), and the last text from each woman, bottom middle.
 
 Walking costs 5 minutes. A meeting takes 15, a kiss 25, sex 30, a chat 10. All three women fit in one evening
 only if you plan it, and only if you don't spend too long on the phone with Klara.
@@ -51,6 +57,7 @@ only if you plan it, and only if you don't spend too long on the phone with Klar
 - **Points and mistakes.** A good answer is a point (♥ +1), a bad one a mistake; two mistakes and she's done with
   you. Sex needs at least 2 points with her. A chat between scenes (she's there, but her next window hasn't
   opened) is worth a point once per stage.
+- **Two in one place.** If two of them are in the same place, you pick one; the one who's ready for you comes first.
 - **Each woman reacts to Klara differently.** Morgan can tell when you lie and likes being asked. Kiki gets hurt by
   lies, but is the one who rewards you for one at first. Simone doesn't care, and likes that you won't fall in
   love with her.
@@ -95,13 +102,14 @@ character pictures) and *Route points* (a small note for each point, mistake and
 | Where | What |
 |---|---|
 | `game/script.rpy` | The 18+ gate, the start, the loop (Klara → map → place), the gate, the places when nobody's there |
-| `game/systems/state.rpy` | The clock, the routes and their time windows (`ROUTES`), the map's places (`PLACES`), points, mistakes, suspicion, evidence, endings |
+| `game/systems/state.rpy` | The clock, where each woman is (`SCHEDULES`), her scenes (`SCENES`) and hiding spots, the map's places (`PLACES`), points, mistakes, suspicion, evidence, endings |
 | `game/systems/ui.rpy` | The map, the clock, the phone box, event-picture cards, profile cards, the endings list, the end card |
 | `game/systems/characters.rpy` | Who speaks and in what colour: Morgan violet, Kiki pink, Simone caramel, Ema rose, Klara teal, you gold |
 | `game/systems/audio.rpy` | Each woman's theme, each place's ambience (placeholders from Passport Virgin) |
 | `game/story/intro.rpy` | 17:38 at gate B12 |
 | `game/story/ema.rpy` | Ema, the bait in the closed Skyline Lounge, and her second chance after nine |
 | `game/story/morgan.rpy`, `kiki.rpy`, `simone.rpy` | Her three scenes, her chats, her "stay" ending |
+| `game/story/phone.rpy` | The women's texts: where they've gone, invitations, rendezvous, second chances, and the inbox |
 | `game/story/klara.rpy` | Klara's messages and calls, the extra ones if you ignored her, her calls mid-scene |
 | `game/story/endings.rpy` | The plane, the Mile High Club, arrivals, every ending |
 | `game/tests/tests.rpy` | Automated playthroughs (not shipped) |
@@ -118,8 +126,8 @@ every intimate moment is an **event picture** card that describes what the pictu
 
 ## Tests
 
-`tools/run_tests.sh` plays the game on a throwaway copy (your saves are never touched): `perfect` takes the best
-route with every first answer and checks that it reaches the Triple Crown, `ignore_klara` ignores her call in
+`tools/run_tests.sh` plays the game on a throwaway copy (your saves are never touched): `perfect` goes wherever one of
+them is ready (as her texts say), with every first answer, and checks that it reaches the Triple Crown, `ignore_klara` ignores her call in
 the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `random_1` to `random_4` wander at
 random to an ending, `screens` and `map_screen` take screenshots into `tests/screenshots/`. On Linux without a
 screen it uses `xvfb-run`.
