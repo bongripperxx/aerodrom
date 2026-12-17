@@ -147,7 +147,7 @@ label klara_4:
                 kl "...Babe. What is that?"
                 p "What's what?"
                 kl "On you. That."
-                p "It's been a long six hours, Em."
+                p "It's been a long six hours, Klara."
                 kl "Mm."
                 $ suspect(len(evidence))
             if ws:
@@ -256,7 +256,7 @@ label klara_1b:
     if "ignored_bait" in flags:
         phone "{b}Klara ❤{/b}\nSo who was so important at six that you couldn't pick up three times?"
         menu:
-            "\"Phone was on silent in my bag. I'm so sorry, Em.\"":
+            "\"Phone was on silent in my bag. I'm so sorry, Klara.\"":
                 phone "{b}Klara ❤{/b}\nIt said 'declined'. Silent doesn't say declined."
                 $ suspect(1)
             "\"I fell asleep at the gate. Woke up to your calls and panicked.\"":
@@ -303,7 +303,7 @@ label klara_5b:
     menu:
         "\"I looked in public. I regret nothing.\"":
             phone "{b}Klara ❤{/b}\nGood. Two hours. Hurry."
-        "\"Em, you're going to kill me.\"":
+        "\"Klara, you're going to kill me.\"":
             phone "{b}Klara ❤{/b}\nThat's the plan 😘"
     th "Two hours to Lisbon, and a woman who sends me that, and I'm in an airport doing... this."
     $ phone_time = None

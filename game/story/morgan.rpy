@@ -213,7 +213,7 @@ label stay_morgan:
         "Answer, and tell her the truth.":
             stop sound
             kl "Happy New Year! Are you over France? I can hear—wait. Why can I hear an airport?"
-            p "Em. I'm not on the plane. And I have to tell you why. And it's not just tonight."
+            p "Klara. I'm not on the plane. And I have to tell you why. And it's not just tonight."
             sd "He tells her. All of it. Morgan holds his free hand the whole time and doesn't say a word."
             kl "...I was going to ask you to move here. That was the question."
             kl "Happy New Year, [player_name]."

@@ -46,7 +46,7 @@ label plane:
         "Tell her everything, now, before you land":
             $ flags.add("confessed")
             sd "He types for twenty minutes. Every dentist, every gym, every airport. He doesn't delete any of it."
-            phone "{b}You{/b}\n...I'm telling you now because you deserve to hear it before you hug me. I'm sorry. I'm so sorry, Em."
+            phone "{b}You{/b}\n...I'm telling you now because you deserve to hear it before you hug me. I'm sorry. I'm so sorry, Klara."
             sd "Delivered. Read. No reply."
         "Say nothing":
             th "She doesn't need to know. That's what I tell myself. I'm very good at telling myself things."
@@ -175,7 +175,7 @@ label end_clean_break:
     sd "She's still there. He didn't think she would be."
     sd "The LIAR sign is face down on the floor. She has a sports bag at her feet: his things, from her flat. His toothbrush. The hoodie he left in August."
     kl "I wanted to hear it to my face. Since you finally managed to tell me."
-    p "Em—"
+    p "Klara—"
     kl "I was going to ask you to move here. That was the question at midnight. I had a key cut. It's in the bag, actually. You can keep it. It's a souvenir."
     kl "Thank you for telling me. Really. It's the first true thing you've given me in a year."
     sd "She hugs him, very briefly, the way you hug someone at a funeral, and walks out into the Lisbon night in her yellow coat."
@@ -294,7 +294,7 @@ label missed_flight:
         "Answer, and tell her everything":
             stop sound
             kl "Happy New Year! Are you over France?"
-            p "Em. I missed it. And I need to tell you why, and it isn't just tonight."
+            p "Klara. I missed it. And I need to tell you why, and it isn't just tonight."
             sd "He tells her. It takes a long time. On the other end, the fireworks stop, and she doesn't hang up until he's finished."
             kl "Happy New Year, [player_name]."
             $ unlock_ending("clean_break")

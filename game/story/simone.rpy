@@ -182,7 +182,7 @@ label stay_simone:
         "Answer, and tell her the truth.":
             stop sound
             kl "Happy New Year! You're— wait, that's not a plane noise. Where are you?"
-            p "Em. I missed it. I missed it on purpose. And I have to tell you why, and it's not only tonight."
+            p "Klara. I missed it. I missed it on purpose. And I have to tell you why, and it's not only tonight."
             sd "He tells her. Simone stands at the window with her back to him, giving him the only privacy the room has."
             kl "I was going to ask you to move to Lisbon. Happy New Year, [player_name]."
             sd "She hangs up."
