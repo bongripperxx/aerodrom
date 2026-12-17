@@ -43,3 +43,4 @@ desktop.ini
 
 # Downloaded by tools/make_audio.py (GeneralUser GS SoundFont)
 /tools/.cache/
+__pycache__/
