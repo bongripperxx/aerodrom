@@ -78,6 +78,10 @@ label visit(loc):
 define UNMET_NAMES = {"morgan": _("the woman in black"), "kiki": _("the girl in pastel"), "simone": _("the woman in the camel coat")}
 
 label two_here(ws):
+    $ pair = "duo_" + "_".join(sorted(ws))
+    if len(ws) == 2 and pair not in flags and renpy.has_label(pair) and not any(closed(w) for w in ws):
+        $ flags.add(pair)
+        call expression pair
     python:
         names = " and ".join((WOMAN_NAMES[w] if known(w) else WOMAN_HINTS[w]) for w in ws)
         items = []

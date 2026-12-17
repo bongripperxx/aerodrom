@@ -36,7 +36,7 @@ define WOMAN_COLORS = {"morgan": "#b48cff", "kiki": "#ff8fd0", "simone": "#f0a86
 define SCHEDULES = {
     "morgan": [
         (START_TIME, "library"), (18 * 60 + 30, "food_court"), (19 * 60, "terrace"),
-        (19 * 60 + 50, "library"), (20 * 60 + 20, "terrace"), (21 * 60 + 10, "duty_free"),
+        (19 * 60 + 50, "food_court"), (20 * 60 + 20, "terrace"), (21 * 60 + 10, "duty_free"),
         (21 * 60 + 40, "terrace"), (22 * 60 + 15, "library"), (22 * 60 + 40, "gate_b12"),
         ],
     "kiki": [
@@ -60,7 +60,7 @@ define SCENES = {
     "simone": [(None, START_TIME, "simone_1", 15), ("duty_free", 19 * 60, "simone_2", 25), ("lounge", 20 * 60 + 30, "simone_3", 30)],
     }
 define HIDEOUTS = {"morgan": "gate_c30", "kiki": "popcon", "simone": "lounge"}
-define RDV_WAIT = 60
+define RDV_WAIT = 70
 
 ## Places on the map: name, where the card sits on the floor plan (centre), background.
 define PLACES = {
@@ -205,7 +205,7 @@ init python:
     def in_rdv(w, t=None):
         t = store.clock if t is None else t
         r = store.rdv.get(w)
-        return bool(r) and r[0] <= t < r[1] and store.stage[w] == 2
+        return bool(r) and r[0] <= t <= r[1] and store.stage[w] == 2   # arriving at the last minute still counts
 
     def where(w):
         """Where she is right now, and whether her next scene can happen there."""

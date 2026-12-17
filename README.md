@@ -63,7 +63,11 @@ only if you plan it, and only if you don't spend too long on the phone with Klar
 - **Points and mistakes.** A good answer is a point (♥ +1), a bad one a mistake; two mistakes and she's done with
   you. Sex needs at least 2 points with her. A chat between scenes (she's there, but her next window hasn't
   opened) is worth a point once per stage.
-- **Two in one place.** If two of them are in the same place, you pick one; the one who's ready for you comes first.
+- **Two in one place.** The first time two of them share a place (Kiki and Simone in Duty Free early, Morgan and
+  Kiki at the food court around eight, Morgan and Simone in Duty Free around half nine), they talk to each other
+  and then to you (`game/story/together.rpy`). After that you pick one; the one who's ready for you comes first.
+- **Standing her up.** She waits 70 minutes at her hiding spot. Miss it and she says so the next time you see her,
+  and texts one more time; miss that too and she's done with you for the night.
 - **Each woman reacts to Klara differently.** Morgan can tell when you lie and likes being asked. Kiki gets hurt by
   lies, but is the one who rewards you for one at first. Simone doesn't care, and likes that you won't fall in
   love with her.
@@ -134,6 +138,6 @@ every intimate moment is an **event picture** card that describes what the pictu
 
 `tools/run_tests.sh` plays the game on a throwaway copy (your saves are never touched): `perfect` goes wherever one of
 them is ready (as her texts say), with every first answer, and checks that it reaches the Triple Crown, `ignore_klara` ignores her call in
-the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `random_1` to `random_4` wander at
+the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `together` plays the three shared scenes and a missed rendezvous, `random_1` to `random_4` wander at
 random to an ending, `screens` and `map_screen` take screenshots into `tests/screenshots/`. On Linux without a
 screen it uses `xvfb-run`.

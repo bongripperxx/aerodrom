@@ -110,10 +110,11 @@ label women_phone:
                 continue
             ## A rendezvous that passed without her.
             r = store.rdv.get(w)
-            if r and store.clock >= r[1] and store.stage[w] == 2:
+            if r and store.clock > r[1] and store.stage[w] == 2:
                 del store.rdv[w]
+                store.flags.add(w + "_stood_up")
                 if store.rdv_tries[w] < 2:
-                    slot = rdv_slot(w, store.clock + 40)
+                    slot = rdv_slot(w, store.clock + 25)
                     if slot:
                         store.rdv[w] = slot
                         store.rdv_tries[w] += 1
@@ -121,6 +122,7 @@ label women_phone:
                         new.append(w)
                         continue
                 store.rdv_tries[w] = 2
+                store.flags.add(w + "_rdv_over")
                 text_her(w, RDV_OVER_TEXTS[w])
                 new.append(w)
                 continue

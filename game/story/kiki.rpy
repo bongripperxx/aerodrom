@@ -311,6 +311,8 @@ label kiki_3:
     sd "At the back, a black curtain with a note pinned to it: {i}Cosplay changing. KNOCK!!{/i} From behind it, a whisper."
     ki "Knock. You have to knock. It says knock."
     sd "He knocks on the curtain. It makes no sound at all. She giggles anyway and pulls him in."
+    if rdv_tries["kiki"] >= 2:
+        ki "You came!! The second time! Señor Bubbles owes me five euros. He bet against you. He's very cynical for an axolotl."
     sd "The cubicle: a full-length mirror with lightbulbs round it, a clothes rail of spare costume pieces, a beanbag the size of a small car, and Señor Bubbles sitting on a stool like a chaperone. Kiki is cross-legged on the beanbag in her socks."
     if "kiki_bubbles" not in flags:
         sd "The napkin with the face drawn on it is propped on the stool, like a guest of honour."
@@ -452,6 +454,32 @@ label kiki_chat_1:
 
 ## Between the café and the booth (stage 2): she's back on stream, wherever she is.
 label kiki_chat_2:
+    if "kiki_rdv_over" in flags:
+        if "kiki_over_said" not in flags:
+            $ flags.add("kiki_over_said")
+            sd "Kiki sees him and does a big, bright, professional smile. It's the one she does for the camera."
+            ki "Hi! It's fine. Seriously. I'm a professional, I can do a happy face for hours."
+            ki "Señor Bubbles isn't talking to you, though. That's his decision. I respect it."
+        else:
+            sd "Kiki waves, small, and goes back to her phone."
+        return
+    if "kiki_stood_up" in flags and "kiki_stood_up_said" not in flags:
+        $ flags.add("kiki_stood_up_said")
+        sd "Kiki sees him and does a very big, very fake smile."
+        ki "Heyyy. So. I sat behind a curtain in the dark for an hour. With Señor Bubbles. Talking to him. About you."
+        ki "He thinks you're a flake. I said give him a chance. Was I right?"
+        menu:
+            "\"I'm really sorry. I messed up.\"":
+                ki "...Okay. That's a real sorry. I can tell the difference, I get fake ones in chat all day."
+                ki "The new time's on your phone. Don't make Señor Bubbles right."
+                $ point("kiki")
+            "\"I got held up. Airport stuff.\"":
+                ki "'Airport stuff.' At an airport. Wow. Very specific."
+                sd "She's smiling, but she's holding the axolotl a little tighter than before."
+            "\"Was he jealous?\" (smooth)":
+                ki "Don't. Don't be charming at me right now."
+                ki "...He was a bit jealous. Check your phone."
+        return
     if here == "gate_b12":
         ki "You're still sparkly. I can see you from across the terminal. You're like a lighthouse."
     elif "kiki_c2a" not in flags:

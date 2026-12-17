@@ -52,6 +52,36 @@ label test_ema_later:
     $ clock = 21 * 60
     jump hub
 
+## The three scenes where two of them share a place, a missed rendezvous and its second chance, then the
+## smart route to an ending.
+label test_together:
+    $ _test_fast()
+    $ player_name = "Test"
+    $ test_pick = "first"
+    $ flags.add("test_no_mistakes")
+    call intro
+    $ clock = 18 * 60 + 50
+    call visit("duty_free")
+    $ clock = 20 * 60 + 5
+    call visit("food_court")
+    $ clock = 21 * 60 + 25
+    $ evidence.update(["lipstick", "perfume"])
+    call visit("duty_free")
+    $ stage["morgan"] = 2
+    $ points["morgan"] = 4
+    $ rdv["morgan"] = (20 * 60 + 40, 21 * 60 + 40)
+    $ rdv_tries["morgan"] = 1
+    $ clock = 21 * 60 + 41
+    call women_phone
+    $ test_together_ok = ("duo_kiki_simone" in flags and "duo_kiki_morgan" in flags and "duo_morgan_simone" in flags
+        and "morgan_stood_up" in flags and rdv_tries["morgan"] == 2 and "morgan" in rdv)
+    call visit(where("morgan")[0])
+    $ persistent.test_together_ok = test_together_ok and "morgan_stood_up_said" in flags
+    $ test_route = "smart"
+    jump hub
+
+default test_together_ok = False
+
 label test_random:
     $ _test_fast()
     $ player_name = "Test"
@@ -82,6 +112,14 @@ testcase secret:
     run Skip()
     advance until eval _test_at_end() timeout 900
     assert eval ("secret_klara" in persistent.endings)
+
+testcase together:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    run Start("test_together")
+    pause 0.5
+    run Skip()
+    advance until eval _test_at_end() timeout 900
+    assert eval persistent.test_together_ok
 
 testcase ema_later:
     click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60

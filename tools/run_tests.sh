@@ -13,7 +13,7 @@ mkdir -p "$WORK/proj" "$WORK/saves" "$ROOT/tests"
 cp -r "$ROOT/game" "$WORK/proj/"
 rm -rf "$WORK/proj/game/saves" "$WORK/proj/game/cache"
 find "$WORK/proj/game" -name '*.rpyc' -delete
-if [ $# -eq 0 ]; then set -- perfect ignore_klara secret ema_later random_1 random_2 random_3 random_4 screens map_screen; fi
+if [ $# -eq 0 ]; then set -- perfect ignore_klara secret ema_later together random_1 random_2 random_3 random_4 screens map_screen; fi
 # Without a screen (Linux server, CI): run inside a virtual one.
 RUN=("$SDK/renpy.sh")
 if [ "$(uname)" = "Linux" ] && [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then

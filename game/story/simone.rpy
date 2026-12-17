@@ -187,6 +187,8 @@ label simone_3:
     scene bg_lounge with dissolve
     sd "The Aurora Lounge. A gas fire, low teal sofas, men on the phone to their lawyers. Simone by the fire with two glasses, her heels kicked off under the table."
     si "You brought it. Unbroken. You're very promotable."
+    if rdv_tries["simone"] >= 2:
+        si "Late the first time, on time the second. That's called a learning curve. I've promoted people for less."
     sd "She doesn't open the magnum. She takes it from him and puts it on the table between them, like a chess piece."
     si "Sit for a minute. I don't do anything in a hurry except airports."
     sd "He sits. On the screen above the fire, the New Year's countdown from Dubai. Somebody in the corner is crying quietly into a free croissant."
@@ -274,6 +276,31 @@ label simone_chat_1:
     return
 
 label simone_chat_2:
+    if "simone_rdv_over" in flags:
+        if "simone_over_said" not in flags:
+            $ flags.add("simone_over_said")
+            sd "Simone is on a call. She holds up one finger: wait. Then she finishes the call and looks at him like an invoice."
+            si "You had two chances. I don't do three. It's not personal, it's policy."
+            si "Céline opened the magnum, by the way. Over video. I watched. It was very moving."
+        else:
+            sd "Simone doesn't look up from her phone."
+            si "Still no. But thank you for asking with your face."
+        return
+    if "simone_stood_up" in flags and "simone_stood_up_said" not in flags:
+        $ flags.add("simone_stood_up_said")
+        sd "Simone is on her phone. She lets him stand there for a full ten seconds before she looks up."
+        si "I sat by a fire with a magnum and nobody to open it for. Do you know what that looks like? A widow in a perfume advert."
+        menu:
+            "\"You're right. I'm sorry.\"":
+                si "Don't apologise. Apologies are for people who plan to do it again. Just turn up."
+            "\"Something came up. It won't happen again.\"":
+                si "Good. A clear answer. You get one more. It's on your phone."
+                $ point("simone")
+            "\"I thought you'd wait longer.\" (bold)":
+                si "Ha. Nobody has ever said that to my face."
+                si "That's almost charming. Almost. The new time's on your phone."
+                $ point("simone")
+        return
     if here == "gate_b12":
         si "Have you got the guest pass? Don't lose the guest pass. I'm not doing the speech twice."
     elif "simone_c2a" not in flags:

@@ -219,6 +219,8 @@ label morgan_3:
     sd "Gate C30. Rows of empty seats in the dark, the green glow of an exit sign, snow lit up by the runway beyond the glass. Every few minutes a plane's landing lights sweep across the ceiling."
     sd "She's sitting on the floor against the window with her coat open and her phone torch under a red scarf, so the whole corner glows the colour of a dark room."
     mo "You came. Through the security tape and everything."
+    if rdv_tries["morgan"] >= 2:
+        mo "The second time. I nearly didn't come back myself. Turns out I'm bad at giving up. Don't tell anyone."
     p "You said bring nothing."
     mo "I meant a gift. Not your conscience. But that works too."
     sd "He sits next to her. Out on the runway, a de-icing truck blows pink steam across the wing of a plane that isn't his."
@@ -297,6 +299,32 @@ label morgan_chat_1:
 
 ## Between the terrace and C30 (stage 2).
 label morgan_chat_2:
+    if "morgan_rdv_over" in flags:
+        if "morgan_over_said" not in flags:
+            $ flags.add("morgan_over_said")
+            sd "Morgan has her headphones on. She takes one side off, which is more than he expected."
+            mo "We had a window. Twice. You didn't use it. That's fine. Most people don't."
+            mo "I'm not angry. I'm just going to remember it, which is worse."
+        else:
+            sd "Morgan's headphones stay on. She lifts two fingers from her book, which is a wave, technically."
+        return
+    if "morgan_stood_up" in flags and "morgan_stood_up_said" not in flags:
+        $ flags.add("morgan_stood_up_said")
+        sd "Morgan doesn't look up when he arrives. She turns a page she hasn't read."
+        mo "I sat on a cold floor for an hour. With a torch under a scarf. Like an idiot in a music video."
+        menu:
+            "\"I'm sorry. I got stuck. No excuse.\"":
+                mo "No excuse. Good. Excuses are lies with better posture."
+                mo "Check your phone. I don't do this three times."
+                $ point("morgan")
+            "\"Something came up.\"":
+                mo "Something. Or someone. You don't have to tell me which. I can smell it either way."
+                mo "The time's on your phone. Last one."
+            "Say nothing. Sit down next to her.":
+                sd "He sits. After a minute she tilts her head onto his shoulder, very briefly, like it was an accident."
+                mo "That's the right answer, by the way. I'm not going to tell you why."
+                $ point("morgan")
+        return
     if here == "gate_b12":
         mo "Your collar's still black. You should do something about that. Or don't. I'm not your conscience."
     elif "morgan_c2a" not in flags:
