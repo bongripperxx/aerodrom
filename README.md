@@ -118,8 +118,8 @@ answer. Ignored, a woman cools a little (♡ −1); Klara notices every second o
 Nothing in the airport is lying around for free: everything you give anyone tonight, you buy
 (`game/systems/shops.rpy`, `game/story/gifts.rpy`). You start with €48 and the airline's €12 meal voucher. The airline's €40 voucher (at the gate desk
 from 20:20), Gaz, Mira, Ivo, Kiki's stream and Simone pay you more as the night goes on; coffee, ramen and beer
-cost money too. Three shops, no new backgrounds: **Duty Free** (its own place), the **florist** in the winter
-garden (closes at ten) and the **newsstand** by security, both on the map as small kiosks.
+cost money too. Three shops: **Duty Free** (its own place), the **florist** in the winter garden (closes at ten)
+and the **newsstand** by security, both on the map as small kiosks with a picture each (`bg_florist`, `bg_newsstand`).
 
 Each woman likes different things (`TASTES`): a gift is worth ♥ to ♥♥♥, or ♡ −1 if it's not her (red roses for
 Simone, sunflowers for Morgan, whisky for Kiki), one gift each time you get closer to her. Her favourite (a black
@@ -197,9 +197,11 @@ character pictures) and *Route points* (a small note for each point, mistake and
 | `game/story/flight.rpy` | What they text on the plane, the flight slot by slot, mishaps and second tries, Klara's wifi message |
 | `game/story/endings.rpy` | The plane, the three lavatory scenes, arrivals, every ending |
 | `game/tests/tests.rpy` | Automated playthroughs (not shipped) |
+| `game/systems/shots.rpy` | The three shots of a place (wide, mid, close), `shot()` and the `in_shot` sprite position |
 | `tools/make_backgrounds.py` | Draws the placeholder backgrounds and the map's floor plan (needs Pillow) |
 | `tools/make_ui.py` | Draws the dialogue box, buttons and frames (Passport Virgin's, recoloured to champagne gold) |
 | `docs/character-prompts.md` | Prompts for drawing the characters |
+| `art/backgrounds.md` | Prompts for every background (Higgsfield), in three shots, and the rules they follow |
 
 ## Art
 
@@ -208,6 +210,14 @@ every intimate moment is an **event picture** card that describes what the pictu
 `game/images/bg/bg_<place>.webp` replaces a placeholder background; sprites go in `game/images/char/` as
 `<who>_<outfit>_<expression>.webp` and are picked up automatically, as in Passport Virgin.
 
+**Three shots of each place** (`game/systems/shots.rpy`): every place where someone can stand with you has a wide
+shot (`bg_<place>`, when you arrive), a mid shot (`bg_<place>_mid`, when you talk to her: `woman()` cuts to it) and
+a close shot (`bg_<place>_close`, background out of focus, for the close moments). All three are drawn from standing
+eye height with a level camera, so the horizon sits at the same height (`EYE_LINE`); a sprite shown `at in_shot(x)`
+keeps her eyes on it and only changes size, so a cut between shots reads as the camera moving in. Until a mid or
+close picture exists, the wide one stands in, zoomed (and blurred for close). The prompts are in
+`art/backgrounds.md`. Restrooms, the kiosks, the loading screen and the title have one picture each.
+
 ## Tests
 
 `tools/run_tests.sh` plays the game on a throwaway copy (your saves are never touched): `perfect` goes wherever one of
@@ -215,5 +225,5 @@ them is ready (as her texts say), with every first answer, and checks that it re
 the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `together` plays the three shared scenes and a missed rendezvous, `shops` buys at the kiosks and gives each woman
 her favourite, `live_phone` clicks through the real phone panel (a wrong chat, then a story that doesn't match
 Notes), `flight` plays three plans that go wrong (two at once, supper, a second try; Kiki asleep; Morgan smelling
-Simone), `flight_phone` clicks through the flight phone, `random_1` to `random_4` wander at random to an ending (shopping, gifting and answering texts at random), `screens`, `map_screen`, `live_phone` and `flight_phone` take screenshots into `tests/screenshots/`. On Linux without a
+Simone), `flight_phone` clicks through the flight phone, `random_1` to `random_4` wander at random to an ending (shopping, gifting and answering texts at random), `shots` cuts between the three shots with a stand-in sprite, `screens`, `map_screen`, `live_phone`, `flight_phone` and `shots` take screenshots into `tests/screenshots/`. On Linux without a
 screen it uses `xvfb-run`.

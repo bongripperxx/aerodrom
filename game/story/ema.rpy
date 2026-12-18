@@ -201,6 +201,7 @@ label ema_bait:
     $ play_theme("ema")
     $ place_caption(_("Skyline Lounge · opening March"))
     sd "Behind the hoarding: a long dark room that smells of new carpet and sawdust. Sofas and armchairs in their plastic covers, like ghosts at a party. A brass bar with no bottles. One wall is glass, floor to ceiling, and through it the runway lights burn green and white in the snow."
+    $ shot("mid")
     sd "She doesn't turn the main lights on. She finds a single work lamp on a tripod and points it at the ceiling, so the whole room glows soft and amber."
     em "Welcome to eighteen months of my life. Mind the cables."
     menu:

@@ -462,7 +462,7 @@ label end_secret_klara:
     th "Six hours. A whole airport. And nothing. Nothing I'd have to wash off before she hugged me."
     th "I don't know what to call that. I think it might be the first honest thing I've done this year."
 
-    scene bg_black with fade
+    scene bg_klara_flat with fade
     $ place_caption(_("Alfama · Klara's flat · 03:10"))
     sd "Her flat at three in the morning: candles burnt down to stubs, the projector still throwing the frozen last frame of the fireworks across the living-room wall, two champagne glasses waiting on the table."
     kl "I had a whole speech. It's gone. Two hours in an arrivals hall and the speech is gone."

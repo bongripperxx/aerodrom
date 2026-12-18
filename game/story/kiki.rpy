@@ -333,6 +333,7 @@ label kiki_2:
     scene bg_cafe with dissolve
     $ play_theme("kiki")
     sd "Café Bean There. Kiki has taken over a corner table with a ring light the size of a dinner plate and Señor Bubbles propped against the sugar."
+    $ shot("mid")
     if "kiki_bubbles" not in flags:
         sd "There's an empty space where a plush would go. She has put a napkin there with a face drawn on it."
     ki "Chat, chat, CHAT. This is him. The guy. The Señor Bubbles guy."
@@ -653,6 +654,7 @@ label kiki_2:
 label kiki_3:
     scene bg_popcon with dissolve
     sd "The Pop Con booth, after hours. Cardboard robots, a rack of foam swords, a neon sign that says SEE YOU IN LISBON in pink script. The rope across the front sags. The padlock hangs open."
+    $ shot("mid")
     sd "At the back, a black curtain with a note pinned to it: {i}Cosplay changing. KNOCK!!{/i} From behind it, a whisper."
     ki "Knock. You have to knock. It says knock."
     menu:

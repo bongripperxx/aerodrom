@@ -448,3 +448,47 @@ testcase map_screen:
     advance until screen "airport_map" timeout 30
     pause 1.5
     screenshot "04_map.png"
+
+
+## The three shots: every place that has them has all three, and shot() cuts between them (a stand-in sprite shows
+## the eye line staying put while she gets bigger).
+label test_shots:
+    $ _test_fast()
+    $ player_name = "Test"
+    python:
+        test_shots_defined = all(renpy.has_image((b, k), exact=True) for b in SHOT_BGS for k in ("wide", "mid", "close"))
+        test_shots_places = all(renpy.has_image(PLACES[k][2], exact=True) for k in PLACES)
+        test_shots_seen = []
+    scene bg_gate_c30
+    show expression Solid("#e0524acc", xysize=(700, 3000)) as test_sprite at in_shot(0.5)
+    $ test_shots_seen.append(current_shot())
+    "Wide."
+    $ shot("mid")
+    $ test_shots_seen.append(current_shot())
+    "Mid."
+    $ shot("close")
+    $ test_shots_seen.append(current_shot())
+    "Close."
+    $ shot("wide")
+    $ test_shots_seen.append(current_shot())
+    scene bg_restroom
+    $ shot("mid")
+    $ test_shots_seen.append(current_shot())
+    $ persistent.test_shots_ok = (test_shots_defined and test_shots_places
+        and test_shots_seen == ["wide", "mid", "close", "wide", "wide"])
+    return
+
+testcase shots:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    pause 1.0
+    run Start("test_shots")
+    pause 1.0
+    screenshot "10_shot_wide.png"
+    advance
+    pause 1.0
+    screenshot "11_shot_mid.png"
+    advance
+    pause 1.0
+    screenshot "12_shot_close.png"
+    advance until eval _test_at_end() timeout 60
+    assert eval persistent.test_shots_ok

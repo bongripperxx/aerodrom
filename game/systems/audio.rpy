@@ -18,7 +18,7 @@ define THEMES = {
 define SOFT_THEMES = {"kiki": "audio/music/kiki_soft.ogg"}
 
 define PLACE_AMBIENCE = {
-    "gate_b12": "airport", "concourse": "airport", "duty_free": "shop", "food_court": "airport",
+    "gate_b12": "airport", "florist": "airport", "newsstand": "airport", "duty_free": "shop", "food_court": "airport",
     "cafe": "cafe", "bar": "bar_crowd", "library": "room", "terrace": "outdoor", "lounge": "hotel_bar",
     "lounge_cellar": "room", "skyline": "room", "popcon": "shop", "gate_c30": "room", "restroom": "room",
     "plane": "plane", "arrivals": "airport",

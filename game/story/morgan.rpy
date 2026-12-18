@@ -248,6 +248,7 @@ label morgan_1:
 label morgan_2:
     scene bg_terrace with dissolve
     sd "Snow comes in sideways under the heat lamp. She's at the glass fence with a clove cigarette, the smoke sweet and wrong, like a Christmas that went to art school."
+    $ shot("mid")
     mo "You came out into the cold. For a weather report."
     menu:
         "\"It was a very good weather report.\"":
@@ -442,6 +443,7 @@ label morgan_2:
 label morgan_3:
     scene bg_gate_c30 with dissolve
     sd "Gate C30. Rows of empty seats in the dark, the green glow of an exit sign, snow lit up by the runway beyond the glass. Every few minutes a plane's landing lights sweep across the ceiling."
+    $ shot("mid")
     sd "She's sitting on the floor against the window with her coat open and her phone torch under a red scarf, so the whole corner glows the colour of a dark room."
     mo "You came. Through the security tape and everything."
     if "loved_gift_morgan" in flags:

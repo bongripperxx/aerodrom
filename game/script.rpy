@@ -135,6 +135,8 @@ label two_here(ws):
 ## She is here: her next scene if its window is open, otherwise a short chat.
 label woman(w):
     $ live_with = w
+    ## Talking to her: the camera comes in (systems/shots.rpy).
+    $ shot("mid")
     if closed(w):
         call expression w + "_closed"
         return

@@ -89,8 +89,8 @@ define PLACES = {
     "popcon":     (_("Pop Con booth"), (1012, 780), "bg_popcon"),
     "gate_c30":   (_("Gate C30"), (1160, 890), "bg_gate_c30"),
     ## The two shop kiosks (systems/shops.rpy), in the atrium either side of the winter garden.
-    "florist":    (_("Florist"), (566, 578), "bg_concourse"),
-    "newsstand":  (_("Newsstand"), (872, 592), "bg_concourse"),
+    "florist":    (_("Florist"), (566, 578), "bg_florist"),
+    "newsstand":  (_("Newsstand"), (872, 592), "bg_newsstand"),
     }
 
 ## Secret endings show as "· · · (secret)" in the Endings list until reached.

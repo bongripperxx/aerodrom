@@ -298,6 +298,7 @@ def transit():
 
 
 def concourse():
+    """The atrium walkway, shop fronts either side. The two kiosks (florist, newsstand) stand in front of it."""
     img = vgrad(W, H, [(0, (24, 24, 44)), (0.5, (30, 28, 48)), (1, (12, 12, 22))])
     d = ImageDraw.Draw(img)
     vx, vy = W / 2, 470
@@ -330,7 +331,88 @@ def concourse():
     img = add_glow(img, shapes, 30)
     img = sign(img, (vx - 330, 150, vx + 330, 250), "Gates B1–B20  ·  C21–C40", size=40)
     img = sign(img, (vx - 160, 290, vx + 160, 350), "Info  ·  Toilets", size=28, fg=(200, 210, 240))
-    finish(img, "concourse")
+    return img
+
+
+def florist():
+    """The florist's kiosk in the winter garden: striped awning, buckets of flowers, palms, a fountain switched off."""
+    img = concourse()
+    d = ImageDraw.Draw(img)
+    # palms either side
+    for px in (180, 1740):
+        d.rectangle((px - 10, 520, px + 10, 900), fill=(40, 34, 30))
+        for k in range(7):
+            a = -math.pi / 2 + (k - 3) * 0.45
+            d.line((px, 520, px + 170 * math.cos(a), 520 + 120 * math.sin(a) + 60), fill=(36, 80, 56), width=18)
+    # the kiosk
+    rr(d, (560, 600, 1360, 900), 12, fill=(44, 36, 40))
+    for i in range(10):
+        d.polygon([(520 + i * 88, 520), (608 + i * 88, 520), (608 + i * 88, 600), (520 + i * 88, 600)],
+                  fill=(236, 226, 214) if i % 2 == 0 else (200, 80, 96))
+    flowers = [(255, 200, 60), (220, 60, 80), (250, 160, 190), (30, 20, 30), (255, 250, 240), (180, 120, 230)]
+    rnd = random.Random(31)
+    for b in range(8):
+        bx = 610 + b * 92
+        rr(d, (bx, 800, bx + 70, 880), 8, fill=(90, 96, 110))
+        col = flowers[b % len(flowers)]
+        for _ in range(14):
+            fx, fy = bx + rnd.randint(6, 64), 740 + rnd.randint(0, 60)
+            d.ellipse((fx - 10, fy - 10, fx + 10, fy + 10), fill=col)
+    img = sign(img, (760, 440, 1160, 510), "FLOWERS", size=34, fg=(255, 220, 230), glow=False)
+    finish(img, "florist")
+
+
+def newsstand():
+    """Read & Go, by the security exit: a wall of magazines, a wall of sweets, the till."""
+    img = concourse()
+    d = ImageDraw.Draw(img)
+    rr(d, (420, 420, 1500, 920), 10, fill=(30, 30, 44))
+    rnd = random.Random(37)
+    for row in range(5):
+        for col in range(9):
+            x0, y0 = 450 + col * 58, 450 + row * 88
+            c = (rnd.randint(120, 255), rnd.randint(80, 230), rnd.randint(80, 230))
+            d.rectangle((x0, y0, x0 + 48, y0 + 72), fill=c)
+    for row in range(6):
+        for col in range(14):
+            x0, y0 = 990 + col * 34, 450 + row * 60
+            c = [(255, 90, 90), (255, 210, 80), (120, 200, 255), (160, 255, 140), (250, 140, 220)][(row + col) % 5]
+            rr(d, (x0, y0, x0 + 28, y0 + 44), 6, fill=c)
+    rr(d, (700, 800, 1220, 920), 8, fill=(56, 52, 70))
+    img = sign(img, (760, 340, 1160, 410), "READ & GO", size=34, fg=(255, 230, 160))
+    finish(img, "newsstand")
+
+
+def klara_flat():
+    """Klara's flat in Alfama at night: candles everywhere, the projector on the wall, two glasses, the window."""
+    img = vgrad(W, H, [(0, (26, 20, 26)), (1, (10, 8, 12))])
+    d = ImageDraw.Draw(img)
+    # window, right: the church across the street, lit
+    rr(d, (1300, 140, 1760, 700), 6, fill=(16, 22, 46))
+    d.rectangle((1340, 300, 1720, 700), fill=(200, 186, 160))
+    for k in range(4):
+        d.rectangle((1370 + k * 92, 380, 1410 + k * 92, 470), fill=(60, 52, 48))
+    d.line((1530, 140, 1530, 700), fill=(30, 24, 26), width=10)
+    # the projector's square of light on the left wall
+    img = add_glow(img, [("rect", (160, 160, 1000, 640), (120, 130, 170))], 18, 1.2)
+    d = ImageDraw.Draw(img)
+    d.rectangle((200, 200, 960, 600), fill=(96, 104, 140))
+    # table with two glasses
+    floorline = 760
+    d.rectangle((0, floorline, W, H), fill=(40, 28, 26))
+    rr(d, (700, 700, 1240, 760), 8, fill=(70, 46, 34))
+    for gx in (900, 1000):
+        d.polygon([(gx, 640), (gx + 30, 640), (gx + 22, 690), (gx + 8, 690)], fill=(230, 220, 200))
+        d.line((gx + 15, 690, gx + 15, 700), fill=(230, 220, 200), width=3)
+    # candles
+    shapes = []
+    rnd = random.Random(41)
+    for _ in range(22):
+        cx, cy = rnd.randint(80, 1840), rnd.choice([700, 720, 740, 900, 960, 1000])
+        d.rectangle((cx - 6, cy - 26, cx + 6, cy), fill=(240, 230, 210))
+        shapes.append(("ellipse", (cx - 26, cy - 60, cx + 26, cy - 14), (255, 170, 70)))
+    img = add_glow(img, shapes, 22, 1.3)
+    finish(img, "klara_flat", vig=0.6)
 
 
 def cafe():
@@ -944,7 +1026,8 @@ def map_base():
 if __name__ == "__main__":
     gate_b12()
     gate_b12(fireworks=True, name="title")
-    concourse()
+    florist()
+    newsstand()
     transit()
     cafe()
     library()
@@ -961,4 +1044,5 @@ if __name__ == "__main__":
     plane_cabin()
     plane_lavatory()
     arrivals()
+    klara_flat()
     map_base()

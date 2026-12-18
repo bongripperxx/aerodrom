@@ -222,6 +222,7 @@ label simone_1:
 label simone_2:
     scene bg_duty_free with dissolve
     sd "Duty Free. Simone moves through it like she's inspecting troops. A shop assistant brings her three perfumes without being asked."
+    $ shot("mid")
     si "Wrist."
     menu:
         "Hold out your wrist without a word." (good=True):
@@ -409,6 +410,7 @@ label simone_2:
 label simone_3:
     scene bg_lounge with dissolve
     sd "The Aurora Lounge. A gas fire, low teal sofas, men on the phone to their lawyers. Simone by the fire with two glasses, her heels kicked off under the table."
+    $ shot("mid")
     si "You brought it. Unbroken. You're very promotable."
     if "loved_gift_simone" in flags:
         sd "Under the table, next to the heels, the grey airport slippers. On her feet. She sees him see them."
@@ -503,6 +505,7 @@ label simone_3:
             sd "Paulo is suddenly very interested in a napkin."
     scene bg_lounge_cellar with dissolve
     sd "The champagne store. A long cold room under a single bulb, racks to the ceiling, crates stamped with her house's name. Their breath shows. Somewhere a compressor hums."
+    $ shot("mid")
     si "Eight degrees. It's the right temperature for champagne. It's the wrong temperature for everything else. You'll have to keep me warm."
     menu:
         "Take off your jacket and put it round her shoulders.":
