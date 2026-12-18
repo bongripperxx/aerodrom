@@ -43,6 +43,7 @@ label hub:
         if clock >= BOARDING and not boarding_called:
             call boarding_call
         $ renpy.choice_for_skipping()
+        $ phone_close()
         if test_route is None:
             call screen airport_map
             $ dest = _return
@@ -55,6 +56,7 @@ label hub:
 
 ## Going somewhere: a moment of plain terminal, the same picture every time, and TRAVEL minutes on the clock.
 label transit(a, b):
+    $ phone_close()
     $ renpy.scene()
     $ renpy.show("bg_transit")
     with Dissolve(0.25)

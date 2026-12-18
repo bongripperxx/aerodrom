@@ -97,23 +97,31 @@ style frame:
 
 screen say(who, what):
 
-    window:
-        id "window"
+    ## Texting (systems/handset.rpy): your thoughts sit beside the phone, not under it.
+    if phone_story_open and who is None:
+        frame:
+            style "phone_side_frame"
+            ## The speaker's own style comes with the line, so the place is set here.
+            text what id "what" style "phone_side_text" xpos 0 xanchor 0.0 ypos 0 xsize 732 text_align 0.0 size 32
 
-        if who is not None:
+    else:
+        window:
+            id "window"
 
-            window:
-                id "namebox"
-                style "namebox"
-                text who id "who"
+            if who is not None:
 
-        text what id "what"
+                window:
+                    id "namebox"
+                    style "namebox"
+                    text who id "who"
+
+            text what id "what"
 
 
-    ## If there's a side image, display it above the text. Do not display on the
-    ## phone variant - there's no room.
-    if not renpy.variant("small"):
-        add SideImage() xalign 0.0 yalign 1.0
+        ## If there's a side image, display it above the text. Do not display on the
+        ## phone variant - there's no room.
+        if not renpy.variant("small"):
+            add SideImage() xalign 0.0 yalign 1.0
 
 
 ## Make the namebox available for styling through the Character object.
@@ -205,7 +213,7 @@ style input:
 ## https://www.renpy.org/doc/html/screen_special.html#choice
 
 screen choice(items):
-    style_prefix "choice"
+    style_prefix ("phone_choice" if phone_story_open else "choice")
 
     vbox:
         for i in items:

@@ -160,108 +160,99 @@ init python:
         return "{b}" + PHONE_NAMES[w] + "{/b}\n" + body
 
 
-## The flight phone: Rui's timetable and your plan on the left, a chat with each of them on the right.
+## The flight phone: a chat with each of them (answer with a time), and Rui's timetable under Plan. Your plan so
+## far sits beside the phone.
 screen flight_phone(cands):
     modal True
     zorder 90
-    add Solid("#05060cb8")
-    $ tab = flight_tab if flight_tab in cands else cands[0]
-    frame:
-        ## Two layers of the phone card, so the cabin doesn't show through a screen this big.
-        background Fixed(Frame("gui/phone_card.png", 36, 36), Frame("gui/phone_card.png", 36, 36))
-        align (0.5, 0.5) xsize 1320 padding (44, 34, 44, 30)
+    use phone_backdrop
+    $ tab = flight_tab if (flight_tab in cands or flight_tab == "plan") else cands[0]
+    if tab == "plan":
+        $ ftitle, fwho, fsub = _("AW 318 · tonight"), None, _("What Rui said, saved in Notes")
+    else:
+        $ ftitle, fwho, fsub = PHONE_NAMES[tab], tab, _("on board · seat 23B")
+    use phone_device(ftitle, fwho, fsub, "✈"):
         vbox:
-            spacing 22
+            xsize PHONE_CONTENT_W spacing 12
             hbox:
-                spacing 44
-                ## Left: what happens on this flight, and the plan so far.
+                spacing 6
+                for w in cands:
+                    $ on = (w == tab)
+                    button:
+                        alt (WOMAN_NAMES[w] + " chat")
+                        padding (12, 6, 12, 8)
+                        background Frame(Transform("gui/handset/tab.png", matrixcolor=TintMatrix(PHONE_COLORS[w])) if on else "gui/handset/tab.png", 20, 20)
+                        hover_background Frame("gui/handset/chip_hover.png", 20, 20)
+                        action SetVariable("flight_tab", w)
+                        hbox:
+                            spacing 4
+                            text WOMAN_NAMES[w] size 17 bold True color ("#ffffff" if on else PHONE_COLORS[w])
+                            if w not in flight_plan:
+                                text "•" size 17 color ("#ffffff" if on else "#e0524a")
+                $ on = (tab == "plan")
+                button:
+                    alt _("Plan tab")
+                    padding (12, 6, 12, 8)
+                    background Frame(Transform("gui/handset/tab.png", matrixcolor=TintMatrix(PHONE_GOLD)) if on else "gui/handset/tab.png", 20, 20)
+                    hover_background Frame("gui/handset/chip_hover.png", 20, 20)
+                    action SetVariable("flight_tab", "plan")
+                    text _("Plan") size 17 bold True color (PHONE_INK if on else PHONE_GOLD)
+            if tab == "plan":
                 vbox:
-                    xsize 420 spacing 10
-                    text _("AW 318  ·  TONIGHT") size 22 bold True color "#c8902e"
-                    text _("What Rui said, saved in Notes") size 16 color "#9aa0b8" italic True
+                    spacing 8
                     for t, what in FLIGHT_INFO:
                         hbox:
                             spacing 12
-                            text t size 19 color "#7b809c" min_width 124
-                            text what size 19 color "#1b1d2a"
-                    null height 14
-                    text _("YOUR PLAN") size 22 bold True color "#c8902e"
+                            text t size 17 color "#7b809c" min_width 124
+                            text what size 17 color PHONE_INK xmaximum 300
+            else:
+                use phone_thread_view(flight_chat.get(tab, []), 500, 12)
+                text _("Answer with a time:") size 15 color "#7b809c"
+                hbox:
+                    spacing 6
                     for t in FLIGHT_SLOTS:
-                        $ who = [w for w in cands if flight_plan.get(w) == t]
-                        hbox:
-                            spacing 12
-                            text flight_time(t) size 19 color "#7b809c" min_width 74
-                            if who:
-                                text " + ".join(WOMAN_NAMES[w] for w in who) size 19 bold True color PHONE_COLORS[who[0]]
-                            else:
-                                text "·" size 19 color "#c0c4d4"
-                    $ nope = [WOMAN_NAMES[w] for w in cands if w in flight_plan and flight_plan[w] is None]
-                    if nope:
-                        text (_("Not tonight: ") + ", ".join(nope)) size 17 color "#9aa0b8" italic True
-                ## Right: her chat.
-                vbox:
-                    xsize 740 spacing 12
-                    hbox:
-                        spacing 10
-                        for w in cands:
-                            $ on = (w == tab)
-                            button:
-                                alt (WOMAN_NAMES[w] + " chat")
-                                padding (16, 7, 16, 9)
-                                background Solid(PHONE_COLORS[w] if on else "#e6e8f0")
-                                hover_background Solid("#ffe2a8")
-                                action SetVariable("flight_tab", w)
-                                hbox:
-                                    spacing 6
-                                    text PHONE_NAMES[w] size 19 bold True color ("#ffffff" if on else PHONE_COLORS[w])
-                                    if w not in flight_plan:
-                                        text "•" size 19 color ("#ffffff" if on else "#e0524a")
-                    viewport:
-                        xsize 740 ysize 420
-                        mousewheel True
-                        yinitial 1.0
-                        vbox:
-                            spacing 8
-                            for kind, body in flight_chat.get(tab, []):
-                                if kind == "in":
-                                    frame:
-                                        background Solid("#eef0f6")
-                                        padding (16, 9, 16, 10) xmaximum 600
-                                        text body size 21 color "#1b1d2a" substitute False
-                                else:
-                                    frame:
-                                        xalign 1.0
-                                        background Solid("#2b2f4a")
-                                        padding (16, 9, 16, 10) xmaximum 600
-                                        text body size 21 color "#ffffff" substitute False
-                    text _("Answer with a time:") size 17 color "#7b809c"
-                    hbox:
-                        spacing 10
-                        for t in FLIGHT_SLOTS:
-                            $ picked = (flight_plan.get(tab, "none") == t)
-                            button:
-                                alt (flight_time(t) + " reply")
-                                padding (16, 8, 16, 9)
-                                background Solid(PHONE_COLORS[tab] if picked else "#f4ead8")
-                                hover_background Solid("#ffe2a8")
-                                action Function(flight_answer, tab, t)
-                                text flight_time(t) size 20 bold True color ("#ffffff" if picked else "#1b1d2a")
-                        $ picked = (tab in flight_plan and flight_plan[tab] is None)
+                        $ picked = (flight_plan.get(tab, "none") == t)
                         button:
-                            alt _("Not tonight reply")
-                            padding (16, 8, 16, 9)
-                            background Solid("#7b809c" if picked else "#e6e8f0")
-                            hover_background Solid("#ffe2a8")
-                            action Function(flight_answer, tab, None)
-                            text _("Not tonight") size 20 color ("#ffffff" if picked else "#1b1d2a")
-            hbox:
-                xfill True
-                if flight_ready(cands):
-                    text _("You can still change your mind. Once the phone's away, the plan is the plan.") size 17 color "#9aa0b8" yalign 0.5
-                else:
-                    text _("Answer each of them.") size 17 color "#9aa0b8" yalign 0.5
-                textbutton _("Put the phone away"):
-                    xalign 1.0
-                    sensitive flight_ready(cands)
-                    action Return(True)
-                    text_size 22 text_bold True text_color "#c8902e" text_hover_color "#e0a040" text_insensitive_color "#c8c3b8"
+                            alt (flight_time(t) + " reply")
+                            padding (12, 8, 12, 9)
+                            background Frame(Transform("gui/handset/chip.png", matrixcolor=TintMatrix(PHONE_COLORS[tab])) if picked else "gui/handset/chip.png", 20, 20)
+                            hover_background Frame("gui/handset/chip_hover.png", 20, 20)
+                            action Function(flight_answer, tab, t)
+                            text flight_time(t) size 18 bold True color ("#ffffff" if picked else PHONE_INK)
+                $ picked = (tab in flight_plan and flight_plan[tab] is None)
+                button:
+                    alt _("Not tonight reply")
+                    padding (14, 8, 14, 9)
+                    background Frame(Transform("gui/handset/chip.png", matrixcolor=TintMatrix("#7b809c")) if picked else "gui/handset/chip.png", 20, 20)
+                    hover_background Frame("gui/handset/chip_hover.png", 20, 20)
+                    action Function(flight_answer, tab, None)
+                    text _("Not tonight") size 18 color ("#ffffff" if picked else PHONE_INK)
+    ## Beside the phone: the plan so far, and putting the phone away.
+    frame:
+        xpos PHONE_SIDE_X yalign 0.5 xsize 820
+        background Frame("gui/frame.png", 24, 24)
+        padding (44, 34, 44, 34)
+        vbox:
+            spacing 10
+            text _("YOUR PLAN") size 24 bold True color "#f2c46d"
+            for t in FLIGHT_SLOTS:
+                $ who = [w for w in cands if flight_plan.get(w) == t]
+                hbox:
+                    spacing 16
+                    text flight_time(t) size 24 color "#9aa0b8" min_width 90
+                    if who:
+                        text " + ".join(WOMAN_NAMES[w] for w in who) size 24 bold True color WOMAN_COLORS[who[0]]
+                    else:
+                        text "·" size 24 color "#5b6078"
+            $ nope = [WOMAN_NAMES[w] for w in cands if w in flight_plan and flight_plan[w] is None]
+            if nope:
+                text (_("Not tonight: ") + ", ".join(nope)) size 20 color "#9aa0b8" italic True
+            null height 12
+            if flight_ready(cands):
+                text _("You can still change your mind. Once the phone's away, the plan is the plan.") size 20 color "#9aa0b8"
+            else:
+                text _("Answer each of them.") size 20 color "#9aa0b8"
+            textbutton _("Put the phone away"):
+                sensitive flight_ready(cands)
+                action Return(True)
+                text_size 28 text_bold True text_color "#f2c46d" text_hover_color "#ffe2a8" text_insensitive_color "#5b6078"

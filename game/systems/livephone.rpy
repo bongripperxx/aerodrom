@@ -33,7 +33,6 @@ default live_noticed = set()    # who's seen you texting, this visit
 default live_n = 0
 default live_tip = True         # the one-line tip, on the very first live text
 default live_notes_open = False
-default live_peek = False       # opened while an event picture is up
 ## What you told Klara: [(time, key, value)]. ledger_get(key) is the last thing you said about it.
 default ledger = []
 default klara_seen = 0          # texts of hers you left on seen; every second one costs suspicion
@@ -266,12 +265,13 @@ init python:
                 changed = True
         if changed:
             if not live_shown():
-                store.live_peek = False
+                ## The conversation's over: the phone goes back in the pocket by itself.
+                renpy.hide_screen("live_phone_open")
                 store.live_notes_open = False
             live_fix_open()
             renpy.restart_interaction()
 
-    def live_bar(st, at, key):
+    def live_bar(st, at, key, width=404):
         """Her bar, drawn every frame from the live clock."""
         c = live_chat(key)
         if c is None or c["state"] != "open" or c["deadline"] is None or persistent.phone_relaxed:
@@ -281,7 +281,7 @@ init python:
             t += min(max(0.0, _time.time() - live_wall.last), 0.25)
         frac = min(1.0, max(0.0, c["deadline"] - t) / LIVE_TIMER)
         col = "#e0524a" if frac < 0.3 else PHONE_COLORS[c["who"]]
-        return Solid(col, xsize=max(1, int(404 * frac)), ysize=8), 1.0 / 30
+        return Solid(col, xsize=max(1, int(width * frac)), ysize=8), 1.0 / 30
 
     def live_chips():
         """Every reply on the keyboard: (chat key, index, text, colour), oldest chat first."""
@@ -294,8 +294,8 @@ init python:
     def live_clear():
         store.live_chats = []
         store.live_open = None
-        store.live_peek = False
         store.live_notes_open = False
+        renpy.hide_screen("live_phone_open")
 
     ## Who can text now, and what. Called on arrival at a place.
     def live_ok(spec_who):
@@ -377,139 +377,69 @@ default women_here_now = set()
 default battery_low_at = 0
 
 
-## The panel on the right. Over an event picture it folds into a small notification until you open it.
+## A notification at the top right while a chat is going; a click opens the phone (systems/handset.rpy).
 screen live_phone():
     zorder 85
     if live_chats:
         timer 0.2 repeat True action Function(live_tick, _update_screens=False)
-    $ shown = live_shown()
-    if shown:
+    if live_shown() and not renpy.get_screen("live_phone_open"):
         $ oc = live_current()
-        if renpy.get_screen("cg_say") and not live_peek:
-            button:
-                xalign 1.0 xoffset -24 ypos 118
-                padding (26, 14, 26, 16)
-                background Frame("gui/phone_card.png", 36, 36)
-                hover_background Frame(Transform("gui/phone_card.png", matrixcolor=BrightnessMatrix(-0.06)), 36, 36)
-                action SetVariable("live_peek", True)
-                hbox:
-                    spacing 12
-                    text "📱" size 26
-                    text (_("%d new") % len(live_waiting()) if live_waiting() else _("Phone")) size 22 color "#1b1d2a" bold True yalign 0.5
-        else:
-            frame:
-                background Frame("gui/phone_card.png", 36, 36)
-                xalign 1.0 xoffset -24 ypos 118 xsize 456 padding (26, 18, 26, 22)
-                at transform:
-                    alpha 0.0 xoffset 40
-                    easein 0.25 alpha 1.0 xoffset 0
-                vbox:
-                    spacing 10
-                    hbox:
-                        xfill True
-                        text "PHONE  ·  " + clock_text() size 18 color "#c8902e" bold True yalign 0.5
-                        hbox:
-                            xalign 1.0 spacing 14
-                            textbutton (_("Chat") if live_notes_open else _("Notes")):
-                                action ToggleVariable("live_notes_open")
-                                text_size 18 text_color "#7a6a4a" text_hover_color "#c8902e" padding (0, 0)
-                            if renpy.get_screen("cg_say"):
-                                textbutton _("Hide"):
-                                    action SetVariable("live_peek", False)
-                                    text_size 18 text_color "#7a6a4a" text_hover_color "#c8902e" padding (0, 0)
-                    if len(shown) > 1:
-                        hbox:
-                            spacing 8
-                            for c in shown:
-                                $ is_open = (oc is not None and c["key"] == oc["key"])
-                                button:
-                                    padding (12, 5, 12, 7)
-                                    background Solid(PHONE_COLORS[c["who"]] if is_open else "#e6e8f0")
-                                    hover_background Solid("#ffe2a8")
-                                    action [SetVariable("live_open", c["key"]), SetVariable("live_notes_open", False)]
-                                    hbox:
-                                        spacing 6
-                                        text PHONE_NAMES[c["who"]] size 17 bold True color ("#ffffff" if is_open else PHONE_COLORS[c["who"]])
-                                        if c["state"] == "open":
-                                            text "•" size 17 color ("#ffffff" if is_open else "#e0524a")
-                    if live_notes_open:
-                        use live_notes_list(5)
-                    elif oc is not None:
-                        use live_chat_view(oc)
+        if oc is not None:
+            use live_banner(oc)
 
 
+## One chat on the phone: her timer, the thread, and every suggested reply.
 screen live_chat_view(oc):
     $ who = oc["who"]
     $ waiting = live_waiting()
+    $ chips = live_chips() if waiting else []
+    $ tabs = len(live_shown()) > 1
+    $ thread_h = max(170, 760 - (50 if tabs else 0) - 18 - ((len(chips) * 56 + 44) if chips else 0))
     vbox:
-        spacing 8
-        hbox:
-            spacing 10
-            text (_("Replying to") if oc["state"] == "open" else _("Chat with")) size 18 color "#7b809c" yalign 1.0
-            text PHONE_NAMES[who] size 28 bold True color PHONE_COLORS[who]
+        xsize PHONE_CONTENT_W spacing 8
         if oc["state"] == "open" and not persistent.phone_relaxed:
             fixed:
-                xsize 404 ysize 8
+                xsize PHONE_CONTENT_W ysize 8
                 add Solid("#e6e8f0")
-                add DynamicDisplayable(live_bar, oc["key"])
-        ## The last few lines.
-        $ lines = live_log.get(who, [])[-4:]
-        vbox:
-            spacing 6
-            for kind, body in lines:
-                if kind == "in":
-                    frame:
-                        background Solid("#eef0f6")
-                        padding (14, 8, 14, 9) xmaximum 380
-                        text body size 20 color "#1b1d2a" substitute False
-                elif kind == "out":
-                    frame:
-                        xalign 1.0
-                        background Solid("#2b2f4a")
-                        padding (14, 8, 14, 9) xmaximum 380
-                        text body size 20 color "#ffffff" substitute False
-                else:
-                    text body size 16 color "#9aa0b8" xalign 1.0 italic True
+                add DynamicDisplayable(live_bar, oc["key"], PHONE_CONTENT_W)
+        use phone_thread_view(live_log.get(who, []), thread_h, 8)
         if waiting:
-            null height 2
             vbox:
                 spacing 6
-                for ck, i, body, col, cwho in live_chips():
+                for ck, i, body, col, cwho in chips:
                     button:
                         xfill True
-                        padding (12, 8, 12, 9)
-                        background Solid("#f4ead8")
-                        hover_background Solid("#ffe2a8")
+                        padding (14, 9, 14, 10)
+                        background Frame("gui/handset/chip.png", 20, 20)
+                        hover_background Frame("gui/handset/chip_hover.png", 20, 20)
                         action Function(live_reply, ck, i)
                         hbox:
                             spacing 10
                             if persistent.phone_relaxed:
-                                text "→ " + WOMAN_NAMES.get(cwho, "Klara") size 16 color col bold True yalign 0.5 min_width 82
+                                text "→ " + WOMAN_NAMES.get(cwho, "Klara") size 15 color col bold True yalign 0.5 min_width 82
                             else:
                                 text "●" size 14 color col yalign 0.5
-                            text body size 20 color "#1b1d2a" substitute False
+                            text body size 19 color PHONE_INK substitute False
             hbox:
                 xfill True
                 if live_tip:
-                    text _("Replies go to the open chat.") size 15 color "#9aa0b8" yalign 0.5
+                    text _("Replies go to the open chat.") size 14 color PHONE_GREY yalign 0.5
                 textbutton _("Leave on seen"):
                     xalign 1.0
                     action Function(live_seen_open)
-                    text_size 17 text_color "#7b809c" text_hover_color "#e0524a" padding (0, 0)
-
+                    text_size 16 text_color "#7b809c" text_hover_color "#e0524a" padding (0, 0)
 
 
 ## Notes: what you've told Klara tonight, newest first.
 screen live_notes_list(n):
     vbox:
-        spacing 6
-        text _("What you told Klara") size 22 bold True color "#1f8f84"
+        spacing 10
         if ledger:
             for t, k, v in list(reversed(ledger))[:n]:
                 hbox:
-                    spacing 10
-                    text t size 17 color "#9aa0b8" min_width 52
-                    text ledger_text(k, v) size 19 color "#1b1d2a" substitute False xmaximum 330
+                    spacing 12
+                    text t size 16 color PHONE_GREY min_width 52
+                    text ledger_text(k, v) size 19 color PHONE_INK substitute False xmaximum 380
         else:
             text _("Nothing yet. Keep it that way.") size 19 color "#7b809c" italic True
 
@@ -517,12 +447,12 @@ screen live_notes_list(n):
 screen ledger_notes():
     modal True
     zorder 82
-    add Solid("#000000a0")
-    frame:
-        background Frame("gui/phone_card.png", 36, 36)
-        align (0.5, 0.45) xsize 760 padding (40, 30, 40, 30)
-        vbox:
-            spacing 16
-            use live_notes_list(20)
-            textbutton _("Close") action Hide("ledger_notes") xalign 1.0 text_color "#7a6a4a" text_hover_color "#c8902e"
+    use phone_backdrop
+    use phone_device(_("Notes"), None, _("What you told Klara"), "✎"):
+        use live_notes_list(16)
+    vbox:
+        xpos PHONE_SIDE_X yalign 0.5
+        textbutton _("Put the phone away"):
+            action Hide("ledger_notes")
+            text_size 26 text_color "#f2c46d" text_hover_color "#ffe2a8"
     key "game_menu" action Hide("ledger_notes")

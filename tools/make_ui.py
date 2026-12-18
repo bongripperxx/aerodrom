@@ -133,6 +133,31 @@ def bars():
         track(18, 1050, 10, thumb).save(GUI / "scrollbar" / ("vertical_%s_thumb.png" % prefix))
 
 
+def handset():
+    """The phone (game/systems/handset.rpy): body, screen, bubbles, chips, the notification, the island, the
+    home bar and a white circle for the contact pictures. All 9-slice, so the screens can size them."""
+    out = GUI / "handset"
+    out.mkdir(parents=True, exist_ok=True)
+    body = rounded(200, 200, 72, (12, 13, 24, 255), outline=(70, 72, 96, 255), width=2)
+    shadow = Image.new("RGBA", (240, 240))
+    shadow.alpha_composite(rounded(200, 200, 72, (0, 0, 0, 150)), (20, 26))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(12))
+    shadow.alpha_composite(body, (20, 20))
+    shadow.save(out / "body.png")
+    rounded(160, 160, 54, (246, 243, 236, 255)).save(out / "screen.png")
+    rounded(60, 60, 22, (233, 229, 220, 255)).save(out / "bubble_in.png")
+    rounded(60, 60, 22, (43, 47, 74, 255)).save(out / "bubble_out.png")
+    rounded(60, 60, 20, (244, 234, 216, 255)).save(out / "chip.png")
+    rounded(60, 60, 20, (255, 226, 168, 255)).save(out / "chip_hover.png")
+    rounded(60, 60, 20, (230, 232, 240, 255)).save(out / "tab.png")
+    rounded(120, 120, 34, (246, 243, 236, 246)).save(out / "banner.png")
+    rounded(120, 120, 34, (255, 240, 214, 250)).save(out / "banner_hover.png")
+    rounded(150, 34, 17, (12, 13, 24, 255)).save(out / "island.png")
+    rounded(150, 6, 3, (40, 40, 52, 255)).save(out / "homebar.png")
+    rounded(64, 64, 32, (255, 255, 255, 255)).save(out / "avatar.png")
+    rounded(300, 52, 26, (255, 255, 255, 255), outline=(220, 214, 202, 255), width=2).save(out / "input.png")
+
+
 if __name__ == "__main__":
     textbox()
     namebox()
@@ -141,4 +166,5 @@ if __name__ == "__main__":
     slots()
     toggles()
     bars()
-    print("drew the text box, name tag, choices, frames, slots, toggles and bars in game/gui/")
+    handset()
+    print("drew the text box, name tag, choices, frames, slots, toggles, bars and the phone in game/gui/")

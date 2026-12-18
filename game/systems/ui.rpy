@@ -52,6 +52,9 @@ screen place_caption(text):
     frame:
         background Frame("gui/caption.png", 30, 12)
         xpos 40 ypos 36 padding (38, 14, 28, 14)
+        ## Not over the phone.
+        if phone_any_open():
+            xpos 1060
         hbox:
             spacing 18
             text text size 30 color "#fff1d6"
@@ -78,21 +81,6 @@ label title_card(big, small=""):
     hide screen title_card_scr
     with dissolve
     return
-
-
-## The phone box: notifications and messages.
-screen phone_say(who, what):
-    zorder 30
-    frame:
-        background Frame("gui/phone_card.png", 36, 36)
-        xalign 0.5 ypos 70 xsize 900 padding (44, 30, 44, 34)
-        vbox:
-            spacing 10
-            if phone_time:
-                text _("PHONE  ·  [phone_time]") size 22 color "#c8902e" bold True
-            else:
-                text "PHONE  ·  " + clock_text() size 22 color "#c8902e" bold True
-            text what id "what"
 
 
 ## An event picture that isn't drawn yet: a dark card with a gold edge, and what the picture shows.
@@ -138,7 +126,7 @@ label show_profile(w):
 ## The clock, on the map and in every scene: top right, small.
 screen clock_hud():
     zorder 20
-    if not _menu and not renpy.get_screen("airport_map"):
+    if not _menu and not renpy.get_screen("airport_map") and not phone_any_open():
         frame:
             background Frame("gui/caption.png", 30, 12)
             xalign 1.0 xoffset -36 ypos 30 padding (30, 10, 24, 10)
@@ -216,7 +204,7 @@ screen airport_map():
                 padding (34, 16, 34, 18)
                 background Frame("gui/frame.png", 24, 24)
                 hover_background Frame(Transform("gui/frame.png", matrixcolor=BrightnessMatrix(0.18)), 24, 24)
-                action Show("phone_inbox_map")
+                action Show("phone_inbox", close=Hide("phone_inbox"))
                 vbox:
                     spacing 8
                     text _("PHONE  ·  click to read everything") size 18 color "#c8902e" bold True

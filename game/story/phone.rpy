@@ -171,30 +171,74 @@ label women_phone:
     return
 
 
-## Every text from them, newest first. From the gate menu, and from the phone panel on the map.
-screen phone_inbox_map():
-    use phone_inbox(Hide("phone_inbox_map"))
+## Messages, on the phone: everyone who's texted you tonight, newest last in each thread. From the gate menu
+## (call screen phone_inbox) and from the phone panel on the map (Show, with close=Hide).
+init python:
+    def inbox_rows():
+        rows = []
+        kl = [b for k, b in live_log.get("klara", []) if k == "in"]
+        if kl:
+            rows.append(("klara", "", kl[-1]))
+        for w in WOMEN:
+            if inbox[w]:
+                t, body = inbox[w][-1]
+                rows.append((w, t, body))
+        return rows
+
+    def inbox_thread(k):
+        if k == "klara":
+            return live_log.get("klara", [])
+        out = []
+        for t, body in inbox[k]:
+            out.append(("time", t))
+            out.append(("in", body))
+        return out
+
+    def inbox_where(k):
+        if k not in WOMEN:
+            return _("mobile")
+        return PLACES[where(k)[0]][0] if not closed(k) else _("not answering")
 
 screen phone_inbox(close=Return()):
     modal True
     zorder 80
-    add Solid("#000000b0")
-    frame:
-        background Frame("gui/frame.png", 24, 24)
-        xalign 0.5 yalign 0.5 xsize 980 ysize 820 padding (40, 30)
-        vbox:
-            spacing 14
-            text _("Messages") size 40 color "#f2c46d" bold True
-            viewport:
-                scrollbars "vertical" mousewheel True ysize 620
-                vbox:
-                    spacing 18
-                    for w in WOMEN:
-                        if inbox[w]:
+    default sel = None
+    use phone_backdrop
+    if sel is None:
+        use phone_device(_("Messages"), None, _("Tonight"), "✉"):
+            vbox:
+                xsize PHONE_CONTENT_W spacing 4
+                for k, t, body in inbox_rows():
+                    button:
+                        alt (phone_name(k) + " messages")
+                        xfill True padding (10, 12, 10, 12)
+                        background None
+                        hover_background Frame("gui/handset/chip.png", 20, 20)
+                        action SetScreenVariable("sel", k)
+                        hbox:
+                            spacing 14
+                            fixed:
+                                xysize (48, 48) yalign 0.0
+                                add Transform("gui/handset/avatar.png", xysize=(48, 48), matrixcolor=TintMatrix(phone_color(k)))
+                                text phone_name(k)[:1] size 22 bold True color "#ffffff" align (0.5, 0.5)
                             vbox:
-                                spacing 4
-                                $ loc_name = PLACES[where(w)[0]][0] if not closed(w) else _("not answering")
-                                text WOMAN_NAMES[w] + "  ·  " + loc_name size 28 bold True color WOMAN_COLORS[w]
-                                for t, body in reversed(inbox[w][-4:]):
-                                    text t + "   " + body size 22 color "#d8dcf0" substitute False
-            textbutton _("Close") action close xalign 0.5
+                                xsize PHONE_CONTENT_W - 82 spacing 2
+                                hbox:
+                                    xfill True
+                                    text phone_name(k) size 21 bold True color phone_color(k)
+                                    text t size 15 color PHONE_GREY xalign 1.0 yalign 0.5
+                                text (body if len(body) <= 70 else body[:68] + "…") size 17 color PHONE_INK substitute False
+                                text inbox_where(k) size 14 color PHONE_GREY
+    else:
+        use phone_device(phone_name(sel), sel, inbox_where(sel)):
+            use phone_thread_view(inbox_thread(sel), PHONE_SCREEN_H - 150 - 34 - 10, 40)
+    vbox:
+        xpos PHONE_SIDE_X yalign 0.5 spacing 18
+        if sel is not None:
+            textbutton _("All messages"):
+                action SetScreenVariable("sel", None)
+                text_size 26 text_color "#e6e8f5" text_hover_color "#ffe2a8"
+        textbutton _("Put the phone away"):
+            action close
+            text_size 26 text_color "#f2c46d" text_hover_color "#ffe2a8"
+    key "game_menu" action close

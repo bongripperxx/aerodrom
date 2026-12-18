@@ -93,6 +93,22 @@ only if you plan it, and only if you don't spend too long on the phone with Klar
 - **Missing the plane.** If her last scene would run past 23:20, she warns you. Stay anyway, and you spend
   midnight at the airport with her.
 
+## The phone
+
+There is one phone, and it always looks the same (`game/systems/handset.rpy`, drawn by `tools/make_ui.py` into
+`game/gui/handset/`): the same handset in the same place on the left, with whatever scene you're in behind it out
+of focus, so it works over every background, the map included. Only what's on its screen changes: Klara's chat in
+the story, a live text, the inbox, Notes, the flight plan. The status bar shows the game's clock, a battery that
+runs down through the night and the airport's (or the plane's) Wi-Fi.
+
+- **In the story** a line said by `phone` (`{b}Klara ❤{/b}`, then the text) opens the phone and adds the message to
+  her chat; `{b}You{/b}` sends one from you. While it's open your thoughts (`th`) and the choices sit to the right
+  of it, and it's put away by itself as soon as someone in the room speaks, or when you open the map or leave.
+- **A live text** first comes in as a notification on the right with its timer; click it to open the phone on that
+  chat, answer from the reply chips, and put it away again. The timer keeps running while it's away.
+- **The inbox** (the phone on the map) lists everyone who has texted you tonight; **the flight phone** has a tab for
+  each woman's chat and one for the plan.
+
 ## The live phone
 
 While you're out on the concourse, or in the middle of talking to one of them, Klara and the women who have your
@@ -181,13 +197,14 @@ character pictures) and *Route points* (a small note for each point, mistake and
 |---|---|
 | `game/script.rpy` | The 18+ gate, the start, the loop (Klara → map → place), the gate, the places when nobody's there |
 | `game/systems/state.rpy` | The clock, where each woman is (`SCHEDULES`), her scenes (`SCENES`) and hiding spots, the map's places (`PLACES`), points, mistakes, suspicion, evidence, endings |
-| `game/systems/ui.rpy` | The map, the clock, the phone box, event-picture cards, profile cards, the endings list, the end card |
+| `game/systems/ui.rpy` | The map, the clock, event-picture cards, profile cards, the endings list, the end card |
 | `game/systems/characters.rpy` | Who speaks and in what colour: Morgan violet, Kiki pink, Simone caramel, Ema rose, Klara teal, you gold |
 | `game/systems/audio.rpy` | Each woman's theme, each place's ambience (placeholders from Passport Virgin) |
 | `game/story/intro.rpy` | 17:38 at gate B12 |
 | `game/story/ema.rpy` | Ema, the bait in the closed Skyline Lounge, and her second chance after nine |
 | `game/story/morgan.rpy`, `kiki.rpy`, `simone.rpy` | Her three scenes, her chats, her "stay" ending |
 | `game/story/phone.rpy` | The women's texts: where they've gone, invitations, rendezvous, second chances, and the inbox |
+| `game/systems/handset.rpy` | The one phone: the handset, the scene blurred behind it, its chats, the story's texts, the live notification and open phone |
 | `game/systems/livephone.rpy` | The live phone: texts that arrive during scenes, the timer, wrong chats, Notes |
 | `game/story/texts.rpy` | What they text live, the wrong-chat comebacks, and what Notes says |
 | `game/systems/shops.rpy` | Money, the items, the three shops, the shop screen, who likes what (`TASTES`) |
@@ -199,7 +216,7 @@ character pictures) and *Route points* (a small note for each point, mistake and
 | `game/tests/tests.rpy` | Automated playthroughs (not shipped) |
 | `game/systems/shots.rpy` | The three shots of a place (wide, mid, close), `shot()` and the `in_shot` sprite position |
 | `tools/make_backgrounds.py` | Draws the placeholder backgrounds and the map's floor plan (needs Pillow) |
-| `tools/make_ui.py` | Draws the dialogue box, buttons and frames (Passport Virgin's, recoloured to champagne gold) |
+| `tools/make_ui.py` | Draws the dialogue box, buttons and frames (Passport Virgin's, recoloured to champagne gold) and the phone (`game/gui/handset/`) |
 | `docs/character-prompts.md` | Prompts for drawing the characters |
 | `art/backgrounds.md` | Prompts for every background (Higgsfield), in three shots, and the rules they follow |
 
@@ -225,5 +242,5 @@ them is ready (as her texts say), with every first answer, and checks that it re
 the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `together` plays the three shared scenes and a missed rendezvous, `shops` buys at the kiosks and gives each woman
 her favourite, `live_phone` clicks through the real phone panel (a wrong chat, then a story that doesn't match
 Notes), `flight` plays three plans that go wrong (two at once, supper, a second try; Kiki asleep; Morgan smelling
-Simone), `flight_phone` clicks through the flight phone, `random_1` to `random_4` wander at random to an ending (shopping, gifting and answering texts at random), `shots` cuts between the three shots with a stand-in sprite, `screens`, `map_screen`, `live_phone`, `flight_phone` and `shots` take screenshots into `tests/screenshots/`. On Linux without a
+Simone), `flight_phone` clicks through the flight phone, `random_1` to `random_4` wander at random to an ending (shopping, gifting and answering texts at random), `shots` cuts between the three shots with a stand-in sprite, `phone_story` checks that the phone opens on a text, keeps your thoughts and choices beside it and is put away when someone speaks, `screens`, `map_screen`, `live_phone`, `flight_phone`, `shots` and `phone_story` take screenshots into `tests/screenshots/`. On Linux without a
 screen it uses `xvfb-run`.

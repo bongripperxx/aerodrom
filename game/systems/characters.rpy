@@ -13,7 +13,8 @@ init python:
 define adv = Character(kind=adv)
 
 define p = Character("[player_name]", **name_tag("#f2c46d"))
-define th = Character(None, what_italic=True, what_color="#c8d2ff")
+## Your thoughts don't put the phone away (systems/handset.rpy); anyone else speaking does.
+define th = Character(None, what_italic=True, what_color="#c8d2ff", cb_phone_keep=True)
 define mo = Character("Morgan", **name_tag("#b48cff"))
 define ki = Character("Kiki", **name_tag("#ff8fd0"))
 define si = Character("Simone", **name_tag("#f0a868"))
@@ -56,18 +57,8 @@ style cg_text is default:
     xsize 1180
     line_spacing 6
 
-## Phone: notifications and messages, a white card at the top of the screen.
-define phone = Character(None, screen="phone_say", what_style="phone_text")
-
-style phone_text is default:
-    size 32
-    color "#1b1d2a"
-    xpos 0
-    ypos 0
-    xanchor 0.0
-    yanchor 0.0
-    xsize 812
-    text_align 0.0
+## The phone: each line is a text on the handset (systems/handset.rpy), "{b}Klara ❤{/b}\nthe text".
+define phone = PhoneSpeaker(Character(None, screen="phone_say", cb_phone_keep=True))
 
 ## Sprites, once they exist. Every file images/char/<who>_<outfit>_<expression>.webp is the image
 ## "<who> <outfit> <expression>". Until then the women are only voices and the profile cards.

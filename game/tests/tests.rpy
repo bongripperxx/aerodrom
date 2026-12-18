@@ -294,7 +294,10 @@ testcase live_phone:
     run Start("test_live")
     pause 3.0
     screenshot "05_live_phone.png"
-    ## Kiki's chat is open (the newest); this is Klara's answer.
+    ## The notification; a click opens the phone. Kiki's chat is open (the newest); this is Klara's answer.
+    click "Open the phone"
+    pause 0.8
+    screenshot "05b_live_phone_open.png"
     click "Love you more. See you at arrivals."
     pause 1.0
     assert eval ("kiki_wrong_chat" in flags and points["kiki"] == 8)
@@ -310,6 +313,8 @@ testcase live_phone:
     advance
     pause 2.0
     ## She asks what you ate; you said tuna, and now you say ramen.
+    click "Open the phone"
+    pause 0.5
     click "Ramen. It was fine."
     pause 3.0
     screenshot "07_ledger_check.png"
@@ -370,6 +375,7 @@ label test_flight_ui:
         for w in WOMEN:
             stage[w] = 3
     $ clock = 24 * 60
+    $ flags.add("boarded")
     scene bg_plane_cabin
     $ flight_setup(list(WOMEN))
     call screen flight_phone(list(WOMEN))
@@ -395,6 +401,8 @@ testcase flight_phone:
     click "01:30 reply"
     pause 0.3
     click "Kiki chat"
+    pause 0.3
+    click "Plan tab"
     pause 0.5
     screenshot "10_flight_plan.png"
     click "Put the phone away"
@@ -492,3 +500,45 @@ testcase shots:
     screenshot "12_shot_close.png"
     advance until eval _test_at_end() timeout 60
     assert eval persistent.test_shots_ok
+
+
+## Texting in the story: the phone opens over the scene out of focus, your thoughts and the choices sit beside
+## it, and it's put away when someone in the room speaks.
+label test_phone_story:
+    $ player_name = "Test"
+    $ persistent.test_phone_story_ok = False
+    scene bg_gate_b12
+    phone "{b}Klara ❤{/b}\nBoarding soon?? Champagne is in the fridge. I have a question for you at midnight 😘"
+    $ test_phone_a = phone_story_open and phone_thread == "klara"
+    menu:
+        th "A question. At midnight."
+        "Look at the lock screen a little longer":
+            th "Klara. My girlfriend of four years."
+        "Guess the question":
+            th "It's either \"do you want to move here\" or \"who is Dentist.\""
+    $ test_phone_b = phone_story_open
+    phone "{b}You{/b}\nboarding soon. love you"
+    phone "{b}4 missed calls · Klara ❤{/b}\nKlara ❤: ??? why aren't you answering"
+    $ test_phone_c = live_log["klara"][-3:] == [("out", "boarding soon. love you"), ("sys", "4 missed calls"), ("in", "??? why aren't you answering")]
+    agent "AW 318 is delayed. Meal vouchers at the desk."
+    $ persistent.test_phone_story_ok = test_phone_a and test_phone_b and test_phone_c and not phone_story_open and not renpy.get_screen("phone_story")
+    return
+
+default test_phone_a = False
+default test_phone_b = False
+default test_phone_c = False
+
+testcase phone_story:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    pause 1.0
+    run Start("test_phone_story")
+    pause 1.0
+    screenshot "13_phone_story.png"
+    advance
+    pause 1.0
+    screenshot "14_phone_choice.png"
+    click "Guess the question"
+    pause 0.5
+    screenshot "15_phone_thought.png"
+    advance until eval _test_at_end() timeout 60
+    assert eval persistent.test_phone_story_ok
