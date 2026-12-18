@@ -85,7 +85,7 @@ label got_number(w):
 
 ## After the kiss: a time and a place, if she likes you enough. If not yet, she says so, and asks later.
 label set_rdv(w):
-    if points[w] < SEX_POINTS:
+    if points[w] < SEX_NEED[w]:
         $ text_her(w, NOT_YET_TEXTS[w])
         return
     $ slot = rdv_slot(w, clock + 20)
@@ -127,7 +127,7 @@ label women_phone:
                 new.append(w)
                 continue
             ## Liked you more since the kiss: now she sets a time.
-            if store.stage[w] == 2 and not store.rdv.get(w) and store.rdv_tries[w] == 0 and store.points[w] >= SEX_POINTS:
+            if store.stage[w] == 2 and not store.rdv.get(w) and store.rdv_tries[w] == 0 and store.points[w] >= SEX_NEED[w]:
                 slot = rdv_slot(w, store.clock + 20)
                 store.rdv_tries[w] = 1
                 if slot:

@@ -107,7 +107,7 @@ label woman(w):
         call chat(w)
         return
     $ wloc, wstart, wlabel, wcost = next_scene(w)
-    if stage[w] == 2 and points[w] < SEX_POINTS:
+    if stage[w] == 2 and points[w] < SEX_NEED[w]:
         call expression w + "_not_tonight"
         $ spend(CHAT_COST)
         return

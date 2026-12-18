@@ -4,7 +4,7 @@
 ## with who likes you enough (3 points).
 init python:
     def mile_candidates():
-        return [w for w in WOMEN if not closed(w) and (store.stage[w] >= 3 or (store.stage[w] == 2 and store.points[w] >= 3))]
+        return [w for w in WOMEN if not closed(w) and (store.stage[w] >= 3 or (store.stage[w] == 2 and store.points[w] >= SEX_NEED[w] - SEX_POINTS))]
 
 
 label plane:

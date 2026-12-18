@@ -4,7 +4,13 @@
 ## delayed to 23:40. Boarding starts at 23:00 and the gate closes at 23:20 (FINAL_CALL).
 ##
 ## stage[w]     how far it went with her: 0 not met, 1 met (flirt), 2 heat (kiss, hands), 3 sex
-## points[w]    affection (+1 for a good answer); sex needs SEX_POINTS of them
+## points[w]    the flirt meter: every answer adds 0-3 (point(w, n)) by how much she liked it. She only lets
+##              you kiss her at KISS_NEED and sleep with her at SEX_NEED. No answer is simply right or wrong:
+##              every one adds 0-3 to her meter, by how well it suits her. Each one wants something different:
+##                Morgan  honest, curious, quiet; no fast flirting, no flattery, never lie to her
+##                Kiki    playful, a dork with her, sincere; never talk down to her or treat her as content
+##                Simone  bold, direct, witty; no hesitating, no asking permission to have an opinion
+##                Ema     flirt with her openly; she's 41 and done with shy men
 ## mistakes[w]  two close her route (closed(w))
 ## suspicion    how much Klara suspects: 4 or more and she knows by the time you land
 ## evidence     what is on you right now: "lipstick" (Morgan), "glitter" (Kiki), "perfume" (Simone).
@@ -16,7 +22,11 @@ define FINAL_CALL = 23 * 60 + 20
 define DEPARTURE = 23 * 60 + 40
 define TRAVEL = 5
 define CHAT_COST = 10
-define SEX_POINTS = 2
+define SEX_POINTS = 8   # the plane: she'll join you in the lavatory with this many fewer than SEX_NEED
+## The flirt meter. Every answer adds 0 to 3, by how much it suits her; a good meeting gets you most of the
+## way to a kiss, a good kiss most of the way to her hiding spot. Chats top it up.
+define KISS_NEED = {"morgan": 22, "kiki": 2, "simone": 2}
+define SEX_NEED = {"morgan": 45, "kiki": 5, "simone": 5}
 define CAUGHT_AT = 4
 
 define WOMEN = ("morgan", "kiki", "simone")
@@ -149,9 +159,30 @@ init python:
         store.clock += minutes
 
     def point(w, n=1):
-        store.points[w] += n
+        """The flirt meter: 0 to 3 for an answer, by how much she liked it."""
+        store.points[w] = max(0, store.points[w] + n)
+        if persistent.show_points and n > 0:
+            renpy.notify("%s  %s" % (WOMAN_NAMES[w], "♥" * n))
+
+    def cool(w, n=1):
+        """She liked that less. Not a mistake: closeness goes down a little."""
+        store.points[w] = max(0, store.points[w] - n)
         if persistent.show_points:
-            renpy.notify("%s  ♥ +%d" % (WOMAN_NAMES[w], n))
+            renpy.notify(_("%s  ♡ −%d") % (WOMAN_NAMES[w], n))
+
+    def closeness_text(w):
+        p = store.points[w]
+        if closed(w):
+            return _("done with you")
+        if store.stage[w] >= 3:
+            return _("yours, tonight")
+        if p >= SEX_NEED[w]:
+            return _("wants you")
+        if p >= KISS_NEED[w]:
+            return _("would kiss you")
+        if p >= KISS_NEED[w] // 2:
+            return _("warming up")
+        return _("not sure about you")
 
     def mistake(w):
         if "test_no_mistakes" in store.flags:
@@ -223,7 +254,7 @@ init python:
         if s == 0:
             return loc, loc != "lounge"
         if s == 1:
-            return loc, loc == place and store.clock >= store.met_at.get(w, 0) + 20
+            return loc, loc == place and store.clock >= store.met_at.get(w, 0) + 20 and store.points[w] >= KISS_NEED[w]
         return loc, False
 
     def women_at(loc):
@@ -263,13 +294,17 @@ init python:
     def test_choice_index(items):
         """Automated tests: which menu answer to pick. "first", "last", or a list of words to avoid."""
         if store.test_pick == "first":
+            for i, it in enumerate(items):
+                if it.kwargs.get("good"):
+                    return i
             return 0
         if store.test_pick == "last":
             return len(items) - 1
-        for i, it in enumerate(items):
-            if not any(a in it.caption for a in store.test_pick):
+        ok = [i for i, it in enumerate(items) if not any(a in it.caption for a in store.test_pick)]
+        for i in ok:
+            if items[i].kwargs.get("good"):
                 return i
-        return 0
+        return ok[0] if ok else 0
 
     def test_next_place():
         if store.test_route == "smart":

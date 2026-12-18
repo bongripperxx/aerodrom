@@ -173,6 +173,20 @@ screen airport_map():
                         text "· " + EVIDENCE_TEXT[e] size 20 color "#ffc2a8"
                 else:
                     text _("Nothing on you. For now.") size 20 color "#8f96b8"
+        if any(known(w) for w in WOMEN):
+            frame:
+                background Frame("gui/frame.png", 24, 24)
+                padding (34, 14, 34, 16) xsize 520
+                vbox:
+                    spacing 4
+                    for w in WOMEN:
+                        if known(w):
+                            $ full = min(points[w], SEX_NEED[w]) * 6 // SEX_NEED[w]
+                            hbox:
+                                spacing 12
+                                text WOMAN_NAMES[w] size 22 color WOMAN_COLORS[w] bold True min_width 110
+                                text "♥" * full + "♡" * (6 - full) size 22 color WOMAN_COLORS[w] min_width 150
+                                text closeness_text(w) size 20 color "#b9bfd9" yalign 0.5
         if any(inbox[w] for w in WOMEN):
             button:
                 xsize 520
