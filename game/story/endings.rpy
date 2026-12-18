@@ -1,7 +1,7 @@
 ## The plane, the Mile High Club, Lisbon arrivals, and the endings.
 
 ## Who's on the plane and up for the lavatory: everyone you slept with, and anyone you got as far as a kiss
-## with who likes you enough (3 points).
+## with who likes you enough (3 points). When and in what order is your plan (story/flight.rpy).
 init python:
     def mile_candidates():
         return [w for w in WOMEN if not closed(w) and (store.stage[w] >= 3 or (store.stage[w] == 2 and store.points[w] >= SEX_NEED[w] - SEX_POINTS))]
@@ -60,57 +60,13 @@ label plane:
 
     $ cands = mile_candidates()
     if cands:
-        call mile_choose(cands)
+        ## Each of them texts you on her own; you plan the night on the phone (story/flight.rpy).
+        call mile_plan(cands)
     else:
         th "Midnight at thirty-five thousand feet, with a plastic cup of cava, between a stranger and the aisle."
         th "Happy New Year, [player_name]."
-
-    ## Before landing: tell Klara or don't.
-    $ clock = 25 * 60 + 15
-    sd "One in the morning. The cabin lights come down. Over the Bay of Biscay, the phone gets one bar of wifi he paid nine euros for."
-    phone "{b}Klara ❤{/b}\nHAPPY NEW YEAR 🎆🎆 I'm at arrivals early with a sign. Hurry up. I still have the question 💛"
-    menu:
-        th "Two hours from now she'll be hugging me."
-        "Tell her everything, now, before you land":
-            $ flags.add("confessed")
-            sd "He types for twenty minutes. Every dentist, every gym, every airport. He doesn't delete any of it."
-            phone "{b}You{/b}\n...I'm telling you now because you deserve to hear it before you hug me. I'm sorry. I'm so sorry, Klara."
-            sd "Delivered. Read. No reply."
-        "Say nothing":
-            th "She doesn't need to know. That's what I tell myself. I'm very good at telling myself things."
+        call flight_klara
     jump arrivals
-
-
-label mile_choose(cands):
-    th "My phone buzzes in my lap."
-    python:
-        texts = {
-            "morgan": _("{b}Morgan{/b} (23A, right next to me, not looking at me)\nLavatory. Two minutes. Don't make me ask twice. I'm asking twice."),
-            "kiki": _("{b}Kiki 💗{/b}\nok this is insane but. rear lavatory?? 2 min?? I've never and I want to say I have"),
-            "simone": _("{b}Simone{/b}\nForward lavatory. Two minutes. I've told the crew I'm feeling unwell. Be convincing."),
-            }
-    $ i = 0
-    while i < len(cands):
-        $ phone_text = texts[cands[i]]
-        phone "[phone_text]"
-        $ i += 1
-    $ triple_ok = len(cands) == 3 and all(stage[w] >= 3 for w in WOMEN)
-    menu:
-        th "The fasten seatbelt sign goes off with a soft ding, like a dare."
-        "All three. It's New Year's." if triple_ok:
-            call mile_triple
-        "Go to Morgan" if "morgan" in cands:
-            call mile_morgan
-        "Go to Kiki" if "kiki" in cands:
-            call mile_kiki
-        "Go to Simone" if "simone" in cands:
-            call mile_simone
-        "Stay in your seat":
-            th "I stay in 23B with my plastic cup and look at the dark, and for once I don't do the thing."
-            return
-    if "mile_triple" not in endings_this_run:
-        $ unlock_ending("mile_high")
-    return
 
 
 label mile_morgan:
@@ -122,7 +78,7 @@ label mile_morgan:
     p "Forty's a respectable number."
     mo "It's an impatient number. I like it."
     sd "The lock clicks. The sign outside flips to OCCUPIED. There is no room. There is barely room for one person and her opinions."
-    mo "Thirty-five thousand feet. Over the Bay of Biscay. On the first minute of a year I didn't want."
+    mo "Thirty-five thousand feet. On the first night of a year I didn't want."
     mo "Say it."
     p "Yes. I want you. Here."
     mo "Good. Me too. Stop if I say stop."
@@ -171,7 +127,7 @@ label mile_simone:
     sd "The forward lavatory, past the curtain, where a man in economy is not technically allowed to go. Rui looks at him. Rui looks at the curtain. Rui decides he didn't see anything."
     sd "Simone is inside with two glasses of business-class champagne. Real glass. She has, somehow, a third glass for no reason."
     si "Mine. I asked. They pour my house up here. I chose the wine list in May."
-    si "Here's the brief. Two and a half hours to Lisbon. Seven minutes before someone needs this lavatory. I'd like to use all seven."
+    si "Here's the brief. Seven minutes before someone needs this lavatory. I'd like to use all seven."
     si "In words."
     p "I want you. Here. Now."
     si "Good."
@@ -185,22 +141,6 @@ label mile_simone:
     $ set_stage("simone", 3)
     $ mark("perfume")
     scene bg_plane_cabin with dissolve
-    return
-
-
-label mile_triple:
-    th "Three messages. One plane. Two hours to Lisbon."
-    th "This is either the best idea I've ever had or the last one."
-    call mile_morgan
-    sd "Twenty minutes later. Morgan is reading. Kiki is not reading. Kiki is looking at him over Señor Bubbles with enormous eyes."
-    call mile_kiki
-    sd "After the drinks trolley. He's had a glass of water and a small packet of pretzels and he feels, somehow, like a marathon runner."
-    call mile_simone
-    scene bg_plane_cabin with dissolve
-    sd "Over the Bay of Biscay, Rui stops at 23B with the trolley, takes a little enamel pin from his apron pocket, and puts it on his tray without a word: a tiny pair of gold wings, and the letters MHC."
-    fa "Three times in one flight, sir. That's a company record. We're all very tired."
-    sd "From 23A, Morgan turns a page without looking up, and the corner of her mouth moves. From 23C, a muffled scream into an axolotl."
-    $ unlock_ending("mile_triple")
     return
 
 

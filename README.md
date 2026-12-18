@@ -120,11 +120,27 @@ scene and comes back later: in her hiding spot, on the plane. Klara gets the sun
 arrivals, which helps, unless she already suspects something. It's extra content, not a route of its own: a gift
 is worth about one good answer.
 
+## The plane: a plan on the phone
+
+The Mile High Club isn't a menu any more. After midnight, everyone who's up for it (she slept with you, or you
+kissed and she likes you enough) texts you on her own: which lavatory, and what she won't do. Rui's announcement
+stays pinned beside the chats: seatbelt sign off at 00:10, the drinks trolley in the aisle 00:25-00:50, supper in
+business class at 00:30, wifi (and Klara) at 01:15, seatbelt sign for landing at 01:45. You answer each of them
+with a time (00:10, 00:30, 00:50, 01:15, 01:30) or "not tonight", change your mind as often as you like, and put
+the phone away (`game/systems/flightplan.rpy`, `game/story/flight.rpy`).
+
+Then the flight plays out the way you planned it. Nobody gets past the trolley at 00:30. Simone has her supper
+first, Kiki is asleep by one, Morgan won't come straight from somebody else and Kiki won't come straight from
+Simone (they'd smell it). Two at the same time and you pick one at the door. In a lavatory at 01:15, you read
+Klara's message late. A time that goes wrong (trolley, queue, supper, two at once) gets one more try: she texts
+and you pick a later time. Asleep, or the wrong smell, and she's done for the flight. Only one plan gets all three
+with nothing going wrong: Morgan 00:10, Kiki 00:50, Simone 01:30.
+
 ## Endings (10, one secret)
 
 | Ending | How |
 |---|---|
-| Mile High Club ★ Triple Crown | Sex with all three before boarding, then all three on the plane |
+| Mile High Club ★ Triple Crown | All three up for it on the plane, and a plan that gets you to all three |
 | Mile High Club | The lavatory at midnight with one of them |
 | Midnight at Gate C30 / Behind the Curtain / After Hours | Miss the flight to stay with Morgan / Kiki / Simone |
 | Caught at Arrivals | Klara's suspicion reaches 4 |
@@ -169,7 +185,9 @@ character pictures) and *Route points* (a small note for each point, mistake and
 | `game/systems/shops.rpy` | Money, the items, the three shops, the shop screen, who likes what (`TASTES`) |
 | `game/story/gifts.rpy` | Giving gifts, each woman's reactions, the four favourite-gift scenes, Klara's at arrivals |
 | `game/story/klara.rpy` | Klara's messages and calls, the extra ones if you ignored her, her calls mid-scene |
-| `game/story/endings.rpy` | The plane, the Mile High Club, arrivals, every ending |
+| `game/systems/flightplan.rpy` | The flight's rules, the plan's simulator, the flight phone screen |
+| `game/story/flight.rpy` | What they text on the plane, the flight slot by slot, mishaps and second tries, Klara's wifi message |
+| `game/story/endings.rpy` | The plane, the three lavatory scenes, arrivals, every ending |
 | `game/tests/tests.rpy` | Automated playthroughs (not shipped) |
 | `tools/make_backgrounds.py` | Draws the placeholder backgrounds and the map's floor plan (needs Pillow) |
 | `tools/make_ui.py` | Draws the dialogue box, buttons and frames (Passport Virgin's, recoloured to champagne gold) |
@@ -188,5 +206,6 @@ every intimate moment is an **event picture** card that describes what the pictu
 them is ready (as her texts say), with every first answer, and checks that it reaches the Triple Crown, `ignore_klara` ignores her call in
 the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `together` plays the three shared scenes and a missed rendezvous, `shops` buys at the kiosks and gives each woman
 her favourite, `live_phone` clicks through the real phone panel (a wrong chat, then a story that doesn't match
-Notes), `random_1` to `random_4` wander at random to an ending (shopping, gifting and answering texts at random), `screens`, `map_screen` and `live_phone` take screenshots into `tests/screenshots/`. On Linux without a
+Notes), `flight` plays three plans that go wrong (two at once, supper, a second try; Kiki asleep; Morgan smelling
+Simone), `flight_phone` clicks through the flight phone, `random_1` to `random_4` wander at random to an ending (shopping, gifting and answering texts at random), `screens`, `map_screen`, `live_phone` and `flight_phone` take screenshots into `tests/screenshots/`. On Linux without a
 screen it uses `xvfb-run`.

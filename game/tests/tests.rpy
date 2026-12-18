@@ -265,6 +265,89 @@ testcase live_phone:
     pause 0.5
     screenshot "08_notes.png"
 
+## The flight plan, without the phone screen. A: Morgan and Kiki both at 00:10 and Simone during her supper;
+## pick Morgan, give Kiki 00:50 (which Simone also has), pick Kiki, give Simone 01:30: all three after all.
+## B: Kiki at 01:15 is asleep. C: Simone at 01:15 (Klara's message read late), then Morgan smells her.
+label test_flight:
+    $ _test_fast()
+    $ player_name = "Test"
+    $ test_pick = "first"
+    python:
+        for w in WOMEN:
+            stage[w] = 3
+    scene bg_plane_cabin
+    $ flight_setup(list(WOMEN))
+    $ flight_plan.update({"morgan": 10, "kiki": 10, "simone": 50})
+    call mile_flight(list(WOMEN))
+    $ test_flight_a = (flight_done == ["morgan", "kiki", "simone"] and flight_tries == {"kiki": 2, "simone": 2}
+        and "mile_triple" in endings_this_run)
+    $ endings_this_run = []
+    $ flight_setup(list(WOMEN))
+    $ flight_plan.update({"kiki": 75, "morgan": 90, "simone": None})
+    call mile_flight(list(WOMEN))
+    $ test_flight_b = (flight_done == ["morgan"] and "kiki" in flight_out and "flight_kiki_asleep" in flags
+        and "mile_high" in endings_this_run)
+    $ endings_this_run = []
+    $ suspicion = 0
+    $ flight_setup(list(WOMEN))
+    $ flight_plan.update({"simone": 75, "morgan": 90, "kiki": None})
+    call mile_flight(list(WOMEN))
+    $ test_flight_c = (flight_done == ["simone"] and "morgan" in flight_out and suspicion == 1
+        and "mile_high" in endings_this_run)
+    $ persistent.test_flight_ok = test_flight_a and test_flight_b and test_flight_c
+    $ persistent.test_flight_parts = (test_flight_a, test_flight_b, test_flight_c)
+    return
+
+default test_flight_a = False
+default test_flight_b = False
+default test_flight_c = False
+
+testcase flight:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    run Start("test_flight")
+    pause 0.5
+    run Skip()
+    advance until eval _test_at_end() timeout 600
+    assert eval persistent.test_flight_ok
+
+## The flight phone itself, with real clicks: Morgan 00:10, Kiki 00:30 then 00:50, Simone 01:30.
+label test_flight_ui:
+    $ player_name = "Test"
+    python:
+        for w in WOMEN:
+            stage[w] = 3
+    $ clock = 24 * 60
+    scene bg_plane_cabin
+    $ flight_setup(list(WOMEN))
+    call screen flight_phone(list(WOMEN))
+    $ persistent.test_flight_ui_ok = (flight_plan == {"morgan": 10, "kiki": 50, "simone": 90})
+    return
+
+testcase flight_phone:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    pause 1.0
+    run Start("test_flight_ui")
+    pause 1.5
+    screenshot "09_flight_phone.png"
+    click "00:10 reply"
+    pause 0.3
+    click "Kiki chat"
+    pause 0.3
+    click "00:30 reply"
+    pause 0.3
+    click "00:50 reply"
+    pause 0.3
+    click "Simone chat"
+    pause 0.3
+    click "01:30 reply"
+    pause 0.3
+    click "Kiki chat"
+    pause 0.5
+    screenshot "10_flight_plan.png"
+    click "Put the phone away"
+    pause 1.0
+    assert eval persistent.test_flight_ui_ok
+
 ## Screenshots of the gate, the map, a profile card and a phone message.
 testcase screens:
     click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
