@@ -910,7 +910,7 @@ def map_base():
     d.text((kx + 56, ky + 125), "Level 2, up the escalator", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
     for k in range(5):
         d.ellipse((kx + 6 + k * 8, ky + 157, kx + 10 + k * 8, ky + 161), fill=(150, 140, 110))
-    d.text((kx + 56, ky + 160), "Walking anywhere: 5 min", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
+    d.text((kx + 56, ky + 160), "Going anywhere: 5 min", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
 
     MAP.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(MAP / "map_base.png")

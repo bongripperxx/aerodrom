@@ -1,5 +1,5 @@
 ## Klara: her messages and calls, which arrive wherever you are, at the next map after their time.
-## Answering costs time; ignoring her costs trust. What's on you (evidence) shows on a video call.
+## Answering costs time; ignoring her costs trust. What's on you (evidence) shows in a selfie.
 ## What you tell her goes in Notes (ledger_add, systems/livephone.rpy); she checks some of it later by text.
 
 ## Klara writes or calls about every half hour. If you ignored her call in the Skyline Lounge with Ema (story/ema.rpy),
@@ -21,7 +21,7 @@ define KLARA_EVENTS = [
     (22 * 60 + 55, "klara_6"),
     ]
 
-## Places that would be hard to explain in a selfie or on a video call.
+## Places that would be hard to explain in a selfie.
 define SUSPICIOUS_PLACES = {
     "lounge": _("an airline lounge you don't have a ticket for"),
     "popcon": _("a closed convention booth full of mannequins"),
@@ -156,6 +156,7 @@ label klara_3:
             phone "{b}Klara ❤{/b}\nThere he is 😍 ...why is the board behind you saying ON TIME?"
             p "Old board. They're slow to update. Like me."
             $ suspect(1)
+            $ flags.add("old_selfie")
         "\"Phone's on 4%%, saving it for midnight\"":
             $ ledger_add("battery", "low")
             phone "{b}Klara ❤{/b}\nThere are chargers EVERYWHERE in airports babe"
@@ -163,86 +164,108 @@ label klara_3:
     $ phone_time = None
     return
 
-## 21:50 · a video call.
+## 21:50 · her selfie from the flat, and she wants one back: with the board behind you this time.
 label klara_4:
-    play sound "audio/sfx/ringtone.ogg"
-    th "Video call. Klara's face fills the screen before I've decided anything. She's in her kitchen, in my old T-shirt."
+    play sound "audio/sfx/buzz.ogg"
+    $ phone_time = "21:50"
     $ ws = women_at(here)
+    $ where_txt = SUSPICIOUS_PLACES.get(here)
+    $ ev_seen = sorted(e for e in evidence if e != "perfume")
+    phone "{b}Klara ❤{/b}\nok. LOOK what I did 🕯️"
+    cg "Klara's selfie, in her flat in Alfama, in his old T-shirt. Candles on every surface, the projector throwing a test pattern onto the church wall across the street, and on the table a cardboard sign she's covering with her hand, laughing. The cat is a blur at the edge of the frame, carrying something that might once have been chorizo."
     menu:
-        "Answer it (10 min)":
-            stop sound
-            kl "Show me the airport! Show me your sad little gate!"
-            $ where_txt = SUSPICIOUS_PLACES.get(here)
-            if where_txt:
-                sd "He turns the camera round before he thinks. Behind him: [where_txt]."
-                kl "That's not a gate. Where are you?"
+        th "She's counted the candles. I can tell from her face that she's counted them."
+        "\"What does the sign say?\"":
+            phone "{b}Klara ❤{/b}\nLATER. later means later 🙈"
+        "\"I can see an L.\"":
+            phone "{b}Klara ❤{/b}\nyou can see NOTHING"
+        "\"Is the cat stealing chorizo?\"":
+            phone "{b}Klara ❤{/b}\nhe's a free spirit. Ines says the candles are a fire hazard. Ines is a fire hazard"
+    phone "{b}Klara ❤{/b}\nyour turn. a real one this time. with the board behind you, I want to see your sad little gate 🥺"
+    menu:
+        "Take one here, now":
+            if here == "gate_b12":
+                th "Behind me: the carpet, the broken charging socket, the board. AW 318 · LISBON · 23:40. The saddest photo I've ever taken."
+                phone "{b}Klara ❤{/b}\nomg it's so beige. get out of there. come home"
+            elif where_txt:
+                th "Behind my face: [where_txt]. No board anywhere."
+                phone "{b}Klara ❤{/b}\nthat's not a gate. where ARE you?"
                 menu:
                     "\"Exploring. Six hours, I've seen everything twice.\"":
                         $ ledger_add("where", "exploring")
-                        kl "Mm. You hate exploring. You once stayed in the hotel in Rome for two days because 'Rome is a lot.'"
+                        phone "{b}Klara ❤{/b}\nyou hate exploring. you stayed in the hotel in Rome for two days because 'Rome is a lot'"
                         $ suspect(1)
-                    "Turn the camera to the window and the snow":
-                        sd "The runway, the snow, a plane taxiing with all its lights on. It's genuinely beautiful. She goes quiet."
-                        kl "...Okay, that's pretty. You're forgiven for whatever that was."
+                    "\"Long story. Tell you at midnight.\"":
+                        $ ledger_add("where", "later")
+                        phone "{b}Klara ❤{/b}\nyou keep saying that"
+                        $ suspect(2)
+                    "Take another one, of the window and the snow":
+                        th "The runway, the snow, a plane taxiing with all its lights on. It's genuinely beautiful."
+                        phone "{b}Klara ❤{/b}\n...ok that's pretty. you're forgiven for whatever that first one was"
             else:
-                sd "He turns the camera round: the carpet, the broken charging socket, the board. AW 318 · LISBON · 23:40."
-                kl "Oh my god, it's so sad. It's so beige. Get out of there. Come home."
-            if evidence:
-                $ ev = ", ".join(EVIDENCE_TEXT[e] for e in sorted(evidence))
-                sd "The camera finds what he forgot to look for: [ev]."
-                kl "...Babe. What is that?"
+                th "Behind me: a bit of terminal. No board. Close enough."
+                phone "{b}Klara ❤{/b}\nthat's not the gate 🤨"
+                menu:
+                    "\"The board's right there. Out of shot. Trust me.\"":
+                        phone "{b}Klara ❤{/b}\nmm"
+                    "\"Getting a coffee. The gate coffee is a crime.\"":
+                        $ ledger_add("where", "coffee")
+                        phone "{b}Klara ❤{/b}\nok coffee snob 😂"
+            if ev_seen:
+                $ ev = ", ".join(EVIDENCE_TEXT[e] for e in ev_seen)
+                th "I look at it after I've sent it, which is the wrong order. In the photo: [ev]."
+                phone "{b}Klara ❤{/b}\n...babe. what is that. ON you"
                 menu:
                     "\"What's what?\"":
-                        kl "On you. That."
-                        p "It's been a long six hours, Klara."
-                        kl "Mm."
+                        phone "{b}Klara ❤{/b}\nzoom in. that."
                     "\"Airport. Everything rubs off on you in here.\"":
-                        kl "Mm. Everything."
-                    "Laugh it off":
-                        kl "Don't laugh. Why are you laughing? ...Mm."
-                $ suspect(len(evidence))
+                        phone "{b}Klara ❤{/b}\nmm. everything."
+                    "Send a laughing emoji":
+                        phone "{b}Klara ❤{/b}\ndon't 😂 me. why are you 😂ing"
+                $ suspect(len(ev_seen))
             if ws:
-                sd "Someone walks past behind him, a little too slowly, a little too close."
+                th "And behind me, slightly out of focus, someone from our flight, looking straight into the lens."
+                phone "{b}Klara ❤{/b}\nwho's the girl behind you"
                 menu:
-                    kl "Do you know her?"
-                    "\"Who?\"":
-                        kl "Her. Never mind. She's gone."
+                    "\"What girl?\"":
+                        phone "{b}Klara ❤{/b}\nthe one looking at you. never mind"
                     "\"Never seen her before.\"":
-                        kl "She looked back at you."
+                        phone "{b}Klara ❤{/b}\nshe's looking at you like she has"
                     "\"Someone from our flight.\"":
-                        kl "Mm. A very slow someone."
+                        phone "{b}Klara ❤{/b}\nmm. a very photogenic someone"
                 $ suspect(1)
-            if not evidence and not ws:
-                kl "You look tired. You look nice. You look like you're coming home."
+            if here == "gate_b12" and not ev_seen and not ws:
+                phone "{b}Klara ❤{/b}\nthere he is. tired. nice. coming home 😍"
                 $ suspect(-1)
-            kl "Look. Look what I did."
-            sd "She walks him round the flat on the phone: the candles on every surface, the projector pointed at the church wall across the street, a cardboard sign on the table with something written on it she covers with her hand, laughing."
-            kl "No! Not the sign. The sign's for later."
-            menu:
-                "\"What does it say?\"":
-                    kl "Later! Later means later."
-                "\"I saw an L.\"":
-                    kl "You saw NOTHING."
-                "Admire the candles":
-                    kl "Twenty-two of them. I counted. Ines says it's a fire hazard. Ines is a fire hazard."
-            sd "The cat walks across the counter in the background, carrying something that might once have been chorizo."
-            kl "I'm nervous. Isn't that stupid? Four years and I'm nervous about you coming home."
-            menu:
-                "\"It's not stupid. I'm nervous too.\"":
-                    kl "Good. Then we're nervous together. That's basically a relationship."
-                    $ suspect(-1)
-                "\"Don't be. It's just me.\"":
-                    kl "That's why I'm nervous, idiot. It's you."
-                "\"What's on the sign?\"":
-                    kl "Nice try. You'll see it at arrivals. You'll love it. Or you'll hate it. One of the two."
-            kl "Okay. Two hours. Then the question."
-            $ spend(10)
-        "Decline: \"bad signal, will call when I board\"":
-            stop sound
-            $ phone_time = "21:51"
-            phone "{b}Klara ❤{/b}\nYou had signal two minutes ago. On Instagram."
+            $ spend(5)
+        "Send the old one from this afternoon":
+            if "old_selfie" in flags:
+                phone "{b}Klara ❤{/b}\nthat's the same photo. the SAME photo babe. same face, same board saying ON TIME"
+                p "It's a good photo."
+                phone "{b}Klara ❤{/b}\nit WAS"
+                $ suspect(2)
+            else:
+                th "17:20, at the gate, before any of this. Before is a very nice place."
+                phone "{b}Klara ❤{/b}\n...why does the board say ON TIME"
+                p "Old board. They're slow to update. Like me."
+                $ suspect(1)
+            $ flags.add("old_selfie")
+        "Leave her on seen":
+            phone "{b}Klara ❤{/b}\nseen 21:51. ok."
             $ suspect(1)
             $ phone_time = None
+            return
+    phone "{b}Klara ❤{/b}\nI'm nervous. isn't that stupid? four years and I'm nervous about you coming home"
+    menu:
+        "\"It's not stupid. I'm nervous too.\"":
+            phone "{b}Klara ❤{/b}\ngood. then we're nervous together. that's basically a relationship"
+            $ suspect(-1)
+        "\"Don't be. It's just me.\"":
+            phone "{b}Klara ❤{/b}\nthat's why I'm nervous, idiot. it's you"
+        "\"So what's on the sign?\"":
+            phone "{b}Klara ❤{/b}\nnice try. you'll see it at arrivals. you'll love it. or you'll hate it. one of the two"
+    phone "{b}Klara ❤{/b}\ntwo hours. then the question ❤"
+    $ phone_time = None
     return
 
 ## 22:40 · her little sister has news.

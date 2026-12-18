@@ -385,42 +385,6 @@ label gate_menu:
     return
 
 
-## Security does its rounds. The same guard, every time, finds the same man somewhere he shouldn't be.
-default guard_n = 0
-
-label guard_pass:
-    $ guard_n += 1
-    if guard_n == 1:
-        sd "They freeze. The torch beam lingers, then moves on. A radio crackles."
-        guard "{dir}(into the radio){/dir} Nothing. Just the snow. Carrying on."
-    elif guard_n == 2:
-        sd "The torch finds his shoes. Just his shoes. It stays on them for a long second."
-        guard "...Evening, sir."
-        menu:
-            "\"Evening.\"":
-                guard "Lovely night for it."
-            "\"Lovely night for it.\"":
-                guard "That's my line, sir. Get your own line."
-            "Say nothing and hope shoes can't be recognised":
-                guard "I'll remember the shoes, sir."
-        sd "The beam moves on. The footsteps don't hurry."
-    elif guard_n == 3:
-        sd "The torch finds his face this time. The guard is the same guard. Of course he is."
-        guard "You again."
-        menu:
-            "\"Me again.\"":
-                pass
-            "\"Would you believe I'm lost?\"":
-                guard "In a room you need a key card for? I'd believe you're lost, sir. Not geographically."
-            "\"Happy New Year?\"":
-                guard "Don't. Don't you Happy New Year me."
-        guard "I've got four hours left on this shift, sir. I'm not paid enough to have seen this. Happy New Year."
-    else:
-        sd "The torch comes round the corner, finds him, and stops. A long, deep sigh from behind it."
-        sd "The guard switches the torch off, turns around, and walks away in the dark."
-    return
-
-
 ## The places when there's no one special there.
 ## Mira and Ivo, married fifty-two years, flying to their grandson in Lisbon. They watch everyone, and they bet.
 init python:
@@ -590,7 +554,7 @@ label place_food_court:
             $ pay(14)
             th "The ramen is aggressively fine. I drink the broth anyway."
             $ spend(15)
-        "Keep walking":
+        "Leave":
             pass
     return
 

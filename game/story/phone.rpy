@@ -85,6 +85,11 @@ label got_number(w):
 
 ## After the kiss: a time and a place, if she likes you enough. If not yet, she says so, and asks later.
 label set_rdv(w):
+    if "guard_report" in flags:
+        $ rdv_tries[w] = 2
+        $ flags.add(w + "_locked")
+        $ text_her(w, GUARD_SHUT_TEXTS[w])
+        return
     if points[w] < SEX_NEED[w]:
         $ text_her(w, NOT_YET_TEXTS[w])
         return
@@ -94,7 +99,7 @@ label set_rdv(w):
         return
     $ rdv[w] = slot
     $ rdv_tries[w] += 1
-    $ text_her(w, RDV_TEXTS[w] % hhmm(slot[0]))
+    $ text_her(w, (RDV_TEXTS[w] % hhmm(slot[0])) + "\n" + GUARD_HINT_TEXTS[w])
     $ wn = WOMAN_NAMES[w]
     $ t0 = hhmm(slot[0])
     th "[wn], at [t0]. I put it in my calendar like a dentist's appointment. Then I take it out of my calendar."
@@ -127,12 +132,12 @@ label women_phone:
                 new.append(w)
                 continue
             ## Liked you more since the kiss: now she sets a time.
-            if store.stage[w] == 2 and not store.rdv.get(w) and store.rdv_tries[w] == 0 and store.points[w] >= SEX_NEED[w]:
+            if store.stage[w] == 2 and not store.rdv.get(w) and store.rdv_tries[w] == 0 and store.points[w] >= SEX_NEED[w] and "guard_report" not in store.flags:
                 slot = rdv_slot(w, store.clock + 20)
                 store.rdv_tries[w] = 1
                 if slot:
                     store.rdv[w] = slot
-                    text_her(w, RDV_TEXTS[w] % hhmm(slot[0]))
+                    text_her(w, (RDV_TEXTS[w] % hhmm(slot[0])) + "\n" + GUARD_HINT_TEXTS[w])
                 else:
                     store.rdv_tries[w] = 2
                     text_her(w, RDV_OVER_TEXTS[w])

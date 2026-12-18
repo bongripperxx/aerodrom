@@ -540,8 +540,7 @@ label morgan_3:
         "\"You're shaking.\"":
             $ point("morgan", 2)
             mo "It's cold. Shut up. It's not the cold."
-    sd "Far down the pier, a door bangs. Footsteps on the moving walkway that isn't moving. A torch beam, swinging, coming closer."
-    call guard_pass
+    call guard_round("morgan")
     cg "The snow outside. Her heel hooked behind his knee. Her laugh when the security tape behind them flaps in the draught and they both freeze, then don't care."
     menu:
         "Hold her tighter" (good=True):
@@ -639,6 +638,15 @@ label morgan_chat_1:
 
 ## Between the terrace and C30 (stage 2).
 label morgan_chat_2:
+    if "morgan_locked" in flags:
+        if "morgan_locked_said" not in flags:
+            $ flags.add("morgan_locked_said")
+            sd "Morgan looks up from her book, then down at his shoes, then up again."
+            mo "Chains on C30. Brand-new ones. You're very memorable to security."
+            mo "The plane's a closed space too, technically. I'm only saying."
+        else:
+            sd "Morgan turns a page. The corner of her mouth moves, once."
+        return
     if "morgan_rdv_over" in flags:
         if "morgan_over_said" not in flags:
             $ flags.add("morgan_over_said")

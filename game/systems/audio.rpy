@@ -1,6 +1,6 @@
 ## Sound. Placeholder music and ambience, the same files as Passport Virgin's (made by its tools/make_audio.py).
 ## A real file with the same name replaces one; a missing file is silent.
-##   music     the airport's own lo-fi while you walk around; each woman's theme in her scenes.
+##   music     the airport's own lo-fi on the map and in empty places; each woman's theme in her scenes.
 ##   ambience  a looping bed for each place.
 
 init -1 python:

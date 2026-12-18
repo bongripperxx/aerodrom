@@ -124,7 +124,7 @@ label show_profile(w):
     return
 
 
-## The clock, while you walk around and in every scene: top right, small.
+## The clock, on the map and in every scene: top right, small.
 screen clock_hud():
     zorder 20
     if not _menu and not renpy.get_screen("airport_map"):
@@ -154,6 +154,7 @@ screen airport_map():
             else:
                 text time_left_text() size 26 color "#d8dcf0"
             text _("AW 318 to Lisbon · departs 23:40") size 20 color "#8f96b8"
+            text guard_round_text() size 20 color "#cfd3e6"
             null height 6
             hbox:
                 spacing 12
@@ -224,7 +225,7 @@ screen airport_map():
         if clock >= BOARDING:
             text _("Boarding at B12. Go to the gate to board, or stay out a little longer.") size 22 color "#ffb0a0"
         else:
-            text _("Pick a place. Walking there takes [TRAVEL] min. ♥ means something can happen there now.") size 22 color "#d8dcf0"
+            text _("Pick a place. Going there takes [TRAVEL] min. ♥ means something can happen there now. 🔦 is security.") size 22 color "#d8dcf0"
 
 screen map_card(key):
     $ name, pos, bgname = PLACES[key]
@@ -250,6 +251,8 @@ screen map_card(key):
                 text _("BOARDING") size 17 color "#ff9a7a" bold True
             elif kiosk:
                 text KIOSKS[key] size 16 color "#c8b98f"
+            if guard_place() == key and clock < BOARDING:
+                text _("🔦 Security") size 17 color "#cfd3e6"
             for w in ws:
                 $ ready = where(w)[1]
                 $ label_text = (WOMAN_NAMES[w] if known(w) else WOMAN_HINTS[w]) + ("  ♥" if ready else "")

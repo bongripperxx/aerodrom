@@ -76,11 +76,18 @@ only if you plan it, and only if you don't spend too long on the phone with Klar
   and then to you (`game/story/together.rpy`). After that you pick one; the one who's ready for you comes first.
 - **Standing her up.** She waits 70 minutes at her hiding spot. Miss it and she says so the next time you see her,
   and texts one more time; miss that too and she's done with you for the night.
+- **Security's round** (`game/systems/guard.rpy`). One guard walks the terminal all evening, twenty minutes a
+  stop. The map shows where he is (🔦) and where he goes next. If his round reaches a hiding spot while you're in
+  there with her, his torch finds the curtain and you choose: hide (each spot has one place that works, and she
+  texts you which along with the time; Ema tells you hers herself), talk your way out (only if he's never seen you
+  before), or hold out a €10 note. Hidden: she likes you a little more (♥). Caught: fifteen minutes of his
+  notebook. Caught three times: he reports you, and every hiding spot you haven't been to yet is locked for the
+  night. They'll still see you on the plane. No new backgrounds: it all plays in the hiding spot's own.
 - **Each woman reacts to Klara differently.** Morgan can tell when you lie and likes being asked. Kiki gets hurt by
   lies, but is the one who rewards you for one at first. Simone doesn't care, and likes that you won't fall in
   love with her.
 - **Klara's suspicion** goes up when you ignore her, lie badly, send a selfie from the wrong place, or show up on
-  Kiki's stream (Klara's sister watches it). Evidence on you at a video call or at the arrivals hug counts too.
+  Kiki's stream (Klara's sister watches it). Evidence on you in a selfie or at the arrivals hug counts too.
   4 or more and she knows by the time you land.
 - **Missing the plane.** If her last scene would run past 23:20, she warns you. Stay anyway, and you spend
   midnight at the airport with her.

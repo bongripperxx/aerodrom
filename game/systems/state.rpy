@@ -15,7 +15,7 @@
 ## mistakes[w]  two close her route (closed(w))
 ## suspicion    how much Klara suspects: 4 or more and she knows by the time you land
 ## evidence     what is on you right now: "lipstick" (Morgan), "glitter" (Kiki), "perfume" (Simone).
-##              The restroom washes it off; a video call or a hug at arrivals finds it.
+##              The restroom washes it off; a selfie or a hug at arrivals finds it.
 
 define START_TIME = 17 * 60 + 40
 define BOARDING = 23 * 60

@@ -842,8 +842,7 @@ label kiki_3:
         "Say her name back":
             ki "Again."
     cg "She's not loud. That's the surprise. The girl who screams at jump scares for four hundred thousand people goes completely quiet, eyes open, holding on to him like the floor is moving."
-    sd "Footsteps. Heavy ones, outside the booth. A torch beam slides over the cardboard robots and stops on the curtain."
-    call guard_pass
+    call guard_round("kiki")
     cg "After. Tangled on a beanbag built for one, glitter on everything, Señor Bubbles face down on the floor where he fell. She takes a photo of their two hands, fingers laced, nothing else. \"For me. Not for chat.\""
 
     ki "Happy almost New Year."
@@ -965,6 +964,15 @@ label kiki_chat_1:
 
 ## Between the café and the booth (stage 2): she's back on stream, wherever she is.
 label kiki_chat_2:
+    if "kiki_locked" in flags:
+        if "kiki_locked_said" not in flags:
+            $ flags.add("kiki_locked_said")
+            sd "Kiki spots him and points, both hands, like he's a celebrity and a criminal at the same time."
+            ki "You got us PADLOCKED. They put a padlock on a padlock. That's two padlocks."
+            ki "I'm not even mad. It's going in a video. Faces blurred. Mostly."
+        else:
+            sd "Kiki points at him and mouths: padlock. Then she goes back to her stream."
+        return
     if "kiki_rdv_over" in flags:
         if "kiki_over_said" not in flags:
             $ flags.add("kiki_over_said")

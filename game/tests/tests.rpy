@@ -82,6 +82,51 @@ label test_together:
 
 default test_together_ok = False
 
+## Security's round: hide in the right place, talk your way out once, then get caught three times and reported
+## (Simone's rendezvous is locked); with him at the other end of the airport, nobody comes.
+label test_guard:
+    $ _test_fast()
+    $ player_name = "Test"
+    $ test_pick = "first"
+    call intro
+    $ test_guard_round = (guard_place(18 * 60 + 5) == "skyline" and guard_place(21 * 60 + 10) == "gate_c30"
+        and guard_next(21 * 60 + 10) == (21 * 60 + 20, "skyline"))
+    $ money = 30
+    $ clock = 19 * 60 + 5
+    call guard_round("kiki")
+    $ test_guard_hid = "guard_dodged" in flags and guard_caught == 0
+    ## Menu captions are matched before interpolation: the three hiding places are "[hd_...]".
+    $ test_pick = ["[hd_"]
+    call guard_round("kiki")
+    $ test_guard_talk = guard_caught == 0 and guard_seen == 1
+    $ test_pick = ["[hd_good", "talk your way", "note", "Evening", "Me again"]
+    $ clock = 19 * 60 + 5
+    call guard_round("kiki")
+    $ clock = 19 * 60 + 25
+    call guard_round("simone")
+    python:
+        for w in WOMEN:
+            stage[w] = 2
+            met_at[w] = 18 * 60
+        rdv["simone"] = (21 * 60 + 30, 22 * 60 + 30)
+        rdv_tries["simone"] = 1
+    $ clock = 21 * 60 + 5
+    call guard_round("morgan")
+    $ test_guard_report = (guard_caught == 3 and "guard_report" in flags and "simone" not in rdv
+        and "simone_locked" in flags and "morgan_locked" not in flags and money == 30)
+    $ clock = 20 * 60 + 5
+    call guard_round("kiki")
+    $ persistent.test_guard_ok = (test_guard_round and test_guard_hid and test_guard_talk and test_guard_report
+        and guard_caught == 3)
+    $ test_pick = "first"
+    $ test_route = []
+    jump hub
+
+default test_guard_round = False
+default test_guard_hid = False
+default test_guard_talk = False
+default test_guard_report = False
+
 label test_random:
     $ _test_fast()
     $ player_name = "Test"
@@ -127,6 +172,14 @@ testcase ema_later:
     pause 0.5
     run Skip()
     advance until eval _test_at_end() timeout 900
+
+testcase guard:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    run Start("test_guard")
+    pause 0.5
+    run Skip()
+    advance until eval _test_at_end() timeout 900
+    assert eval persistent.test_guard_ok
 
 testcase random_1:
     $ config.auto_choice_delay = 0.02

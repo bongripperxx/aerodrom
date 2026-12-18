@@ -53,6 +53,7 @@ define LEDGER = {
         "gate": (_("Where you've been: at the gate"), _("the gate")),
         "exploring": (_("Where you've been: \"exploring the airport\""), _("exploring")),
         "later": (_("Where you've been: \"long story, tell you at midnight\""), _("a long story")),
+        "coffee": (_("Where you've been: \"getting a coffee\""), _("getting a coffee")),
         },
     }
 define LEDGER_MISMATCH = _("wait. earlier you said %s 🤨")

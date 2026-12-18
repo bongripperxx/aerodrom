@@ -538,8 +538,7 @@ label simone_3:
             si "{dir}(very low){/dir} Again."
         "Hold her through it":
             sd "She holds on to his shoulders like the floor is tilting. It isn't. Probably."
-    sd "Footsteps in the service corridor. A torch under the door. Simone puts her hand over his mouth and doesn't even look round."
-    call guard_pass
+    call guard_round("simone")
     cg "After. Wrapped together in the camel coat on the crates, passing the magnum back and forth. Her phone buzzes in the pocket every thirty seconds and she ignores it, which he suspects is the biggest compliment she has."
 
     si "Thirty-nine minutes. I've sat through board meetings that achieved less."
@@ -627,6 +626,15 @@ label simone_chat_1:
     return
 
 label simone_chat_2:
+    if "simone_locked" in flags:
+        if "simone_locked_said" not in flags:
+            $ flags.add("simone_locked_said")
+            sd "Simone looks at him over her glass for a long moment."
+            si "Paulo says the store is locked and there's a man on a list. He described the man. It was you, but taller."
+            si "So. The plane. I hear the lavatories are tiny. I like a challenge."
+        else:
+            sd "Simone raises her glass at him, an inch, and drinks."
+        return
     if "simone_rdv_over" in flags:
         if "simone_over_said" not in flags:
             $ flags.add("simone_over_said")

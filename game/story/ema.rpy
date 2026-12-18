@@ -173,7 +173,7 @@ label ema_meet:
         "\"Sounds lonely.\"":
             $ point("ema", 1)
             em "Rooms aren't lonely. People are."
-    em "Nobody goes in there. Security walks past at ten, if they remember."
+    em "Nobody goes in there. Security walks past now and then, if they remember. If they do: behind the bar, under the plastic. Remember that."
     sd "She finishes her wine, stands, and pulls the trench coat closed. The key card is already between two fingers."
     em "I'm too old to pretend I'm inviting you for the view. I'm also too old to ask twice."
     $ flags.add("ema_met")
@@ -375,8 +375,7 @@ label ema_bait:
                     em "{dir}(approving, against his throat){/dir} Mm."
                 "Glance at the phone":
                     em "Don't you dare."
-            sd "Footsteps, beyond the hoarding. A torch beam slides along the plastic sheeting, slow, and stops."
-            call guard_pass
+            call guard_round("ema")
             cg "After. She lies on her stomach across the daybed, reading glasses back on, checking her messages. Red lipstick on his chest, his neck, his collar."
             em "Your girlfriend's called four times. She's either very much in love with you, or she knows."
             menu:
@@ -474,8 +473,7 @@ label ema_2:
         "Just look":
             em "Good. Take your time. I did all the work on this room too."
     cg "The daybed again, the last of the plastic crackling under them. The fireworks from Hong Kong flickering across her skin from the wall of screens. She's in no hurry at all. Forty-one years of knowing exactly what she wants, and the patience to get it."
-    sd "Somewhere out in the concourse a torch beam swings across the hoarding. She puts one finger on his lips and doesn't stop moving."
-    call guard_pass
+    call guard_round("ema")
     cg "After. She's sitting up against the arm of the sofa with her glasses on, doing the crossword in an in-flight magazine, one foot on his chest."
     em "Seven down. 'Unfaithful, nine letters.' Don't answer that."
     $ flags.add("ema_sex")
@@ -502,6 +500,11 @@ label ema_not_tonight:
 label place_skyline:
     if "ema_no" in flags:
         sd "The Skyline Lounge. Ema, at the bar in her coat, raises her glass to him without getting up. That's all."
+        $ spend(5)
+        return
+    if "guard_report" in flags and "ema_sex" not in flags:
+        sd "The Skyline Lounge. A brand-new padlock on the hoarding, and a note in capitals: CLOSED AREA. SECURITY HAS BEEN INFORMED."
+        th "Security has been informed. Security informed itself, personally, three times."
         $ spend(5)
         return
     if "ema_sex" in flags:
