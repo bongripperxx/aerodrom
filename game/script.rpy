@@ -267,29 +267,76 @@ label women_meet:
         sd "Morgan, near the front, with her book. Kiki, halfway back, with Señor Bubbles under one arm. Simone, at the priority lane, with nobody in front of her because she has walked through all of them."
         sd "Kiki sees the glitter on his collar. Then the black lipstick. Then she sniffs the air near him, very slowly, and frowns at the smoky perfume."
         ki "...Oh my god."
+        menu:
+            "\"Kiki. I can explain.\"":
+                $ point("kiki", 1)
+                ki "Can you? Can you really? Because I would LOVE to hear it. I'd pay to hear it."
+            "Look at the floor":
+                th "The floor is carpet. The carpet is not on my side."
+            "\"Happy New Year?\"":
+                ki "Don't you 'Happy New Year' me with somebody's lipstick on your collar."
         sd "Morgan looks up from her book. She looks at Kiki. She looks at Simone. She looks at him."
         mo "Three. Wow. That's not a secret. That's a franchise."
+        menu:
+            "\"It's more of a loyalty programme.\"":
+                $ point("morgan", 1)
+                mo "{dir}(the corner of her mouth goes){/dir} Don't make me laugh. I'm trying to be appalled."
+            "\"I didn't plan it.\"":
+                mo "Nobody plans a franchise. They just keep saying yes."
+            "Say nothing. Nothing is safest":
+                th "Nothing is not safest. Nothing has never once been safest."
         si "{dir}(without turning round){/dir} I don't share. But I also don't care. Board the plane, everyone."
         ki "Chat would LOSE their minds."
         mo "Don't tell chat."
         ki "I'm not going to tell chat! I'm going to tell my therapist!"
+        menu:
+            "\"Tell her I said hi.\"":
+                $ point("kiki", 1)
+                ki "She's going to say hi back, and then she's going to bill me for it."
+            "Look at Simone for help":
+                si "Don't look at me, darling. I'm the priority lane."
+            "Hold out your boarding pass like a white flag":
+                agent "Row twenty-three. Godspeed, sir."
         th "Twenty minutes ago I was a man with a system. Now I'm a man standing very still in a queue."
     elif "morgan" in close and "kiki" in close:
         sd "Morgan and Kiki end up next to each other in the queue. Kiki looks at Morgan's black lipstick. Then at his collar. Then at Morgan again."
         ki "Hi. I love your lipstick. It's on his shirt."
         mo "I love your glitter. It's on his face."
+        menu:
+            "Wipe your face":
+                sd "He wipes his face. It makes it worse. Glitter doesn't leave; it relocates."
+            "\"Ladies.\"":
+                ki "No."
+                mo "No."
+            "Stand very, very still":
+                th "Like with bears. Don't run. Make yourself look big. Don't make eye contact with either bear."
         sd "A long, long pause."
         ki "...Do you want to sit together on the plane and talk about him?"
         mo "Absolutely not. Yes."
     elif "morgan" in close and "simone" in close:
         sd "Simone walks past Morgan to the priority lane, stops, and comes back. She sniffs, delicately, in his direction."
         si "Clove. And black lipstick, on the left side of the collar. You have a type, and it's 'everyone.'"
+        menu:
+            "\"I can explain the clove.\"":
+                si "Please don't. I can smell the explanation from here."
+            "\"It's a very inclusive type.\"":
+                $ point("simone", 1)
+                si "{dir}(one eyebrow){/dir} Charming. Somewhere a lawyer just felt a chill."
+            "Look at Morgan":
+                th "Morgan doesn't look up. Morgan is enjoying every second of this."
         mo "{dir}(not looking up from her book){/dir} He likes being told what to do. You'll have noticed."
         si "I did."
         sd "The two of them regard each other for a moment, like two cats on the same wall, and decide on a truce."
     else:
         sd "Kiki bounces up to the priority lane to wave at Simone and stops dead, half a metre away."
         ki "Wait. Is that... Is that the perfume? The dark one? That's what he smells like."
+        menu:
+            "\"It's a very popular perfume.\"":
+                ki "It's two hundred euros a bottle. It is NOT popular. I looked it up for chat."
+            "\"Kiki—\"":
+                ki "Shh. I'm detecting."
+            "Smile at Simone and hope":
+                sd "Simone gives him the smallest nod, the one she gives waiters who are about to be very useful."
         si "Darling, everyone in this airport smells like me now. I've been very busy."
         ki "I— okay. Okay. That's fair. You're very pretty. I'm going back to my place in the queue."
     return
@@ -349,13 +396,24 @@ label guard_pass:
     elif guard_n == 2:
         sd "The torch finds his shoes. Just his shoes. It stays on them for a long second."
         guard "...Evening, sir."
-        p "Evening."
-        guard "Lovely night for it."
+        menu:
+            "\"Evening.\"":
+                guard "Lovely night for it."
+            "\"Lovely night for it.\"":
+                guard "That's my line, sir. Get your own line."
+            "Say nothing and hope shoes can't be recognised":
+                guard "I'll remember the shoes, sir."
         sd "The beam moves on. The footsteps don't hurry."
     elif guard_n == 3:
         sd "The torch finds his face this time. The guard is the same guard. Of course he is."
         guard "You again."
-        p "Me again."
+        menu:
+            "\"Me again.\"":
+                pass
+            "\"Would you believe I'm lost?\"":
+                guard "In a room you need a key card for? I'd believe you're lost, sir. Not geographically."
+            "\"Happy New Year?\"":
+                guard "Don't. Don't you Happy New Year me."
         guard "I've got four hours left on this shift, sir. I'm not paid enough to have seen this. Happy New Year."
     else:
         sd "The torch comes round the corner, finds him, and stops. A long, deep sigh from behind it."
@@ -379,8 +437,14 @@ label place_library:
         sd "The quiet zone. Morgan's armchair is empty, the reading lamp still on, as if she might come back. In the next chair, an old woman knits something long and red, and doesn't look up."
         sd "Mira, her name is, it says on the luggage tag. She has the face of someone who has watched a great many people do a great many silly things."
         mira "She left ten minutes ago. The one in black. In case you were looking. You were looking."
-        p "I was just—"
-        mira "Of course you were. Sit, if you like. I'm making a scarf for my grandson. He's six foot four. It's taking a very long time."
+        menu:
+            "\"I was just—\"":
+                mira "Of course you were."
+            "\"Was I that obvious?\"":
+                mira "Young man, I've been married fifty-two years. Everything is obvious."
+            "\"Do you know where she went?\"":
+                mira "Somewhere with fewer people in it. She doesn't tell me things. I notice them."
+        mira "Sit, if you like. I'm making a scarf for my grandson. He's six foot four. It's taking a very long time."
         menu:
             "Sit with her for a while (10 min)":
                 sd "He sits. She knits. She tells him about Ivo, her husband, who is somewhere in the food court having his third coffee against doctor's orders. Fifty-two years."
@@ -404,8 +468,13 @@ label place_terrace:
         $ flags.add("terr_a")
         sd "The smokers' terrace. Snow comes in sideways under the heat lamp. Two pilots share a lighter and don't talk. A man in a T-shirt that says GAZ'S LAST STAND is standing at the fence in the snow, without a coat, staring at the runway."
         gaz "Don't mind me, mate. Just having a moment."
-        p "You're not wearing a coat."
-        gaz "Lost it. Lost the coat, lost the lads, lost my phone for twenty minutes. Found the phone. Not the lads. Not the coat."
+        menu:
+            "\"You're not wearing a coat.\"":
+                gaz "Lost it. Lost the coat, lost the lads, lost my phone for twenty minutes. Found the phone. Not the lads. Not the coat."
+            "\"Rough night?\"":
+                gaz "Rough? Mate, it's not even seven. Lost the coat, lost the lads. Found my phone. Small wins."
+            "Stand next to him and look at the runway too":
+                gaz "...Thanks. That's nice. That's a nice thing. Lost my coat. Lost the lads. Didn't lose you, did I."
         gaz "Getting married on the sixth. Lisbon. My stag do's in Lisbon and the wedding's in Lisbon and I've done the maths and I'm going to be hungover for my own wedding."
         menu:
             "Give him your scarf (10 min)":

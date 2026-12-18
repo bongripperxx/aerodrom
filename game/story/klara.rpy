@@ -96,8 +96,11 @@ label klara_2:
                         $ ledger_add("laugh", "tv")
                         kl "In an airport? Okay, weirdo."
             kl "Okay, go. Charge your phone. I want you at midnight. I mean it."
-            p "I'll be there. In spirit. Over France."
-            kl "Over France. I love you."
+            menu:
+                "\"I'll be there. In spirit. Over France.\"":
+                    kl "Over France. I love you."
+                "\"Phone's on a hundred percent. For you.\"":
+                    kl "Liar. Eighty. I love you."
             p "Love you."
             th "I mean it. That's the thing nobody believes about people like me. I always mean it."
             $ spend(10)
@@ -188,15 +191,26 @@ label klara_4:
                 $ ev = ", ".join(EVIDENCE_TEXT[e] for e in sorted(evidence))
                 sd "The camera finds what he forgot to look for: [ev]."
                 kl "...Babe. What is that?"
-                p "What's what?"
-                kl "On you. That."
-                p "It's been a long six hours, Klara."
-                kl "Mm."
+                menu:
+                    "\"What's what?\"":
+                        kl "On you. That."
+                        p "It's been a long six hours, Klara."
+                        kl "Mm."
+                    "\"Airport. Everything rubs off on you in here.\"":
+                        kl "Mm. Everything."
+                    "Laugh it off":
+                        kl "Don't laugh. Why are you laughing? ...Mm."
                 $ suspect(len(evidence))
             if ws:
                 sd "Someone walks past behind him, a little too slowly, a little too close."
-                kl "Do you know her?"
-                p "Who?"
+                menu:
+                    kl "Do you know her?"
+                    "\"Who?\"":
+                        kl "Her. Never mind. She's gone."
+                    "\"Never seen her before.\"":
+                        kl "She looked back at you."
+                    "\"Someone from our flight.\"":
+                        kl "Mm. A very slow someone."
                 $ suspect(1)
             if not evidence and not ws:
                 kl "You look tired. You look nice. You look like you're coming home."
@@ -204,6 +218,13 @@ label klara_4:
             kl "Look. Look what I did."
             sd "She walks him round the flat on the phone: the candles on every surface, the projector pointed at the church wall across the street, a cardboard sign on the table with something written on it she covers with her hand, laughing."
             kl "No! Not the sign. The sign's for later."
+            menu:
+                "\"What does it say?\"":
+                    kl "Later! Later means later."
+                "\"I saw an L.\"":
+                    kl "You saw NOTHING."
+                "Admire the candles":
+                    kl "Twenty-two of them. I counted. Ines says it's a fire hazard. Ines is a fire hazard."
             sd "The cat walks across the counter in the background, carrying something that might once have been chorizo."
             kl "I'm nervous. Isn't that stupid? Four years and I'm nervous about you coming home."
             menu:
@@ -252,12 +273,28 @@ label klara_call_voluntary:
     $ flags.add("called_klara")
     th "I call her. She picks up on the first ring, like she was holding the phone."
     kl "You called me! You never call me. Are you dying?"
-    p "I just wanted to hear you."
-    kl "...That's the nicest thing you've said to me since October."
+    menu:
+        "\"I just wanted to hear you.\"":
+            kl "...That's the nicest thing you've said to me since October."
+        "\"Only a little. Delay-related.\"":
+            kl "Poor baby. Tell me everything. No. Tell me nothing, let me talk."
+        "\"I missed you.\"":
+            kl "{dir}(a little silence){/dir} ...Okay, now I'm worried. In a nice way."
     sd "They talk about nothing for a quarter of an hour: her boss, the projector, the neighbour's cat who has learned to open the fridge."
     kl "He took a whole chorizo. A whole one. He dragged it down the stairs like a fox with a chicken. Ines says he's a genius. I say he's a criminal."
+    menu:
+        "\"He's a genius.\"":
+            kl "Don't take Ines's side. Nobody takes Ines's side."
+        "\"He's a criminal.\"":
+            kl "THANK you. Finally. Somebody in this relationship with sense."
+        "\"Get the cat a lawyer.\"":
+            kl "He doesn't need a lawyer. He has Ines."
     kl "Can I ask you something? And you have to answer straight away, without thinking."
-    p "Okay."
+    menu:
+        "\"Okay.\"":
+            pass
+        "\"That sounds dangerous.\"":
+            kl "It is. Ready? No thinking."
     kl "Are you happy? Like, right now, in general. With us."
     menu:
         "\"Yes.\"":
@@ -270,8 +307,11 @@ label klara_call_voluntary:
         "\"Why are you asking?\"":
             kl "Because Marta asked me the same thing this morning and I said yes really fast, and then I went and cleaned the bathroom for an hour."
     kl "Okay. Go. I'll see you at the bottom of the escalator with a sign that says LIAR on it. As a joke. Because you lied about boarding."
-    p "Very funny."
-    kl "I thought so."
+    menu:
+        "\"Very funny.\"":
+            kl "I thought so."
+        "\"Make it say MINE instead.\"":
+            kl "Ooh. Okay. Maybe both. Double-sided."
     $ flags.discard("owes_call")
     $ suspect(-1)
     $ spend(15)

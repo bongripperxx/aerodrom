@@ -38,7 +38,13 @@ label ema_meet:
             em_q "Since about thirty-five. It saves a great deal of time. You'll find out."
     em "Ema."
     call show_profile("ema")
-    p "[player_name]."
+    menu:
+        "Tell her your name, and hold her eye" (good=True):
+            $ point("ema", 3)
+            p "[player_name]."
+            sd "She lets it sit for a second, like a wine she's tasting."
+        "\"[player_name]. Pleased to meet you.\"":
+            $ point("ema", 1)
     em "[player_name]. Good. A short name. I like a man I can call across a room."
     menu:
         "\"Try it. See if I come.\"" (good=True):
@@ -58,7 +64,12 @@ label ema_meet:
             $ point("ema", 1)
             sd "Ema stops with the cup halfway to her mouth."
             em "You're joking."
-            p "Appointments, reminders. The text that says 'see you Tuesday.'"
+            menu:
+                "\"Appointments, reminders. The text that says 'see you Tuesday.'\"":
+                    $ point("ema", 1)
+                "\"I never joke about dentists.\"" (good=True):
+                    $ point("ema", 2)
+                    em "Nobody does. That's the tragedy of dentists."
             em "My ex-husband was a dentist. For eleven years your little text messages told me when my own husband was busy."
             em "I used to get them by mistake. He'd booked me in. As a patient. 'Ema Novak, cleaning, 9:15.' That was our marriage, in one text."
             $ flags.add("ema_dentist")
@@ -83,8 +94,13 @@ label ema_meet:
             $ point("ema", 3)
             em "Good move. Men who turn the question round usually either want something or have something to hide."
             em "Which is it with you?"
-            p "Can it be both?"
-            em "It's always both, darling."
+            menu:
+                "\"Can it be both?\"" (good=True):
+                    $ point("ema", 3)
+                    em "It's always both, darling."
+                "\"I want something.\"":
+                    $ point("ema", 2)
+                    em "Good. Honest. It's always both, darling, but good."
 
     em "I design interiors. Restaurants, hotels, the occasional rich man's kitchen he never cooks in."
     sd "She points with her cup, down the concourse, to a wall of white hoarding with a printed sign: SKYLINE LOUNGE · OPENING MARCH · WE'RE BUILDING SOMETHING BEAUTIFUL."
@@ -100,8 +116,23 @@ label ema_meet:
             $ point("ema", 1)
             em "It's hoarding, darling. Nothing interesting is ever white on the inside."
     em "It's finished, more or less. The furniture's in, still in plastic. The airport's waiting for some inspector to sign a piece of paper."
-    p "So you're flying out of your own building."
+    menu:
+        "\"So you're flying out of your own building.\"":
+            $ point("ema", 2)
+        "\"Who's the inspector? I'll bribe him.\"" (good=True):
+            $ point("ema", 3)
+            em "Darling, I've tried. He's incorruptible. It's his only charm."
     em "I'm flying out of my own building to spend New Year's with a man I've decided to leave."
+    menu:
+        "\"Decided? Does he know?\"" (good=True):
+            $ point("ema", 2)
+            em "Not yet. I'm saving it. Like a good bottle."
+        "\"Good for you.\"":
+            $ point("ema", 2)
+            em "Thank you. You're the first person I've told. You're a stranger. That's why."
+        "\"I'm sorry.\"":
+            $ point("ema", 0)
+            em "Don't be. I'm not."
     em "He's called Rafael. He has a boat and he calls me 'my girl,' and I'm forty-one, and I've realised I don't want to be anybody's girl."
     em "Same plane as you, darling. AW 318. I watched you read the board. You looked relieved for about one second, and then guilty about it."
     em "I thought I'd do it on the second. Kinder. Now I've got six hours to decide whether I even get on the plane."
@@ -123,8 +154,25 @@ label ema_meet:
             $ flags.add("ema_flirted")
 
     sd "Her phone buzzes. She looks at it, turns it face down on her knee, and doesn't explain that either."
+    menu:
+        "Don't ask" (good=True):
+            $ point("ema", 3)
+            em "Thank you for not asking. You'd be amazed how rare that is."
+        "\"Rafael?\"":
+            $ point("ema", 2)
+            em "Rafael. A heart and a little boat. Every hour, like a lighthouse."
     em "Here's my problem, [player_name]. Six hours in a terminal I designed, with people I didn't invite, eating sandwiches in my building."
     em "And I have a key card in my pocket to the only quiet room in this airport. Leather sofas, still in their plastic. A bar with nothing in it. A window onto the runway that cost more than my first flat."
+    menu:
+        "\"Show me.\"" (good=True):
+            $ point("ema", 3)
+            em "In a minute. Let me enjoy being asked."
+        "\"Is that an invitation?\"":
+            $ point("ema", 2)
+            em "Patience, darling. I'm describing a room."
+        "\"Sounds lonely.\"":
+            $ point("ema", 1)
+            em "Rooms aren't lonely. People are."
     em "Nobody goes in there. Security walks past at ten, if they remember."
     sd "She finishes her wine, stands, and pulls the trench coat closed. The key card is already between two fingers."
     em "I'm too old to pretend I'm inviting you for the view. I'm also too old to ask twice."
@@ -166,6 +214,16 @@ label ema_bait:
             $ point("ema", 1)
             em "I said mind the cables. Most men need telling twice."
     em "Don't touch the walls, the paint's still curing. Touch anything else."
+    menu:
+        "\"Anything?\"" (good=True):
+            $ point("ema", 3)
+            em "Patience. Lamps first."
+        "Run a hand along the brass bar":
+            $ point("ema", 2)
+            em "Good choice. Polished by hand. Mostly mine."
+        "Keep your hands in your pockets":
+            $ point("ema", 0)
+            em "Oh, don't be dull."
     sd "She walks along the bar, running one finger over the brass, checking for dust out of habit."
     em "That chair cost four thousand euros. That lamp is from a workshop in Murano. The man who made it is ninety and he cried when I ordered six."
     em "Nobody will notice any of it. They'll come in, eat a croissant, complain about the wifi. That's the job. You make something beautiful and nobody looks up."
@@ -238,6 +296,11 @@ label ema_bait:
 
     cg "She takes his glass out of his hand and puts it on the bare brass of the bar, then pulls him in by his belt. The runway lights blink behind her through the snow."
     cg "She kisses like a woman who has nothing left to prove: slow, then not slow at all. Red lipstick on his mouth, his jaw, his neck. The green dress has a zip down the back, and she turns around so he can find it."
+    menu:
+        "Find the zip, slowly":
+            em "Good. Slowly. I paid for this dress, and I'd like to watch it go."
+        "Kiss the back of her neck first":
+            em "{dir}(a breath){/dir} Oh. Somebody taught you manners."
     cg "She tears the plastic off a long leather daybed with one pull. \"Eleven thousand euros. Never been used.\" The dress pools on the new carpet. Her hands are already at his belt buckle, unhurried, smiling at how badly his are shaking on her clasp."
 
     play sound "audio/sfx/ringtone.ogg"
@@ -252,14 +315,36 @@ label ema_bait:
             stop sound
             $ flags.add("bait_answered")
             kl "Hiii! I just wanted to hear your voice before Ines comes over. Why are you whispering?"
-            p "Airport. Everyone's asleep. Everywhere's a library."
-            kl "You're sweet. Okay. Champagne, candles, the projector. And the question. I'm nervous about the question, isn't that silly?"
-            p "It's not silly."
+            menu:
+                "\"Airport. Everyone's asleep. Everywhere's a library.\"":
+                    kl "You're sweet."
+                "\"Am I?\"":
+                    kl "You are. It's cute. Like a spy."
+            kl "Okay. Champagne, candles, the projector. And the question. I'm nervous about the question, isn't that silly?"
+            menu:
+                "\"It's not silly.\"":
+                    pass
+                "\"What's the question?\"":
+                    kl "Nice try. Midnight."
+                "Look at Ema while you answer":
+                    sd "Ema raises an eyebrow and waits, perfectly patient, in her slip."
+                    p "It's not silly."
             kl "Say you love me and go back to your sad sandwich."
-            p "I love you."
+            menu:
+                "\"I love you.\"":
+                    pass
+                "\"I love you. Go and light the candles.\"":
+                    kl "Bossy. Okay. Love you more."
             sd "When he hangs up, Ema is sitting on the end of the daybed in her slip, lighting a cigarette she knows she can't smoke in here, laughing quietly."
             em "Saved by the girlfriend. I haven't been interrupted by a phone since 2009. I'd almost forgotten how it feels."
-            em "No, don't apologise. You answered her. Some part of you still wants to be the man who answers."
+            menu:
+                "\"I'm sorry.\"":
+                    em "No, don't apologise."
+                "\"Since 2009?\"":
+                    em "Before phones got clever. Before I did."
+                "Sit down next to her":
+                    sd "She offers him the cigarette. He shakes his head. She tucks it behind his ear instead."
+            em "You answered her. Some part of you still wants to be the man who answers."
             em "Go and be a boyfriend for a while. I'll be here till they throw me out. Come back after nine, if you want the rest. And leave the phone outside."
             sd "She zips him back into his jacket herself, like a mother sending a boy to school, and then kisses him once more, slowly, so he won't think it's motherly."
             $ mark("red_lipstick")
@@ -273,12 +358,34 @@ label ema_bait:
             stop sound
             em "Brave. Or stupid. Let's find out which."
             cg "The daybed, crackling with the last of its plastic. She pushes him down onto it and climbs over him, auburn hair falling around both their faces like a curtain."
+            menu:
+                "Let her lead":
+                    em "Good. You learn fast."
+                "Pull her down to you":
+                    em "{dir}(laughing into his mouth){/dir} Oh. He has opinions."
             cg "She takes her time, because she can. She tells him exactly what she likes, in a low, amused voice, and laughs when he gets it right on the first try."
+            menu:
+                "Do exactly as she says":
+                    em "Yes. Exactly that. Don't you dare stop."
+                "Ask her what else she likes":
+                    em "Greedy. Good. Everything else. In order."
             cg "Outside, a plane lands in the snow, its lights sweeping across the brass bar and the ghost-shaped sofas. Inside, his phone buzzes on the carpet, again, and again, and neither of them looks at it."
+            menu:
+                "Don't look at the phone":
+                    em "{dir}(approving, against his throat){/dir} Mm."
+                "Glance at the phone":
+                    em "Don't you dare."
             sd "Footsteps, beyond the hoarding. A torch beam slides along the plastic sheeting, slow, and stops."
             call guard_pass
             cg "After. She lies on her stomach across the daybed, reading glasses back on, checking her messages. Red lipstick on his chest, his neck, his collar."
             em "Your girlfriend's called four times. She's either very much in love with you, or she knows."
+            menu:
+                "\"She's in love with me.\"":
+                    em "Then you're a lucky idiot."
+                "\"She knows.\"":
+                    em "Then you're an unlucky idiot."
+                "Take her reading glasses off":
+                    em "Don't. I'm reading. {dir}(she lets him){/dir} ...Fine."
             em "Either way, darling, that's tomorrow's problem. Mine is whether I get on that plane at all."
             em "And whether I can get lipstick out of Italian leather. That's an eleven-thousand-euro problem."
             $ mark("red_lipstick")
@@ -315,7 +422,12 @@ label ema_2:
             em "But you did. That's the bit that counts. Don't tell me the rest."
     if "ema_declined" in flags and "bait_done" not in flags:
         em "And you said no at six. I respected that, you know. I respected it for nearly three hours."
-        p "So did I."
+        menu:
+            "\"So did I.\"":
+                $ point("ema", 1)
+            "\"I didn't. Not for a minute.\"" (good=True):
+                $ point("ema", 3)
+                em "Honest. Finally."
         em "Mm. And now?"
     em "I've decided, by the way. I'm getting on the plane. I'm going to leave Rafael in person, on the first, like a grown-up. Hungover promises be damned."
     menu:
@@ -356,6 +468,11 @@ label ema_2:
             em "{dir}(delighted){/dir} Oh, he learns. Good boy."
     call klara_interrupt("ema")
     cg "She stands, and the dress goes over her head in one movement, and she stands there in front of the window, the snow and the runway lights behind her, letting him look."
+    menu:
+        "\"You're beautiful.\"":
+            em "I know. Say it anyway. Slower."
+        "Just look":
+            em "Good. Take your time. I did all the work on this room too."
     cg "The daybed again, the last of the plastic crackling under them. The fireworks from Hong Kong flickering across her skin from the wall of screens. She's in no hurry at all. Forty-one years of knowing exactly what she wants, and the patience to get it."
     sd "Somewhere out in the concourse a torch beam swings across the hoarding. She puts one finger on his lips and doesn't stop moving."
     call guard_pass
@@ -371,6 +488,11 @@ label ema_not_tonight:
     $ flags.add("ema_no")
     sd "The Skyline Lounge. Ema is at the bar with her coat on and her laptop closed, the gin bottle nearly empty."
     em "I had my nap and my think, darling. You're lovely. You're careful. You've been careful with me all evening."
+    menu:
+        "\"I was trying to be good.\"":
+            em "I know, darling. That's the whole problem."
+        "\"Is careful bad?\"":
+            em "Careful is lovely. For a dentist."
     em "I've just spent eleven years with a careful man. I'm going to finish this gin, and get on a plane by myself, and like it."
     em "Don't look like that. It's not a punishment. It's taste."
     return

@@ -34,12 +34,19 @@ label duo_kiki_simone:
     sd "Duty Free, the make-up counter. [Kn] is holding two lip glosses up to the light like she's choosing a wedding ring. Next to her, [sn] is testing a perfume on a paper strip, very much not involved."
     km "Excuse me. Sorry. You look like you know things. Pink or coral?"
     sm "Neither. You want the berry. Third row, second from the left."
-    sd "A pause while she finds it, tries it on the back of her hand, and holds it next to her face in the mirror."
+    menu:
+        "Hover by the aftershave and listen":
+            th "Free entertainment. Better than the in-flight film, and nobody's reclining into me."
+        "Read an aftershave bottle very closely":
+            th "Notes of cedar, leather and quiet desperation. Eighty-nine euros."
+        "Find the berry first":
+            sd "Third row, second from the left. He gets there first and holds it out; she takes it without even looking at who's holding it."
+    sd "A pause while she tries it on the back of her hand and holds it next to her face in the mirror."
     km "...It's my exact colour. How did you DO that?"
     sm "I sell things to people for a living. Mostly things they didn't know they wanted."
     sd "Then they both turn and look at him, because he's standing right there holding a bottle of aftershave he has no intention of buying."
-    km "Okay. Tiebreak. Random man. Berry: yes or no?"
     menu:
+        km "Okay. Tiebreak. Random man. Berry: yes or no?"
         "\"Berry. She's right.\"":
             sm "He agrees with me. He's clever."
             km "Traitor. ...She is right though."
@@ -57,6 +64,17 @@ label duo_kiki_simone:
             $ point("simone", 1)
     sd "The berry gets bought. [Sn] pays for it before [kn] can find a card, and doesn't explain why."
     sm "Consider it marketing."
+    menu:
+        "\"Does marketing work on me too?\"":
+            $ point("simone", 1)
+            sm "It already has. You're still standing here."
+        "\"That was nice of you.\"":
+            $ point("kiki", 1)
+            sm "It was strategic. Nice is for amateurs."
+            km "It WAS nice. I'm going to cry in Duty Free."
+        "Watch her hug the lip gloss":
+            $ point("kiki", 1)
+            km "I'm never washing this hand. I'm going to be buried with this hand."
     km "I'm going to tag you. What's your handle?"
     sm "I don't have a handle. I have an assistant."
     menu:
@@ -85,14 +103,25 @@ label duo_kiki_morgan:
     mm "Because it's rigged. They all are. Like funerals."
     km "Funerals are rigged?"
     mm "Everyone gets the same ending. The rest is presentation."
+    menu:
+        "Get a coffee and stay in earshot":
+            th "Six euros for a coffee I'm not going to drink. Worth it."
+        "Root for the claw":
+            th "Come on, little claw. Come on. Be the one thing tonight that goes right."
+        "Stand behind the menu board and listen":
+            th "I could listen to this all night. I may have to."
     km "...That's so dark. I love it. Can I put you on my stream? You'd do numbers."
     mm "No."
-    km "Just your hands, then. You have amazing hands. The rings."
-    sd "A long pause."
-    mm "...My hands can be on your stream."
-    sd "They both notice him at the same time, which is worse than one of them noticing him."
-    mm "You. Settle something. Is the claw machine a metaphor?"
     menu:
+        "Wince for her":
+            th "Brutal. Clean. Like a guillotine with a fringe."
+        "Bet on the girl in pastel":
+            th "She'll win this. You can see it in the buns. Those buns have never lost an argument."
+    km "Just your hands, then. You have amazing hands. The rings."
+    mm "{dir}(a long pause){/dir} ...My hands can be on your stream."
+    sd "They both notice him at the same time, which is worse than one of them noticing him."
+    menu:
+        mm "You. Settle something. Is the claw machine a metaphor?"
         "\"A metaphor for what?\"":
             mm "Good question. Most people just say yes."
             km "Wait, I want to know what it's a metaphor for!!"
@@ -142,11 +171,23 @@ label duo_morgan_simone:
     mm "I know. I was going to buy it for my sister."
     sm "Is she a hotel lobby?"
     mm "She's marrying a man who does triathlons."
+    menu:
+        "Try not to laugh":
+            th "I fail. Quietly. Into a tester of something called NOIR ABSOLU."
+        "Smell the hotel-lobby perfume yourself":
+            th "It does smell like a lobby that's had a breakdown. A five-star breakdown. Marble, crying, a little bowl of mints."
     sm "Then yes. Buy it."
     sd "A laugh, short and surprised, from [mn]. [Sn] looks quietly pleased with herself."
     if "lipstick" in evidence:
         sd "Then [sn] turns, and looks at his collar, and takes her time about it."
         sm "Black. On the left side. Someone's been very thorough."
+        menu:
+            "\"I can explain.\"":
+                sm "Don't. I'd much rather hear hers."
+            "Touch your collar":
+                sd "It makes it worse. It always makes it worse."
+            "Look at [mn]":
+                th "She doesn't look at me. She's reading the bottle like scripture."
         mm "{dir}(not looking up from the bottle){/dir} He fell."
         sm "On what?"
         mm "A goth."

@@ -147,6 +147,13 @@ label flight_double(booked, ft):
         sd "They get to the rear lavatory together and stop, one on each side of the door, like bookends."
         ki "...Oh no. Did he—"
         mo "He did."
+        menu:
+            "\"I can explain.\"":
+                mo "You can't. Nobody can. Scientists will try."
+            "\"Ladies. One at a time?\"":
+                ki "ONE AT A TIME??"
+            "Smile, and hope":
+                ki "Don't smile. Why is he smiling? Morgan, why is he smiling?"
         ki "Both of us. Same time. Same lavatory."
         mo "It's almost impressive. It isn't."
         th "I had a plan. The plan had a bug."

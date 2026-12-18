@@ -83,6 +83,16 @@ label simone_1:
             $ point("simone", 1)
             si "I notice everyone. It's a job skill. Don't frame it."
     si "My deputy, Céline, is very good. That's the problem. If it goes well without me, I'm decorative."
+    menu:
+        "\"You're not decorative.\"" (good=True):
+            $ point("simone", 3)
+            si "No. I'm load-bearing. Thank you for noticing."
+        "\"Then fire her.\"":
+            $ point("simone", 2)
+            si "{dir}(a short laugh){/dir} I'd have to find her a better job first. I'm not a monster."
+        "\"Decorative sounds restful.\"":
+            $ point("simone", 1)
+            si "Restful. God. Don't say that word near me."
     sd "She turns to face him. The light catches her freckles. Up close she smells of something smoky and expensive, and of gin."
     si "And you? Let me guess. Consultant. No. Something with a lanyard. Something you're slightly embarrassed by."
     menu:
@@ -91,7 +101,15 @@ label simone_1:
             si "Ha."
             sd "It's a real laugh, short and surprised, and she looks annoyed with herself for it."
             si "That's so boring it comes all the way round to being interesting. How much does a dentist pay you?"
-            p "Forty-nine a month per chair."
+            menu:
+                "\"Forty-nine a month per chair.\"":
+                    $ point("simone", 2)
+                "\"Enough to fly economy on New Year's Eve.\"" (good=True):
+                    $ point("simone", 3)
+                    si "Ha. Honest. Per chair, I suppose. Dentists love a chair."
+                "\"I'd rather not say. It's embarrassing.\"":
+                    $ point("simone", 1)
+                    si "Everything's embarrassing until it's a number. Forty-nine a month, I'd guess. Per chair."
             si "And how many chairs have you sold?"
             $ flags.add("simone_dentist")
             menu:
@@ -234,6 +252,18 @@ label simone_2:
 
     sd "Her phone rings. CÉLINE. She answers it without breaking stride, and hands him a basket."
     si "{dir}(into the phone, in French, then English for his benefit){/dir} No. No sequins. The stilts are the spectacle, the sequins are a distraction. A good party has one surprise, not two."
+    menu:
+        "Listen in, shamelessly" (good=True):
+            $ point("simone", 2)
+            si "{dir}(covering the phone){/dir} You speak French?"
+            p "I speak 'non.'"
+            si "Good. That's the important one."
+        "Hold the basket like it's very precious":
+            $ point("simone", 1)
+            si "{dir}(covering the phone){/dir} It's a basket. Don't cradle it."
+        "Read the whisky labels, politely":
+            $ point("simone", 1)
+            th "Peat, smoke, sherry cask. I know nothing about whisky. I know a lot about pretending not to listen."
     si "{dir}(still on the phone, to him){/dir} Hold this."
     sd "She hands him the phone. Céline is still talking, very fast, in French."
     menu:
@@ -258,7 +288,13 @@ label simone_2:
         "Hang up":
             $ point("simone", 2)
             si "...Did you just hang up on my deputy?"
-            p "You looked like you wanted to."
+            menu:
+                "\"You looked like you wanted to.\"" (good=True):
+                    $ point("simone", 3)
+                "\"It was an accident.\"":
+                    $ point("simone", 1)
+                    si "It was not."
+                    p "It was not."
             si "I did want to. That's not the point. The point is I decide when I hang up on people."
             sd "She looks at him for a long moment. Then the corner of her mouth moves."
             si "Don't do it again. It was very attractive."
@@ -307,8 +343,25 @@ label simone_2:
             p "Yes."
 
     cg "She pulls him down by the scarf. She kisses like she negotiates: she knows exactly what she wants, and she gets it, and she makes it feel like it was your idea."
+    menu:
+        "Let her lead" (good=True):
+            $ point("simone", 3)
+            sd "He lets her. It feels, somehow, like it was his idea."
+        "Kiss her back, harder":
+            $ point("simone", 2)
+            si "{dir}(a low laugh against his mouth){/dir} There you are."
+        "Hold her by the waist":
+            $ point("simone", 2)
+            sd "Her coat is cashmere. Under it she's warm, and very still, and then not still at all."
     cg "His back against the whisky shelf, the bottles chiming behind him. Her hand on his chest, then inside his jacket. The smoke-and-leather perfume on her neck, on his wrist, on his collar, everywhere."
     cg "She bites his lower lip, very lightly, and then pulls back exactly one centimetre, and waits, to see if he'll follow. He follows."
+    menu:
+        "Make her come back to you this time" (good=True):
+            $ point("simone", 3)
+            sd "For a second, neither of them moves. Then she does. She looks furious about it, and delighted."
+        "Bite back, gently":
+            $ point("simone", 2)
+            si "{dir}(a breath){/dir} Careful. I bill by the minute."
     sd "The shop assistant coughs at the end of the aisle. Simone doesn't let go of the scarf."
     si "We're browsing."
     sd "The assistant decides, visibly, that the whisky aisle is not her department tonight."
@@ -326,6 +379,16 @@ label simone_2:
             si "Don't ask me to mark you. You'll know."
     sd "She takes a card from her coat pocket. AURORA LOUNGE · GUEST PASS · VALID 31/12."
     si "The Aurora Lounge pours my champagne. Every bottle in that place came from my house. Which means the lounge manager owes me favours, and the champagne store behind the bar has a key."
+    menu:
+        "\"Is this a business proposal?\"" (good=True):
+            $ point("simone", 3)
+            si "Everything is. This one has better terms."
+        "\"You have keys to everything.\"":
+            $ point("simone", 2)
+            si "Not everything. Just the things that matter."
+        "\"A champagne store. Romantic.\"":
+            $ point("simone", 1)
+            si "Cold, dark and full of my name. Extremely romantic."
     si "It's cold in there. It's dark. Nobody goes in until a quarter to midnight, when they need the bottles for the toast."
     si "I'll text you when. Bring the magnum. Don't drop it."
     menu:
@@ -365,6 +428,16 @@ label simone_3:
     sd "She doesn't open the magnum. She takes it from him and puts it on the table between them, like a chess piece."
     si "Sit for a minute. I don't do anything in a hurry except airports."
     sd "He sits. On the screen above the fire, the New Year's countdown from Dubai. Somebody in the corner is crying quietly into a free croissant."
+    menu:
+        "Take the crying man a napkin" (good=True):
+            $ point("simone", 3)
+            sd "He takes the man a napkin. The man takes it without looking up. Simone watches all of it, says nothing, and doesn't stop watching."
+        "Watch the countdown from Dubai":
+            $ point("simone", 2)
+            si "Dubai. They're in next year already. Show-offs."
+        "\"Someone's having a worse night than us.\"":
+            $ point("simone", 1)
+            si "Everyone is having a worse night than me. I make sure of it."
     si "Do you know what my father did? He cut sugar cane in Martinique until he was nineteen. Then he went to Paris with one suitcase and a cousin's address and became a sommelier."
     menu:
         "\"From cane fields to wine lists. That's a launch.\"" (good=True):
@@ -418,6 +491,16 @@ label simone_3:
             p "I want you."
             si "Better."
     sd "She picks up the magnum, the two glasses, and the brass key, and walks behind the bar, through a door marked STAFF ONLY, without checking whether he's following."
+    menu:
+        "Follow her without a word" (good=True):
+            $ point("simone", 3)
+            th "She didn't check. She didn't need to."
+        "Follow her, carrying the glasses":
+            $ point("simone", 2)
+            si "{dir}(without turning round){/dir} Don't drop the glasses. They're older than you."
+        "Glance at Paulo first":
+            $ point("simone", 1)
+            sd "Paulo is suddenly very interested in a napkin."
     scene bg_lounge_cellar with dissolve
     sd "The champagne store. A long cold room under a single bulb, racks to the ceiling, crates stamped with her house's name. Their breath shows. Somewhere a compressor hums."
     si "Eight degrees. It's the right temperature for champagne. It's the wrong temperature for everything else. You'll have to keep me warm."
@@ -434,8 +517,27 @@ label simone_3:
     call klara_interrupt("simone")
 
     cg "She opens the magnum herself with a sabre-smooth twist that makes the bottle sigh instead of pop, and drinks from it, and then kisses him with the cold still in her mouth."
+    menu:
+        "Kiss her again, to warm her up" (good=True):
+            $ point("simone", 3)
+            si "Better. Again."
+        "Drink from the bottle too":
+            $ point("simone", 2)
+            si "From the bottle. Like a peasant. Good."
     cg "The camel coat goes down on a stack of crates. Her curls coming loose, her breath clouding in the light of the bulb. She tells him exactly what she wants, in words, and he listens."
+    menu:
+        "Do exactly that" (good=True):
+            $ point("simone", 3)
+            si "Yes. Exactly. You listen. It's very rare in a man."
+        "\"Say it again.\"":
+            $ point("simone", 2)
+            si "{dir}(slower){/dir} You heard me the first time. You just wanted to hear it again."
     cg "His name, said low and very, very clear, the way she said 'I am the party' to the gate agent at 17:40. It's a different sentence. It's the same voice."
+    menu:
+        "Say hers back":
+            si "{dir}(very low){/dir} Again."
+        "Hold her through it":
+            sd "She holds on to his shoulders like the floor is tilting. It isn't. Probably."
     sd "Footsteps in the service corridor. A torch under the door. Simone puts her hand over his mouth and doesn't even look round."
     call guard_pass
     cg "After. Wrapped together in the camel coat on the crates, passing the magnum back and forth. Her phone buzzes in the pocket every thirty seconds and she ignores it, which he suspects is the biggest compliment she has."
@@ -626,13 +728,31 @@ label stay_simone:
     play sound "audio/sfx/ping.ogg"
     pa "This is the final call for AW 318 to Lisbon. Gate B12 is now closing."
     si "That was us."
-    p "That was us."
+    menu:
+        "\"That was us.\"":
+            pass
+        "\"Do you regret it?\"":
+            si "Ask me in an hour. No. Ask me never."
+        "Pour her a glass":
+            si "Thank you. Somebody has to work tonight."
     si "Three hundred guests. A cellist on stilts. And I'm in a lounge with frost in my hair and a man who sells software to dentists."
     si "...My deputy is going to be insufferable."
+    menu:
+        "\"Let her be.\"":
+            si "Easy for you to say. You haven't met her. She does a voice."
+        "\"Call her. Wish her luck.\"":
+            sd "A pause. Then she does, in French, briskly, and hangs up before Céline can say a word."
+            si "There. Now she's insufferable and confused."
     $ clock = 24 * 60
     sd "Midnight. Paulo's staff come out of the champagne store with the bottles for the toast, and very carefully do not look at either of them. The lounge staff hand out paper crowns. Through the big windows, fireworks over the city, small and far away. Simone opens the second bottle."
     si "Happy New Year. Don't fall in love with me."
-    p "Happy New Year. I'll try."
+    menu:
+        "\"Happy New Year. I'll try.\"":
+            pass
+        "\"Too late?\"":
+            si "Then keep it quiet. I have a reputation."
+        "Put a paper crown on her":
+            si "{dir}(she lets him){/dir} If anyone takes a photo, you're dead."
     play sound "audio/sfx/ringtone.ogg"
     th "My phone. Klara, at midnight, from a rooftop in Lisbon."
     menu:

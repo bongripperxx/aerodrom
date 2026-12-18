@@ -179,7 +179,15 @@ label morgan_1:
             $ point("morgan", 1)
             mo "Guilt, mostly."
     mo "You keep touching your phone like it's a wedding ring."
-    p "Do I?"
+    menu:
+        "\"Do I?\"":
+            $ point("morgan", 2)
+        "Put the phone in your pocket" (good=True):
+            $ point("morgan", 3)
+            mo "Now you're touching your pocket."
+        "\"It's a nervous habit.\"":
+            $ point("morgan", 1)
+            mo "Everything's a nervous habit if you're honest about it."
     mo "Every forty seconds. Thumb on the edge. People do it at funerals with the order of service. Girlfriend?"
     menu:
         "\"Yeah. In Lisbon. And I'm not a very good boyfriend.\"" (good=True):
@@ -314,7 +322,13 @@ label morgan_2:
             $ point("morgan", 1)
             mo "I put a dead man's toupee on backwards and didn't notice until the viewing. His son laughed for the first time in a week. I'm still not sure if that's the worst or the best thing."
             mo "That's not the question you want to ask, though. Ask the real one."
-            p "Why do you really hate New Year's?"
+            menu:
+                "\"Why do you really hate New Year's?\"" (good=True):
+                    $ point("morgan", 3)
+                "\"What's the real one?\"":
+                    $ point("morgan", 1)
+                    mo "You know what it is. Ask it."
+                    p "Why do you really hate New Year's?"
     mo "{dir}(a long drag){/dir} Because my dad died on the second of January. Four years ago. And every year everyone's so happy on the thirty-first, and I'm counting down to something else."
     mo "Don't say sorry. Everyone says sorry. Say something else."
     menu:
@@ -466,7 +480,12 @@ label morgan_3:
             "\"You stopped, didn't you. Before the end.\"" (good=True):
                 $ point("morgan", 3)
                 mo "...Yes. How did you know?"
-                p "You said you were saving it."
+                menu:
+                    "\"You said you were saving it.\"" (good=True):
+                        $ point("morgan", 3)
+                    "\"Lucky guess.\"":
+                        $ point("morgan", 1)
+                        mo "No, it wasn't."
                 mo "You listen. That's so much worse than being charming. I can't defend against it."
     mo "Can I tell you a weird thing? I've done my own funeral make-up plan. It's in a drawer. Very specific. Purple, not black. Everyone will expect black."
     menu:
@@ -474,8 +493,13 @@ label morgan_3:
             $ point("morgan", 3)
             mo "No hymns. One song, the one my dad used to sing badly in the car. And no one's allowed to say 'she's in a better place.' I'll be in a box. It's not a better place. It's a box."
             mo "And someone has to read the last chapter of whatever I was reading. Out loud. Even if it's filthy."
-            p "Especially if it's filthy."
-            mo "Especially if it's filthy. You get it."
+            menu:
+                "\"Especially if it's filthy.\"" (good=True):
+                    $ point("morgan", 3)
+                    mo "Especially if it's filthy. You get it."
+                "\"I'll do the voices.\"":
+                    $ point("morgan", 2)
+                    mo "{dir}(a laugh she didn't plan){/dir} You'd better."
         "\"That's the most goth thing I've ever heard.\"":
             $ point("morgan", 1)
             mo "Thank you. I've been working on it since I was fourteen."
@@ -493,7 +517,11 @@ label morgan_3:
             $ point("morgan", 2)
             mo "So am I, a bit. She's not my problem tonight. You are."
     mo "If either of us says stop, we stop. No questions, no sulking."
-    p "Deal."
+    menu:
+        "\"Deal.\"":
+            pass
+        "\"Same rule for you.\"":
+            mo "That's what 'either of us' means. But yes. Deal."
     call klara_interrupt("morgan")
 
     cg "Her coat spread across the row of seats like a black wing. She takes off her rings one by one and drops them into his shirt pocket. \"Hold these. They're cold.\""
@@ -505,9 +533,23 @@ label morgan_3:
             $ point("morgan", 1)
             sd "Nine. He says nine. She says nine, like a password, and kisses him."
     cg "She leads, slow, deliberate, the way she does everything. The landing lights sweep over them and away, and in between it's only the red glow and her breath against his ear."
+    menu:
+        "Follow her pace" (good=True):
+            $ point("morgan", 3)
+            mo "{dir}(a whisper){/dir} Good. Slow. We've got until the snow stops."
+        "\"You're shaking.\"":
+            $ point("morgan", 2)
+            mo "It's cold. Shut up. It's not the cold."
     sd "Far down the pier, a door bangs. Footsteps on the moving walkway that isn't moving. A torch beam, swinging, coming closer."
     call guard_pass
     cg "The snow outside. Her heel hooked behind his knee. Her laugh when the security tape behind them flaps in the draught and they both freeze, then don't care."
+    menu:
+        "Hold her tighter" (good=True):
+            $ point("morgan", 3)
+            sd "She stops caring about the tape, the pier, the year."
+        "Laugh with her":
+            $ point("morgan", 2)
+            mo "Don't. Don't laugh, I'll— {dir}(she does){/dir}"
     cg "After. Her head on his chest, her black lipstick everywhere it was never supposed to be, a plane taking off over them, its lights crossing the ceiling like a slow, bright comet."
 
     mo "That's the first time New Year's has felt honest."
@@ -697,12 +739,25 @@ label stay_morgan:
     sd "Neither of them moves."
     sd "At 23:40 the plane they should both be on rolls past the window, slow, lit up, and lifts into the snow."
     mo "You missed your flight."
-    p "So did you."
-    mo "I was always going to. I hate Hugo. I hate boats. I hate Lisbon in winter. I was looking for a reason."
+    menu:
+        "\"So did you.\"":
+            mo "I was always going to."
+        "\"I didn't miss it. I let it go.\"":
+            mo "{dir}(a long look){/dir} That's worse. That's much worse. I like it. I was always going to let it go too."
+        "Watch the plane until it's gone":
+            sd "He watches it until it's a light, then a guess, then nothing."
+            mo "So did I. I was always going to."
+    mo "I hate Hugo. I hate boats. I hate Lisbon in winter. I was looking for a reason."
     $ clock = 24 * 60
     sd "Midnight. Far off over the city, fireworks go up behind the snow, soft and blurred, like someone else's party seen through a window."
     mo "Happy New Year."
-    p "Happy New Year, Morgan."
+    menu:
+        "\"Happy New Year, Morgan.\"":
+            pass
+        "Kiss her":
+            sd "She lets him. Then she kisses him back, properly, like she's signing something."
+        "\"Don't make it a thing?\"":
+            mo "{dir}(nearly a smile){/dir} It's a thing. Shut up."
     play sound "audio/sfx/ringtone.ogg"
     th "My phone. Klara, with the sunflower dress, at midnight, from a rooftop in Lisbon."
     menu:

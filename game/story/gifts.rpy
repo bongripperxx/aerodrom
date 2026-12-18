@@ -50,8 +50,14 @@ label gift_give(w, k):
 label gift_morgan_loved:
     sd "He holds out the black rose. She doesn't take it straight away. She looks at it the way she looks at everything: properly, for a long time, as if it might be lying."
     mo "It's dyed."
-    p "The florist said."
-    mo "I know it's dyed. You can see the blue in the veins. There's no such thing as a real black rose. They're all a little bit of a lie."
+    menu:
+        "\"The florist said.\"":
+            mo "I know it's dyed."
+        "\"Everybody's a little bit dyed.\"":
+            mo "{dir}(almost a laugh){/dir} Don't be profound at me with a flower in your hand."
+        "\"Is that a no?\"":
+            mo "I didn't say no. I said it's dyed."
+    mo "You can see the blue in the veins. There's no such thing as a real black rose. They're all a little bit of a lie."
     sd "She takes it and turns it in her fingers, and something crosses her face that she'd rather he hadn't seen."
     mo "Nobody gives me flowers. They think I'll find it ironic. Or they're scared I'll put them on someone."
     menu:
@@ -104,6 +110,13 @@ label gift_morgan_react(k, t):
 label gift_kiki_loved:
     sd "He puts the tiny pink axolotl on the table in front of her. Kiki stops talking in the middle of a word, which he has never seen happen."
     ki "...No."
+    menu:
+        "\"Yes.\"":
+            ki "NO."
+        "\"He was lonely in the shop.\"":
+            ki "Don't. Don't say that. I'm going to cry on him."
+        "Slide it a little closer":
+            sd "He nudges it across the table. She puts both hands over her mouth."
     ki "No. Shut UP. Is that a baby Bubbles? That's Señor Bubbles' little cousin from the provinces."
     sd "She holds it up to Señor Bubbles, the big one, face to face, and does both voices."
     ki "{dir}(deep voice){/dir} \"Who is this.\" {dir}(tiny voice){/dir} \"I'm your cousin, Señor. From Porto.\" {dir}(deep voice){/dir} \"I have no cousins.\""
@@ -155,7 +168,14 @@ label gift_kiki_react(k, t):
 label gift_simone_loved:
     sd "He hands her the pouch: grey, fluffy airport slippers, folded flat. Simone looks at them as if he has handed her a dead pigeon."
     si "What is this."
-    p "You've walked on those heels for six hours. Faster than me. I've been watching."
+    menu:
+        "\"You've walked on those heels for six hours. Faster than me. I've been watching.\"":
+            pass
+        "\"Slippers. For after the heels. I've been watching you walk.\"":
+            pass
+        "\"A bribe, on behalf of your feet.\"":
+            si "My feet don't take bribes."
+            p "They've been in those heels for six hours. I've been watching. They'll take anything."
     si "Everyone watches my heels. Nobody has ever looked at my feet."
     sd "A long pause. Then she sits, unbuckles one heel, then the other, and puts the slippers on with the dignity of a queen being crowned in a car park."
     sd "She closes her eyes. A small, entirely involuntary sound escapes her."

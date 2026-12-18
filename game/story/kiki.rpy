@@ -184,10 +184,24 @@ label kiki_1_after:
         "\"I'm in tech.\" (smooth)":
             $ point("kiki", 1)
             ki "Mmm. 'In tech.' That's what the guys who wear vests over their shirts say."
-            p "I'm not wearing a vest."
-            ki "Spiritually you are."
+            menu:
+                "\"I'm not wearing a vest.\"":
+                    $ point("kiki", 2)
+                    ki "Spiritually you are."
+                "\"How do you know about the vests?\"":
+                    $ point("kiki", 1)
+                    ki "I've been to tech conferences. I've seen things. Spiritually, you're wearing one."
+                "Look down at your shirt, just in case" (good=True):
+                    $ point("kiki", 3)
+                    ki "{dir}(delighted){/dir} You CHECKED. Spiritually you are."
             sd "She narrows her eyes at him until he cracks."
-            p "Booking software. For dentists."
+            menu:
+                "Crack. \"Booking software. For dentists.\"":
+                    $ point("kiki", 2)
+                "Hold out for three more seconds":
+                    $ point("kiki", 1)
+                    sd "He makes it to two."
+                    p "Booking software. For dentists."
             ki "THERE it is. See? Honesty. It suits you."
             $ flags.add("kiki_dentist")
         "\"Whatever you want me to do.\" (bold)":
@@ -195,6 +209,16 @@ label kiki_1_after:
             ki "Oh, wow. Okay. Straight in, no seatbelt."
             ki "I want you to finish these noodles. That's what I want you to do. For now."
             sd "She says 'for now' into her drink, and doesn't look at him while she says it, which is somehow louder."
+            menu:
+                "\"For now?\"" (good=True):
+                    $ point("kiki", 3)
+                    ki "{dir}(into the drink){/dir} I didn't say that. The noodles said that."
+                "Finish the noodles, as instructed":
+                    $ point("kiki", 2)
+                    ki "Look at you. Following instructions. That's rare in the wild."
+                "Offer her the last bite":
+                    $ point("kiki", 1)
+                    ki "Ew, no, they're cold. ...Okay, one bite."
 
     ki "My turn. I talk to the internet for a living. Four hundred and ten thousand people, which sounds huge until you realise most of them are watching at three in the morning in their underwear."
     ki "I play games, I build costumes, I scream when things jump out at me. People pay me to scream. It's a real job. I have an accountant. I keep saying I have an accountant because my mum still doesn't believe it."
@@ -395,7 +419,15 @@ label kiki_2:
             ki "Chat's right. That was a red flag. You can stay, but you're on probation."
 
     ki "Okay, final segment. Chat's been asking for this all night, so. The Boyfriend Test."
-    p "The what?"
+    menu:
+        "\"The what?\"":
+            $ point("kiki", 1)
+        "\"Do I get a lawyer?\"" (good=True):
+            $ point("kiki", 3)
+            ki "No lawyers. Chat is the jury. Chat is very harsh."
+        "\"I've heard of it. I'm scared of it.\"":
+            $ point("kiki", 2)
+            ki "You should be."
     ki "It's a format! It's not about you! It's three questions, chat votes, and if you pass you get a sticker."
     sd "She holds up a sheet of stickers. They're little gold stars. She's not joking."
     menu:
@@ -440,6 +472,13 @@ label kiki_2:
             sd "She laughs. It sounds fine. It's not quite fine."
             $ mistake("kiki")
     ki "Last one. Final question. For the sticker."
+    menu:
+        "\"Hit me.\"" (good=True):
+            $ point("kiki", 3)
+            ki "Okay, big man. Brace."
+        "\"I want that sticker.\"":
+            $ point("kiki", 2)
+            ki "Everyone wants the sticker. Few are chosen."
     ki "Do you think I'm pretty?"
     sd "She says it like a joke, to the camera, with a finger gun. Her ears go pink anyway."
     menu:
@@ -470,9 +509,13 @@ label kiki_2:
         "\"I liked the costume.\"":
             $ point("kiki", 2)
             ki "Yeah? What about when it's off?"
-            p "I think I like that more."
-            ki "You've known it for nine seconds."
-            p "Good nine seconds."
+            menu:
+                "\"I think I like that more.\"":
+                    ki "You've known it for nine seconds."
+                    p "Good nine seconds."
+                "\"Ask me again in an hour.\"":
+                    $ point("kiki", 1)
+                    ki "Okay. I'm setting a timer. I'm actually setting a timer."
         "\"Don't apologise for being loud.\"" (good=True):
             $ point("kiki", 3)
             ki "...People usually want me quieter. Off camera. Like it's a setting."
@@ -522,12 +565,50 @@ label kiki_2:
             ki "...But you're right to ask. Okay. Now kiss me."
 
     cg "The back booth. Her hands on either side of his face, her sunglasses pushed up into her hair. She kisses like she laughs: all at once, and then again."
+    menu:
+        "Kiss her back, all at once" (good=True):
+            $ point("kiki", 3)
+            sd "She laughs into it, and doesn't stop."
+        "Take her sunglasses off":
+            $ point("kiki", 2)
+            sd "He folds them and puts them on the table. She grins against his mouth."
+            ki "Bold."
+        "Slow her down":
+            $ point("kiki", 1)
+            ki "{dir}(a whisper){/dir} Oh. Slow. Okay. I can do slow. I've never done slow."
     cg "Her cheek against his, the glitter on her face rubbing off onto his jaw, his jacket, his collar. She giggles into his mouth and doesn't stop kissing him."
+    menu:
+        "Kiss her cheek, glitter and all" (good=True):
+            $ point("kiki", 3)
+            ki "{dir}(giggling){/dir} You're going to sparkle for a week."
+        "\"You're getting glitter on me.\"":
+            $ point("kiki", 2)
+            ki "I'm getting glitter IN you. It's in your bloodstream now."
     cg "She climbs half onto his lap in the narrow booth, knees either side of his leg, and the giggling stops. Her fingers in his hair. A small surprised sound against his mouth, like she didn't expect to mean it this much."
     sd "The barista coughs. Twice. The second time on purpose."
     barista "We close the tables at nine. Just so you know."
+    menu:
+        "\"Sorry!\"":
+            $ point("kiki", 1)
+            barista "Don't be sorry. Be at a different table."
+        "Give the barista a thumbs up" (good=True):
+            $ point("kiki", 2)
+            barista "{dir}(deadpan){/dir} Love that for you."
+        "Ignore him":
+            $ point("kiki", 1)
+            ki "{dir}(into his neck){/dir} Ignore him. He's been in love with me since October."
     sd "She pulls back and looks at him, then bursts out laughing."
     ki "Oh no. You're sparkly. You're SO sparkly. That's not coming off. That's eco glitter, it's biodegradable, it's also forever."
+    menu:
+        "\"Good.\"" (good=True):
+            $ point("kiki", 3)
+            ki "Good?? Good. Okay. Good."
+        "\"Is there a cure?\"":
+            $ point("kiki", 2)
+            ki "No. Only acceptance."
+        "Try to wipe it off":
+            $ point("kiki", 1)
+            sd "It moves. It doesn't leave. Glitter never leaves."
     $ mark("glitter")
     ki "And you still have the sticker on. You had a gold star on your face this whole time. I kissed a man with a gold star on his face."
     menu:
@@ -542,6 +623,16 @@ label kiki_2:
             ki "Fishing! In my café!"
             ki "...Yes. Okay? Best this year. And this year has three hours left, so don't let it go to your head."
     ki "So. You know the Pop Con booth down by pier C? The one with the cardboard robots? It's shut for the night. The guy who runs it is my friend Duarte, and Duarte texted me the code for the padlock so I could leave my ring light there."
+    menu:
+        "\"Go on.\"" (good=True):
+            $ point("kiki", 3)
+            ki "Okay. So."
+        "\"The robots that look like dads?\"":
+            $ point("kiki", 2)
+            ki "They DO look like dads. Okay. Focus."
+        "\"Duarte sounds very trusting.\"":
+            $ point("kiki", 1)
+            ki "Duarte trusts everybody. It's his only flaw. Him and the robots."
     ki "There's a changing cubicle at the back. For cosplayers. It has a curtain, and a mirror, and a beanbag the size of a car."
     ki "I'll text you a time. That's information. Just information. Do with it what you want."
     menu:
@@ -614,13 +705,22 @@ label kiki_3:
             $ point("kiki", 1)
             ki "My manager is a man called Rui who sends voice notes that are eleven minutes long. He'll live. He'll live loudly."
     ki "Can I ask you something weird?"
-    p "Weirder than the boyfriend test?"
+    menu:
+        "\"Weirder than the boyfriend test?\"":
+            $ point("kiki", 2)
+        "\"Always.\"" (good=True):
+            $ point("kiki", 3)
     ki "Way less weird. Do you ever feel like you're performing all the time? Even when nobody's watching? Like there's a little ring light in your head?"
     menu:
         "\"All the time. Especially lately.\"" (good=True):
             $ point("kiki", 3)
             ki "Yeah. You have that look. Like a guy who says 'I'm good' a lot."
-            p "I say 'I'm good' a lot."
+            menu:
+                "\"I say 'I'm good' a lot.\"":
+                    $ point("kiki", 2)
+                "\"I'm good.\"":
+                    $ point("kiki", 3)
+                    ki "{dir}(laughing){/dir} See? SEE?"
             ki "Me too. 'I'm good, chat!' Every day. Even the days I'm not."
             sd "She leans her head on his shoulder in the small purple dark."
             ki "You don't have to be good in here. That's the curtain rule. I just made it up."
@@ -645,8 +745,13 @@ label kiki_3:
                 sd "She's quiet for a long time. Outside, the neon sign buzzes."
                 ki "That sucks. That really sucks, actually."
                 ki "I'm a grown woman. I still want this. I just want you to know that I hate that you lied, and I'm choosing this anyway, and that's mine, not yours."
-                p "Okay."
-                ki "Okay."
+                menu:
+                    "\"Okay.\"":
+                        ki "Okay."
+                    "\"Thank you for telling me.\"":
+                        ki "Thank you for telling ME. Okay."
+                    "Take her hand":
+                        ki "...Okay."
             "\"My sister.\"":
                 $ point("kiki", 0)
                 ki "Your sister signs off with a yellow heart."
@@ -659,7 +764,12 @@ label kiki_3:
         play sound "audio/sfx/buzz.ogg"
         sd "His phone lights up on the beanbag between them. KLARA ❤: where are you?? 💛"
         ki "Turn it over. Tonight she's your problem, not mine."
-        sd "He turns it over."
+        menu:
+            "Turn it over":
+                pass
+            "Switch it off":
+                $ point("kiki", 1)
+                ki "Off. Wow. Okay. Okay."
         ki "I'm not going to ask about her. I just want to say one thing, and then I'm done."
         ki "I'm not a story you tell later. Like, 'oh, this girl at the airport.' If you're in here, you're in here."
         menu:
@@ -712,8 +822,25 @@ label kiki_3:
 
     cg "The pink neon through the curtain. Her hair coming loose from the buns one pin at a time; she drops each pin on the stool next to Señor Bubbles, who watches, betrayed."
     cg "Her puffer jacket, which takes about a minute to get out of, and which she narrates the whole way: \"there's a zip under the zip, I'm so sorry, this is a fortress, I'm a fortress.\""
+    menu:
+        "Help with the zip under the zip":
+            ki "Thank you. My hero. My hero of zips."
+        "Wait, and enjoy the commentary":
+            ki "Stop smiling. This is a hostage situation and the hostage is me."
+        "\"Is there a third zip?\"":
+            ki "Don't. There's a third zip."
     cg "The beanbag is not designed for anything graceful. They laugh the whole time: when his elbow knocks a foam helmet off the rail, when her sock gets caught, when the beanbag makes a long rude noise and she says \"that was the BEANBAG\" very seriously to nobody."
+    menu:
+        "\"It was definitely the beanbag.\"":
+            ki "THANK you. Witness. I have a witness."
+        "Kiss her until she stops laughing":
+            ki "{dir}(against his mouth){/dir} ...okay. Okay. Not laughing. Very serious."
     cg "Then they stop laughing. The mirror with its lightbulbs, and the two of them in it. Her hand flat on the glass, her breath fogging it, her voice in his ear, saying his name like a question she already knows the answer to."
+    menu:
+        "\"Look at us.\"":
+            ki "{dir}(to the mirror, barely a voice){/dir} Look at us."
+        "Say her name back":
+            ki "Again."
     cg "She's not loud. That's the surprise. The girl who screams at jump scares for four hundred thousand people goes completely quiet, eyes open, holding on to him like the floor is moving."
     sd "Footsteps. Heavy ones, outside the booth. A torch beam slides over the cardboard robots and stops on the curtain."
     call guard_pass
@@ -979,12 +1106,31 @@ label stay_kiki:
     play sound "audio/sfx/ping.ogg"
     pa "This is the final call for AW 318 to Lisbon. Gate B12 is now closing."
     ki "Was that our plane?"
-    p "That was our plane."
+    menu:
+        "\"That was our plane.\"":
+            pass
+        "\"Which plane?\"":
+            ki "Don't. Don't be cute. I'm having a crisis."
+        "Hold her hand":
+            sd "She squeezes it hard enough to hurt, and doesn't let go."
     ki "My panel. My costume. My four months."
+    menu:
+        "\"I'm sorry.\"":
+            ki "Don't be. I'm not. ...I'm a little bit. Mostly not."
+        "\"There's always next year's Pop Con.\"":
+            ki "There IS always next year. Wow. Okay. You're right."
     ki "...Okay this is actually kind of the best content I've ever had."
     $ clock = 24 * 60
     sd "At five to midnight she goes live from behind the curtain, just her face in the pink neon and his hand in the corner of the frame. Thirty thousand people count down with them from ten."
     chat "10 / 9 / 8 / WHO IS THE HAND / 3 / 2 / 1 / HAPPY NEW YEAR KIKI 🎆🎆🎆"
+    menu:
+        "Wave the hand":
+            chat "THE HAND WAVED 😭😭😭"
+        "Kiss her, on stream":
+            chat "OH MY GOD / KIKI??? / clip it CLIP IT"
+            $ flags.add("on_stream")
+        "Stay out of shot":
+            ki "He's shy, chat. He's a shy hand."
     ki "Happy New Year, chat. Happy New Year, hand."
     play sound "audio/sfx/ringtone.ogg"
     th "My phone. Klara, at midnight, from a rooftop in Lisbon."
