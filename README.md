@@ -108,7 +108,7 @@ answer. Ignored, a woman cools a little (♡ −1); Klara notices every second o
 ## Money, shops and gifts
 
 Nothing in the airport is lying around for free: everything you give anyone tonight, you buy
-(`game/systems/shops.rpy`, `game/story/gifts.rpy`). You start with €60. The airline's €40 voucher (at the gate desk
+(`game/systems/shops.rpy`, `game/story/gifts.rpy`). You start with €48 and the airline's €12 meal voucher. The airline's €40 voucher (at the gate desk
 from 20:20), Gaz, Mira, Ivo, Kiki's stream and Simone pay you more as the night goes on; coffee, ramen and beer
 cost money too. Three shops, no new backgrounds: **Duty Free** (its own place), the **florist** in the winter
 garden (closes at ten) and the **newsstand** by security, both on the map as small kiosks.

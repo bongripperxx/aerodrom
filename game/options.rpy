@@ -25,14 +25,14 @@ define gui.show_name = True
 
 ## The version of the game.
 
-define config.version = "0.2"
+define config.version = "0.5"
 
 
 ## Text that is placed on the game's about screen. Place the text between
 ## the triple-quotes, and leave a blank line between paragraphs.
 
 define gui.about = _p("""
-An 18+ visual novel by Lovro. Version 0.1: the whole story is playable, with placeholder pictures and no character art yet.
+An 18+ visual novel by Lovro. The whole story is playable, with placeholder pictures and no character art yet.
 """)
 
 

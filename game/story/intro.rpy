@@ -61,12 +61,13 @@ label intro:
 
     sd "The gate fills up with the particular despair of people who were nearly somewhere. A man phones his mother. A stag party in matching T-shirts starts singing. The gate agent hands out twelve-euro meal vouchers like a priest giving communion to people who've lost their faith."
     agent "Twelve euros, sir. Valid in all outlets. It will buy you a sandwich, or the feeling of having been given something."
+    $ earn(12, _("the airline's meal voucher"))
     th "Everyone on this flight is stuck in the same glass box until midnight. Me, three hundred strangers, and the three of them."
 
     call ema_meet
 
     th "Right. Six hours. The terminal is a long glass hall with two piers and everything an airport sells to people who can't leave."
-    sd "Open the map: every place in the terminal, the clock, and who is where right now. Nobody stays put: people wander, eat, smoke, shop, and come back. Walking anywhere takes five minutes; talking, drinking and everything else takes longer."
-    sd "Get someone's number and they'll text you: where they've gone, and when something can happen. The texts are on the map, bottom middle."
+    sd "Open the map: every place in the terminal, the clock, and who is where right now. Nobody stays put: people wander, eat, smoke, shop, and come back. Going anywhere takes five minutes; talking, drinking and everything else takes longer."
+    sd "Get someone's number and they'll text you: where they've gone, and when something can happen. The texts are on the right of the map."
     sd "Boarding starts at 23:00 and the gate closes at 23:20. Klara will write. Klara will call. What's on you when she sees you is what she sees."
     return

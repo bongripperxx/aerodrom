@@ -5,7 +5,7 @@
 ## each time you get closer to her, and her favourite opens a short extra scene (story/gifts.rpy).
 ## Klara gets what you bring her at arrivals.
 
-define START_MONEY = 60
+define START_MONEY = 48     # plus the airline's €12 meal voucher at the gate (story/intro.rpy)
 default money = START_MONEY
 default bag = []            # what you bought and haven't given away
 default bought = set()      # one of each, tonight
