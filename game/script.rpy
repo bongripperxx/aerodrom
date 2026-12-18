@@ -33,6 +33,7 @@ label start:
 ## The loop: Klara's messages that are due, the boarding call, the map, the place you picked.
 label hub:
     show screen clock_hud
+    show screen live_phone
     while True:
         call klara_check
         call women_phone
@@ -56,13 +57,20 @@ label visit(loc):
     if loc != here:
         $ spend(TRAVEL)
         $ here = loc
+    $ live_with = None
+    $ live_noticed = set()
     $ renpy.scene()
     $ renpy.show(PLACES[loc][2])
     with dissolve
     $ place_caption(PLACES[loc][0])
     $ play_place(loc)
+    ## A text (or two) may be on its way: it arrives a few seconds into whatever happens here.
+    $ live_arm(loc)
     if loc == "gate_b12":
         call gate_menu
+        return
+    if loc in KIOSKS:
+        call kiosk(loc)
         return
     $ ws = women_at(loc)
     if len(ws) == 1:
@@ -71,6 +79,20 @@ label visit(loc):
         call two_here(ws)
     else:
         call expression "place_" + loc
+        return
+    if loc == "duty_free" and "boarded" not in flags:
+        call duty_free_after
+    return
+
+## Duty Free with one of them in it: the shelves are still there afterwards.
+label duty_free_after:
+    if test_route is not None and test_route != "random":
+        return
+    menu:
+        "Browse the shelves (5 min)":
+            call shop("duty_free")
+        "Leave":
+            pass
     return
 
 
@@ -99,10 +121,13 @@ label two_here(ws):
 
 ## She is here: her next scene if its window is open, otherwise a short chat.
 label woman(w):
-    $ loc, ready = where(w)
+    $ live_with = w
     if closed(w):
         call expression w + "_closed"
         return
+    ## Something from the shops for her? (story/gifts.rpy)
+    call gift_offer(w)
+    $ loc, ready = where(w)
     if not ready:
         call chat(w)
         return
@@ -124,6 +149,8 @@ label woman(w):
     call expression wlabel
     $ spend(wcost)
     if staying_with == w:
+        $ live_clear()
+        hide screen live_phone
         jump expression "stay_" + w
     if before == 0 and stage[w] == 1:
         $ met_at[w] = clock
@@ -210,6 +237,7 @@ label pa_3:
     play sound "audio/sfx/ping.ogg"
     pa "AW 318 to Lisbon. The captain has asked us to let you know that the aircraft has left Frankfurt, and that he has found his passport. Thank you for your patience."
     th "He'd lost his passport? Nobody told us he'd lost his passport."
+    pa "Passengers on AW 318 may collect a forty-euro voucher at the gate desk, valid in all shops airside, with our apologies."
     return
 
 label pa_4:
@@ -292,6 +320,11 @@ label gate_menu:
             call screen phone_inbox
         "Call Klara (15 min)" if "called_klara" not in flags:
             call klara_call_voluntary
+        "Collect the airline's €40 voucher" if clock >= 20 * 60 + 20 and "voucher" not in flags:
+            $ flags.add("voucher")
+            agent "One voucher, forty euros, valid in every shop airside. On behalf of the airline, I'm so sorry, et cetera."
+            agent "Spend it on something nice. Not at the bar. Well. Also at the bar."
+            $ earn(40, _("the airline's voucher"))
         "Ask the gate agent about the plane" if "asked_agent" not in flags:
             $ flags.add("asked_agent")
             agent "Sir. The aircraft is in Frankfurt. The crew are in Frankfurt. The de-icing truck is, I believe, in my nightmares."
@@ -353,6 +386,9 @@ label place_library:
                 sd "He sits. She knits. She tells him about Ivo, her husband, who is somewhere in the food court having his third coffee against doctor's orders. Fifty-two years."
                 mira "The secret, people always ask. There's no secret. You just keep choosing the same person, every morning, like an idiot. Even the mornings he snores."
                 th "Every morning. I don't even choose Klara every afternoon."
+                sd "When he gets up, she presses a ten-euro note into his hand, folded very small."
+                mira "For flowers. For the girl in Lisbon. Not for anybody else. I'll know."
+                $ earn(10, _("Mira, for flowers for Klara"))
                 $ spend(10)
             "\"Another time.\"":
                 mira "There's always another time. Until there isn't. Go on."
@@ -407,7 +443,8 @@ label place_cafe:
         return
     barista "Last batch of croissants. You look like a croissant emergency."
     menu:
-        "Flat white and a croissant (10 min)":
+        "Flat white and a croissant, €6 (10 min)" if money >= 6:
+            $ pay(6)
             th "The croissant is warm. It's the nicest thing that's happened to me since 17:40."
             $ spend(10)
         "Just looking":
@@ -424,17 +461,20 @@ label place_duty_free:
                 gaz "...She already wears one. She does! It's on the bathroom shelf! It's got a gold lid!"
                 sd "He runs off down the aisle to look for a gold lid, transformed."
                 gaz "{dir}(from three aisles away){/dir} YOU'RE A GENIUS."
+                sd "A minute later he's back, out of breath, and stuffs a twenty into his jacket pocket before he can say no."
+                gaz "For the advice. No arguing. You saved my marriage and I'm not even married yet."
+                $ earn(20, _("Gaz, for the perfume advice"))
             "Point at the left one":
                 gaz "Left one. Right. Yeah. Classy but fun. Done. Cheers, mate."
         $ spend(5)
-    th "Duty Free: a canyon of whisky, a skyline of perfume, Toblerones the size of my forearm."
+    th "Duty Free: a canyon of whisky, a skyline of perfume, chocolate the size of my forearm."
     menu:
-        "Buy Klara something (15 min)" if "klara_gift" not in flags:
-            th "A silk scarf, blue like the sea in the photos she sends me. It costs more than the flight."
-            th "Guilt is a very effective sales assistant."
-            $ flags.add("klara_gift")
-            $ suspect(-1)
-            $ spend(15)
+        "Browse the shelves (5 min)":
+            call shop("duty_free")
+            if "scarf" in bought and "scarf_said" not in flags:
+                $ flags.add("scarf_said")
+                th "A silk scarf, blue like the sea in the photos she sends me. It cost more than the flight."
+                th "Guilt is a very effective sales assistant."
         "Wander out again":
             pass
     return
@@ -466,6 +506,9 @@ label place_food_court:
             "\"Klara. The girl in Lisbon.\"":
                 ivo "Ha! Twenty euros, Mira."
                 mira "He hasn't landed yet, Ivo. Keep your money in your pocket."
+                sd "Ivo pays up anyway, and slides half of it across the table."
+                ivo "Your commission. Don't spend it on the wrong girl."
+                $ earn(10, _("Ivo's commission"))
             "\"I don't know yet.\"":
                 mira "That's the most honest thing you've said since you walked in. Ivo, nobody wins yet."
             "\"Don't bet on me.\"":
@@ -474,7 +517,8 @@ label place_food_court:
         return
     th "The food court is a choir of fryers. The claw machine in the corner plays the same eight bars of music, forever."
     menu:
-        "Ramen (15 min)":
+        "Ramen, €14 (15 min)" if money >= 14:
+            $ pay(14)
             th "The ramen is aggressively fine. I drink the broth anyway."
             $ spend(15)
         "Keep walking":
@@ -499,7 +543,8 @@ label place_bar:
         return
     barman "Evening. Or whatever this is. What can I get you?"
     menu:
-        "A beer (15 min)":
+        "A beer, €9 (15 min)" if money >= 9:
+            $ pay(9)
             barman "One beer. Delay prices, I'm afraid. Nine euros, and an apology from the airline, which is free and worth exactly that."
             $ spend(15)
         "\"How's your night, Deano?\"" if "deano_a" not in flags:

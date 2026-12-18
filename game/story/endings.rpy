@@ -9,6 +9,8 @@ init python:
 
 label plane:
     hide screen clock_hud
+    hide screen live_phone
+    $ live_clear()
     $ quick_menu = True
     scene bg_plane_cabin with fade
     $ play_place("plane")
@@ -18,11 +20,18 @@ label plane:
     $ si_on = stage["simone"] >= 1 and not closed("simone")
     $ place_caption(_("AW 318 · Seat 23B"))
     sd "The cabin smells of de-icer and someone's egg sandwich. Seat 23B. A middle seat. Of course it's a middle seat."
+    if "sunflowers" in bag:
+        sd "The sunflowers go in the overhead locker, between somebody's duty-free gin and a guitar case. Still yellow. Still for Klara."
     if mo_on and ki_on:
         sd "23A, the window, is Morgan, already reading, boots off. 23C, the aisle, is Kiki, with Señor Bubbles in a seatbelt extension."
         mo "Of course."
         ki "Of COURSE. Hi. Hello. This is fine. This is so normal."
         sd "He sits down between them. Nobody says anything for a long time. Kiki offers him a gummy bear. Morgan turns a page very loudly."
+        if "loved_gift_morgan" in flags and "loved_gift_kiki" in flags:
+            sd "A black rose in Morgan's buttonhole. A tiny axolotl on Kiki's phone. Each of them looks at the other one's present, and then at him."
+            ki "...Did you buy her a flower?"
+            mo "Did you buy her a keyring?"
+            th "I did both of those things. I'd like the plane to crash now, very gently, just this row."
         th "Two and a half hours. Two and a half hours in the middle."
     elif mo_on:
         sd "23A, the window, is Morgan, already reading, boots off."
@@ -30,8 +39,13 @@ label plane:
     elif ki_on:
         sd "23C, the aisle, is Kiki, whispering into her phone. She sees him and her whole face goes pink."
         ki "Chat. Chat. You will not believe who's in 23B."
+        if "loved_gift_kiki" in flags:
+            sd "She holds the phone up so the axolotl on it can see him too."
+            ki "Say hi to [axolotl_name]. He's been worried about you."
     if si_on:
         sd "Up front, through the gap in the business-class curtain: a camel coat being hung up by a flight attendant who looks slightly afraid of it."
+        if "loved_gift_simone" in flags:
+            sd "Under the camel coat, on the business-class footrest: a pair of grey airport slippers. Nobody is to mention them."
     if "gaz_scarf" in flags:
         sd "Row 30: Gaz, asleep with his mouth open, wearing a scarf that used to be his. Somebody has written TASH 4EVA on his arm in eyeliner."
     if "ema_met" in flags:
@@ -205,6 +219,8 @@ label arrivals:
 
     if "confessed" in flags:
         jump end_clean_break
+    ## Whatever's left in the bag for her: sunflowers, the scarf (story/gifts.rpy).
+    call klara_gifts
     if suspicion >= CAUGHT_AT:
         jump end_caught
     if sex_count() > 0:
@@ -334,6 +350,8 @@ label end_secret_klara:
 ## The gate closed and you weren't at it, and you weren't with anyone.
 label missed_flight:
     hide screen clock_hud
+    hide screen live_phone
+    $ live_clear()
     scene bg_gate_b12 with fade
     $ play_place("gate_b12")
     sd "Gate B12. The desk is empty. The board says AW 318 · DEPARTED."
@@ -360,6 +378,7 @@ label missed_flight:
 ## The end card for every ending, then back to the main menu.
 label game_end:
     hide screen clock_hud
+    hide screen live_phone
     $ quick_menu = False
     $ music_off(3.0)
     stop ambience fadeout 3.0

@@ -769,6 +769,12 @@ screen preferences():
                     textbutton _("Stage directions") action ToggleField(persistent, "show_directions")
                     textbutton _("Route points") action ToggleField(persistent, "show_points")
 
+                ## Live texts: with "no rush" on, a text waits until you answer it.
+                vbox:
+                    style_prefix "check"
+                    label _("Phone")
+                    textbutton _("No rush") action ToggleField(persistent, "phone_relaxed")
+
             null height (4 * gui.pref_spacing)
 
             hbox:
@@ -1284,6 +1290,9 @@ screen notify(message):
     style_prefix "notify"
 
     frame at notify_appear:
+        ## Left of the live phone (systems/livephone.rpy) while it's up, so they don't overlap.
+        if live_shown():
+            xoffset -510
         text "[message!tq]"
 
     timer 3.25 action Hide('notify')

@@ -9,7 +9,8 @@ is an adult and says so on screen (Kiki 25, Morgan 27, Klara 28, Simone 29, Ema 
 > airport with three women who are all waiting for the same plane, and Ema, 41, who designed the airport's new
 > lounge and still has the key card.
 
-Version 0.2: the whole story plays from the gate to ten endings, with placeholder pictures and no character art.
+Version 0.4: the whole story plays from the gate to ten endings, with placeholder pictures and no character art.
+New in 0.4: the live phone (texts while you talk, wrong chats, Klara's notes) and money, shops and gifts.
 Everything happens inside the terminal (the sex scenes are hiding spots), except the plane and the secret ending.
 
 ## The game in one breath
@@ -51,6 +52,7 @@ apron, taxiways and runway outside. Klara and the phone sit in the right-hand co
 | Aurora Lounge | **Simone**: sex in the champagne store, at the time she texts you (her guest pass gets you in) |
 | Skyline Lounge (closed) | **Ema**: after nine, if it didn't happen at six |
 | Restrooms | Wash off the evidence (10 min) |
+| Florist, Newsstand | Shop kiosks: buy something (the florist closes at 22:00) |
 
 The timetables are `SCHEDULES` in `game/systems/state.rpy`; the texts are in `game/story/phone.rpy`. The map
 shows who is where right now (♥: something can happen), and the last text from each woman, bottom middle.
@@ -83,6 +85,41 @@ only if you plan it, and only if you don't spend too long on the phone with Klar
 - **Missing the plane.** If her last scene would run past 23:20, she warns you. Stay anyway, and you spend
   midnight at the airport with her.
 
+## The live phone
+
+While you're out on the concourse, or in the middle of talking to one of them, Klara and the women who have your
+number text you, live (`game/systems/livephone.rpy`, the texts in `game/story/texts.rpy`). A text slides in on the
+right with a bar that runs down for about twenty seconds, and the game doesn't stop for it: keep reading her, or
+answer. Ignored, a woman cools a little (♡ −1); Klara notices every second one you leave on seen.
+
+- **Wrong chat.** Sometimes two arrive at once (Klara and Kiki, Klara and Morgan, Klara and Simone, Kiki and
+  Morgan). The newest one opens on top, and every suggested reply is on the keyboard, so it's easy to send Klara's
+  "Love you more, see you at arrivals" to Kiki, or Simone's line to Klara. Then you have twenty seconds to talk
+  your way out of it. The dot on each reply is the colour of the chat it was meant for.
+- **Notes.** What you tell Klara (what you ate, who you've been talking to, what that laugh on the call was,
+  whether your phone is dying) goes in Notes, on the phone and on the map. Later she asks again; a different
+  answer costs suspicion. Telling her your battery is dying buys you an hour of silence for free, and then she
+  wonders why you're so online.
+- **Texting in front of her.** Morgan and Simone notice when you answer your phone in the middle of talking to them
+  (♡ −1, once a visit). Kiki doesn't: she's on hers.
+- **Preferences > Phone > No rush** stops the bar: a text waits until you answer it. There are no video calls to
+  play; Klara's calls stay as they were.
+
+## Money, shops and gifts
+
+Nothing in the airport is lying around for free: everything you give anyone tonight, you buy
+(`game/systems/shops.rpy`, `game/story/gifts.rpy`). You start with €60. The airline's €40 voucher (at the gate desk
+from 20:20), Gaz, Mira, Ivo, Kiki's stream and Simone pay you more as the night goes on; coffee, ramen and beer
+cost money too. Three shops, no new backgrounds: **Duty Free** (its own place), the **florist** in the winter
+garden (closes at ten) and the **newsstand** by security, both on the map as small kiosks.
+
+Each woman likes different things (`TASTES`): a gift is worth ♥ to ♥♥♥, or ♡ −1 if it's not her (red roses for
+Simone, sunflowers for Morgan, whisky for Kiki), one gift each time you get closer to her. Her favourite (a black
+rose for Morgan, a tiny axolotl for Kiki, airport slippers for Simone, peonies for Ema) opens a short extra
+scene and comes back later: in her hiding spot, on the plane. Klara gets the sunflowers or the silk scarf at
+arrivals, which helps, unless she already suspects something. It's extra content, not a route of its own: a gift
+is worth about one good answer.
+
 ## Endings (10, one secret)
 
 | Ending | How |
@@ -112,6 +149,7 @@ Or open the Ren'Py launcher, set the projects folder to `program/`, and pick Lay
 
 **Preferences > Story** has two switches: *Stage directions* (italic notes that say what happens while there are no
 character pictures) and *Route points* (a small note for each point, mistake and change in Klara's mood).
+**Preferences > Phone > No rush** stops the live texts' timer.
 
 ## The parts of the project
 
@@ -126,6 +164,10 @@ character pictures) and *Route points* (a small note for each point, mistake and
 | `game/story/ema.rpy` | Ema, the bait in the closed Skyline Lounge, and her second chance after nine |
 | `game/story/morgan.rpy`, `kiki.rpy`, `simone.rpy` | Her three scenes, her chats, her "stay" ending |
 | `game/story/phone.rpy` | The women's texts: where they've gone, invitations, rendezvous, second chances, and the inbox |
+| `game/systems/livephone.rpy` | The live phone: texts that arrive during scenes, the timer, wrong chats, Notes |
+| `game/story/texts.rpy` | What they text live, the wrong-chat comebacks, and what Notes says |
+| `game/systems/shops.rpy` | Money, the items, the three shops, the shop screen, who likes what (`TASTES`) |
+| `game/story/gifts.rpy` | Giving gifts, each woman's reactions, the four favourite-gift scenes, Klara's at arrivals |
 | `game/story/klara.rpy` | Klara's messages and calls, the extra ones if you ignored her, her calls mid-scene |
 | `game/story/endings.rpy` | The plane, the Mile High Club, arrivals, every ending |
 | `game/tests/tests.rpy` | Automated playthroughs (not shipped) |
@@ -144,6 +186,7 @@ every intimate moment is an **event picture** card that describes what the pictu
 
 `tools/run_tests.sh` plays the game on a throwaway copy (your saves are never touched): `perfect` goes wherever one of
 them is ready (as her texts say), with every first answer, and checks that it reaches the Triple Crown, `ignore_klara` ignores her call in
-the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `together` plays the three shared scenes and a missed rendezvous, `random_1` to `random_4` wander at
-random to an ending, `screens` and `map_screen` take screenshots into `tests/screenshots/`. On Linux without a
+the Skyline Lounge and every one after, `secret` checks the secret ending, `ema_later` plays the Skyline Lounge after nine, `together` plays the three shared scenes and a missed rendezvous, `shops` buys at the kiosks and gives each woman
+her favourite, `live_phone` clicks through the real phone panel (a wrong chat, then a story that doesn't match
+Notes), `random_1` to `random_4` wander at random to an ending (shopping, gifting and answering texts at random), `screens`, `map_screen` and `live_phone` take screenshots into `tests/screenshots/`. On Linux without a
 screen it uses `xvfb-run`.

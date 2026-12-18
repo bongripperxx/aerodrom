@@ -154,6 +154,12 @@ screen airport_map():
             else:
                 text time_left_text() size 26 color "#d8dcf0"
             text _("AW 318 to Lisbon · departs 23:40") size 20 color "#8f96b8"
+            null height 6
+            hbox:
+                spacing 12
+                text (_("Wallet €%d") % money) size 26 color "#8fd3a8" bold True
+                if bag:
+                    text "  ".join(ITEMS[k][2] for k in bag) size 24 yalign 0.5
 
     ## The right-hand column: Klara, then the last text from each woman who has your number.
     vbox:
@@ -173,6 +179,11 @@ screen airport_map():
                         text "· " + EVIDENCE_TEXT[e] size 20 color "#ffc2a8"
                 else:
                     text _("Nothing on you. For now.") size 20 color "#8f96b8"
+                if ledger:
+                    textbutton (_("What you've told her (%d) ›") % len(ledger)):
+                        action Show("ledger_notes")
+                        padding (0, 4, 0, 0)
+                        text_size 20 text_color "#6fd3c7" text_hover_color "#ffe2a8"
         if any(known(w) for w in WOMEN):
             frame:
                 background Frame("gui/frame.png", 24, 24)
@@ -221,8 +232,9 @@ screen map_card(key):
     $ ws = women_at(key)
     $ is_here = (key == here)
     $ boarding_glow = (key == "gate_b12" and clock >= BOARDING)
+    $ kiosk = key in KIOSKS
     button:
-        xcenter pos[0] ycenter pos[1] xsize 232
+        xcenter pos[0] ycenter pos[1] xsize (196 if kiosk else 232)
         padding (16, 8, 16, 10)
         background Frame(Transform("gui/frame.png", alpha=(0.55 if lock else 0.95)), 20, 20)
         hover_background Frame(Transform("gui/frame.png", matrixcolor=BrightnessMatrix(0.18)), 20, 20)
@@ -236,6 +248,8 @@ screen map_card(key):
                 text _("You are here") size 17 color "#f2c46d"
             elif boarding_glow:
                 text _("BOARDING") size 17 color "#ff9a7a" bold True
+            elif kiosk:
+                text KIOSKS[key] size 16 color "#c8b98f"
             for w in ws:
                 $ ready = where(w)[1]
                 $ label_text = (WOMAN_NAMES[w] if known(w) else WOMAN_HINTS[w]) + ("  ♥" if ready else "")

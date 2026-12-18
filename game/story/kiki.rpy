@@ -584,6 +584,9 @@ label kiki_3:
     sd "The cubicle: a full-length mirror with lightbulbs round it, a clothes rail of spare costume pieces, a beanbag the size of a small car, and Señor Bubbles sitting on a stool like a chaperone. Kiki is cross-legged on the beanbag in her socks."
     if "kiki_bubbles" not in flags:
         sd "The napkin with the face drawn on it is propped on the stool, like a guest of honour."
+    if "loved_gift_kiki" in flags:
+        sd "The tiny axolotl is hanging from the mirror by its keyring, facing the wall."
+        ki "He's not allowed to watch. He's too young. Señor Bubbles can stay, he's seen things."
     ki "Mind the sword. MIND THE— okay. Okay. Are you alive?"
     menu:
         "\"I've been stabbed. Tell Señor Bubbles I loved him.\"" (good=True):

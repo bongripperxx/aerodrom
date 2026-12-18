@@ -301,6 +301,8 @@ label ema_back_to_gate:
 label ema_2:
     sd "The Skyline Lounge. The work lamp is still pointed at the ceiling. Ema has taken the plastic off one sofa, kicked off her shoes, and found a way to put the airport's test screens on: a wall of them, showing fireworks from Sydney, from Tokyo, from places where it's already next year."
     em "You came back. And without the phone in your hand. Look at you, learning."
+    if "loved_gift_ema" in flags:
+        sd "The peonies are on the bar in an ice bucket, under the work lamp, and the light is exactly right."
     menu:
         "\"I left it outside. Like you said.\"" (good=True):
             $ point("ema", 3)
@@ -427,12 +429,14 @@ label place_skyline:
         else:
             sd "Ema, without opening her eyes, holds up nine fingers."
             $ spend(5)
+        call gift_offer("ema")
         return
     if clock + 30 > FINAL_CALL:
         em "{dir}(from behind the plastic){/dir} You'll miss your plane, darling. Go. Maybe I'll see you on board."
         $ spend(5)
         return
     $ play_theme("ema")
+    call gift_offer("ema")
     if points["ema"] < EMA_NEED:
         call ema_not_tonight
         $ spend(10)

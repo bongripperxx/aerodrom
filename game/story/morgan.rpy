@@ -430,6 +430,8 @@ label morgan_3:
     sd "Gate C30. Rows of empty seats in the dark, the green glow of an exit sign, snow lit up by the runway beyond the glass. Every few minutes a plane's landing lights sweep across the ceiling."
     sd "She's sitting on the floor against the window with her coat open and her phone torch under a red scarf, so the whole corner glows the colour of a dark room."
     mo "You came. Through the security tape and everything."
+    if "loved_gift_morgan" in flags:
+        sd "The black rose is still in her buttonhole, a little crushed now. She sees him notice and doesn't move it."
     if rdv_tries["morgan"] >= 2:
         mo "The second time. I nearly didn't come back myself. Turns out I'm bad at giving up. Don't tell anyone."
     menu:

@@ -88,6 +88,9 @@ define PLACES = {
     "skyline":    (_("Skyline Lounge (closed)"), (1192, 332), "bg_skyline"),
     "popcon":     (_("Pop Con booth"), (1012, 780), "bg_popcon"),
     "gate_c30":   (_("Gate C30"), (1160, 890), "bg_gate_c30"),
+    ## The two shop kiosks (systems/shops.rpy), in the atrium either side of the winter garden.
+    "florist":    (_("Florist"), (566, 578), "bg_concourse"),
+    "newsstand":  (_("Newsstand"), (872, 592), "bg_concourse"),
     }
 
 ## Secret endings show as "· · · (secret)" in the Endings list until reached.
@@ -272,6 +275,8 @@ init python:
         return store.stage[w] >= 1
 
     def place_locked(loc):
+        if loc == "florist" and store.clock >= FLORIST_CLOSES:
+            return _("Closed at ten")
         if loc == "lounge" and store.stage["simone"] < 2:
             return _("Members and guests only")
         if loc == "skyline" and "ema_met" not in store.flags:
@@ -292,6 +297,9 @@ init python:
             if k == key:
                 return title, desc
         return key, ""
+
+    def in_test():
+        return store.test_route is not None or store.test_pick is not None
 
     def test_choice_index(items):
         """Automated tests: which menu answer to pick. "first", "last", or a list of words to avoid."""

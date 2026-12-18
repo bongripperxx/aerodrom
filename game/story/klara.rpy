@@ -1,5 +1,6 @@
 ## Klara: her messages and calls, which arrive wherever you are, at the next map after their time.
 ## Answering costs time; ignoring her costs trust. What's on you (evidence) shows on a video call.
+## What you tell her goes in Notes (ledger_add, systems/livephone.rpy); she checks some of it later by text.
 
 ## Klara writes or calls about every half hour. If you ignored her call in the Skyline Lounge with Ema (story/ema.rpy),
 ## she calls more (klara_x*), she remembers, and she calls in the middle of your later scenes (klara_interrupt).
@@ -45,8 +46,10 @@ label klara_1:
     phone "{b}Klara ❤{/b}\nSix hours 😩 what are you going to do with yourself?"
     menu:
         "\"Sleep at the gate, probably. Miss you.\"":
+            $ ledger_add("plan", "sleep")
             phone "{b}Klara ❤{/b}\nSleep! Don't let anyone steal your shoes 😘"
         "\"Find a bar and think about you.\"":
+            $ ledger_add("plan", "bar")
             phone "{b}Klara ❤{/b}\nOnly ONE drink. I want you awake at midnight 💛"
         "Leave it on read.":
             th "I'll answer later. I always say I'll answer later."
@@ -63,7 +66,14 @@ label klara_2:
         "Answer (10 min)":
             stop sound
             kl "Hiii. Are you dying? You sound like you're dying."
-            p "Slowly. They gave us twelve-euro vouchers. I bought a sandwich that tastes like a cardboard box that used to have a sandwich in it."
+            $ told = ledger_get("dinner")
+            if told == "ramen":
+                p "Slowly. They gave us twelve-euro vouchers. I had ramen. It was aggressively fine."
+            elif told == "nothing":
+                p "Slowly. They gave us twelve-euro vouchers. I haven't used mine. I'm saving myself for your bacalhau."
+            else:
+                p "Slowly. They gave us twelve-euro vouchers. I bought a tuna sandwich that tastes like a cardboard box that used to have a tuna in it."
+                $ ledger_add("dinner", "tuna")
             kl "My poor baby. I made the apartment so nice for you. There are candles. Ines from upstairs lent me a projector so we can watch the fireworks from the roof on a big wall, which makes no sense, but she was so excited."
             kl "And I bought the good olives. The big green ones you pretend not to like and then eat the whole jar of."
             menu:
@@ -79,9 +89,11 @@ label klara_2:
                 kl "...Who's that?"
                 menu:
                     "\"Some woman at the next table. The whole airport is losing it.\"":
+                        $ ledger_add("laugh", "woman")
                         kl "Hm. Okay. Sounds like she's having more fun than you."
                         $ suspect(1)
                     "\"The TV. There's a comedy on in here.\"":
+                        $ ledger_add("laugh", "tv")
                         kl "In an airport? Okay, weirdo."
             kl "Okay, go. Charge your phone. I want you at midnight. I mean it."
             p "I'll be there. In spirit. Over France."
@@ -114,9 +126,11 @@ label klara_3:
                 phone "{b}Klara ❤{/b}\n...where ARE you?"
                 menu:
                     "\"Got bored, went exploring. Airport tourism.\"":
+                        $ ledger_add("where", "exploring")
                         phone "{b}Klara ❤{/b}\nok weirdo 😂"
                         $ suspect(1)
                     "\"Long story. Tell you at midnight.\"":
+                        $ ledger_add("where", "later")
                         phone "{b}Klara ❤{/b}\nI'll hold you to that."
                         $ suspect(2)
             elif "lipstick" in evidence:
@@ -140,6 +154,7 @@ label klara_3:
             p "Old board. They're slow to update. Like me."
             $ suspect(1)
         "\"Phone's on 4%%, saving it for midnight\"":
+            $ ledger_add("battery", "low")
             phone "{b}Klara ❤{/b}\nThere are chargers EVERYWHERE in airports babe"
             $ suspect(1)
     $ phone_time = None
@@ -160,6 +175,7 @@ label klara_4:
                 kl "That's not a gate. Where are you?"
                 menu:
                     "\"Exploring. Six hours, I've seen everything twice.\"":
+                        $ ledger_add("where", "exploring")
                         kl "Mm. You hate exploring. You once stayed in the hotel in Rome for two days because 'Rome is a lot.'"
                         $ suspect(1)
                     "Turn the camera to the window and the snow":
@@ -292,6 +308,7 @@ label klara_x_call:
                 $ suspect(1)
             else:
                 p "At the gate. Look, I'll send you a picture of the carpet."
+                $ ledger_add("where", "gate")
                 kl "Send me the carpet. I want to see the carpet."
             $ spend(5)
         "Let it ring":

@@ -164,6 +164,107 @@ testcase random_4:
     run Skip()
     advance until eval _test_at_end() timeout 900
 
+## The shops and the gifts: a black rose for Morgan, an axolotl for Kiki, slippers for Simone, each her favourite;
+## sunflowers for Klara at arrivals. Then the smart route to an ending.
+label test_shops:
+    $ _test_fast()
+    $ player_name = "Test"
+    $ test_pick = "first"
+    $ flags.add("test_no_mistakes")
+    call intro
+    $ clock = 19 * 60
+    $ money = 100
+    $ test_buy = ["black_rose", "sunflowers", "axolotl", "slippers"]
+    call visit("florist")
+    call visit("newsstand")
+    $ test_shops_paid = (money == 100 - 12 - 18 - 8 - 15 and bag == ["black_rose", "sunflowers", "axolotl", "slippers"])
+    ## Sunflowers are for Klara: move them to the end of the bag, so each woman is offered her own gift first.
+    $ bag.remove("sunflowers")
+    $ bag.append("sunflowers")
+    python:
+        for w in WOMEN:
+            stage[w] = 1
+            met_at[w] = clock - 60
+            points[w] = 5
+    call woman("morgan")
+    call woman("kiki")
+    call woman("simone")
+    $ test_shops_loved = all(("loved_gift_" + w) in flags for w in WOMEN) and bag == ["sunflowers"]
+    $ test_shops_points = all(points[w] >= 5 + 3 for w in WOMEN)
+    $ suspicion = 2
+    call klara_gifts
+    $ persistent.test_shops_ok = test_shops_paid and test_shops_loved and test_shops_points and suspicion == 1 and not bag
+    $ test_route = "smart"
+    jump hub
+
+default test_shops_paid = False
+default test_shops_loved = False
+default test_shops_points = False
+
+testcase shops:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    run Start("test_shops")
+    pause 0.5
+    run Skip()
+    advance until eval _test_at_end() timeout 900
+    assert eval persistent.test_shops_ok
+
+## The live phone, with the real panel and real clicks: Klara and Kiki text at once; Klara's answer goes to
+## Kiki by mistake; fix it with Kiki, answer Klara properly; then Klara checks the dinner story.
+label test_live:
+    $ player_name = "Test"
+    $ clock = 20 * 60
+    $ stage["kiki"] = 1
+    $ points["kiki"] = 10
+    $ here = "terrace"
+    $ ledger_add("dinner", "tuna")
+    scene bg_terrace
+    show screen clock_hud
+    show screen live_phone
+    python:
+        e = [x for x in LIVE_TEXTS if x["id"] == "col_kiki"][0]
+        live_new("klara", e["parts"][0], 0.5)
+        live_new("kiki", e["parts"][1], 1.5)
+    "The terrace. Snow comes in sideways under the heat lamp."
+    "Two pilots share a lighter and don't talk."
+    $ clock = 21 * 60 + 30
+    python:
+        e = [x for x in LIVE_TEXTS if x["id"] == "kl_check_dinner"][0]
+        live_new("klara", e["parts"][0], 0.3)
+    "The snow keeps coming."
+    "Somewhere out there a plane lands that isn't mine."
+    return
+
+testcase live_phone:
+    click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
+    pause 1.0
+    run Start("test_live")
+    pause 3.0
+    screenshot "05_live_phone.png"
+    ## Kiki's chat is open (the newest); this is Klara's answer.
+    click "Love you more. See you at arrivals."
+    pause 1.0
+    assert eval ("kiki_wrong_chat" in flags and points["kiki"] == 8)
+    screenshot "06_wrong_chat.png"
+    click "My mum. I text my mum like that."
+    pause 0.5
+    click "Two hours. Keep the champagne cold."
+    pause 2.0
+    assert eval (points["kiki"] == 9 and suspicion == 0 and not live_waiting())
+    pause 4.0
+    advance
+    pause 0.5
+    advance
+    pause 2.0
+    ## She asks what you ate; you said tuna, and now you say ramen.
+    click "Ramen. It was fine."
+    pause 3.0
+    screenshot "07_ledger_check.png"
+    assert eval (suspicion == 1)
+    click "Notes"
+    pause 0.5
+    screenshot "08_notes.png"
+
 ## Screenshots of the gate, the map, a profile card and a phone message.
 testcase screens:
     click "I am 18 or older" until eval (renpy.get_screen("main_menu") is not None) timeout 60
@@ -193,6 +294,9 @@ label test_map:
     $ inbox["morgan"] = [("18:02", "This is me. Don't save me as anything stupid."), ("20:31", RDV_TEXTS["morgan"] % "21:00")]
     $ inbox["kiki"] = [("18:30", "This is me. Don't save me as anything stupid."), ("20:30", MOVE_TEXTS["kiki"]["cafe"])]
     $ inbox["simone"] = [("19:58", INVITE_TEXTS["simone"])]
+    $ money = 84
+    $ bag = ["black_rose", "slippers"]
+    $ ledger_add("dinner", "tuna")
     scene bg_terrace
     show screen clock_hud
     cg "Snow on her eyelashes. She pulls him down by his scarf, and her mouth is cold for exactly one second. Then it isn't."

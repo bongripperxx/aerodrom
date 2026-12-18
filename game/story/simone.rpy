@@ -347,6 +347,9 @@ label simone_3:
     scene bg_lounge with dissolve
     sd "The Aurora Lounge. A gas fire, low teal sofas, men on the phone to their lawyers. Simone by the fire with two glasses, her heels kicked off under the table."
     si "You brought it. Unbroken. You're very promotable."
+    if "loved_gift_simone" in flags:
+        sd "Under the table, next to the heels, the grey airport slippers. On her feet. She sees him see them."
+        si "Not one word."
     if rdv_tries["simone"] >= 2:
         si "Late the first time, on time the second. That's called a learning curve. I've promoted people for less."
     menu:
