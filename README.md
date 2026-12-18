@@ -57,7 +57,8 @@ apron, taxiways and runway outside. Klara and the phone sit in the right-hand co
 The timetables are `SCHEDULES` in `game/systems/state.rpy`; the texts are in `game/story/phone.rpy`. The map
 shows who is where right now (♥: something can happen), and the last text from each woman, bottom middle.
 
-Walking costs 5 minutes. A meeting takes 15, a kiss 25, sex 30, a chat 10. All three women fit in one evening
+Going anywhere costs 3 minutes, over a short loading screen of plain terminal (`bg_transit`, the same picture
+every time). A meeting takes 15, a kiss 25, sex 30, a chat 10. All three women fit in one evening
 only if you plan it, and only if you don't spend too long on the phone with Klara.
 
 ## Rules of the routes

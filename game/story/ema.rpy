@@ -193,6 +193,7 @@ label ema_meet:
 
 
 label ema_bait:
+    call transit(here, "skyline")
     $ here = "skyline"
     $ spend(TRAVEL)
     scene bg_skyline with dissolve
@@ -396,6 +397,7 @@ label ema_bait:
             $ spend(30)
 
 label ema_back_to_gate:
+    call transit("skyline", "gate_b12")
     scene bg_gate_b12 with dissolve
     $ here = "gate_b12"
     $ spend(TRAVEL)

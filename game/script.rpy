@@ -53,8 +53,21 @@ label hub:
             jump plane
 
 
+## Going somewhere: a moment of plain terminal, the same picture every time, and TRAVEL minutes on the clock.
+label transit(a, b):
+    $ renpy.scene()
+    $ renpy.show("bg_transit")
+    with Dissolve(0.25)
+    show screen transit_card(PLACES[a][0], PLACES[b][0])
+    if not in_test():
+        $ renpy.pause(1.1)
+    hide screen transit_card
+    return
+
+
 label visit(loc):
     if loc != here:
+        call transit(here, loc)
         $ spend(TRAVEL)
         $ here = loc
     $ live_with = None

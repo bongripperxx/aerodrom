@@ -129,7 +129,7 @@ label intro:
     call ema_meet
 
     th "Right. Six hours. The terminal is a long glass hall with two piers and everything an airport sells to people who can't leave."
-    sd "Open the map: every place in the terminal, the clock, and who is where right now. Nobody stays put: people wander, eat, smoke, shop, and come back. Going anywhere takes five minutes; talking, drinking and everything else takes longer."
+    sd "Open the map: every place in the terminal, the clock, and who is where right now. Nobody stays put: people wander, eat, smoke, shop, and come back. Going anywhere takes three minutes; talking, drinking and everything else takes longer."
     sd "Get someone's number and they'll text you: where they've gone, and when something can happen. The texts are on the right of the map."
     sd "Boarding starts at 23:00 and the gate closes at 23:20. Klara will write. Klara will call. What's on you when she sees you is what she sees."
     return

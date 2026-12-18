@@ -35,6 +35,17 @@ init python:
 
 
 ## A place's name, top left, for a few seconds after you arrive.
+## Between two places (label transit): where from, where to, and the clock when you get there.
+screen transit_card(a, b):
+    zorder 50
+    frame:
+        background Frame("gui/caption.png", 30, 12)
+        xalign 0.5 yalign 0.8 padding (48, 16, 48, 18)
+        vbox:
+            spacing 4
+            text (a + "   →   " + b) size 36 color "#ffffff" bold True xalign 0.5 substitute False
+            text (_("%d min  ·  %s") % (TRAVEL, hhmm(clock + TRAVEL))) size 24 color "#f2c46d" xalign 0.5
+
 screen place_caption(text):
     zorder 40
     timer 4.0 action Hide("place_caption", transition=dissolve)

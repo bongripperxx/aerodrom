@@ -21,7 +21,7 @@ define START_TIME = 17 * 60 + 40
 define BOARDING = 23 * 60
 define FINAL_CALL = 23 * 60 + 20
 define DEPARTURE = 23 * 60 + 40
-define TRAVEL = 5
+define TRAVEL = 3
 define CHAT_COST = 10
 define SEX_POINTS = 8   # the plane: she'll join you in the lavatory with this many fewer than SEX_NEED
 ## The flirt meter. Every answer adds 0 to 3, by how much it suits her; a good meeting gets you most of the

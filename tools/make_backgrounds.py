@@ -273,6 +273,30 @@ def gate_b12(fireworks=False, name="gate_b12"):
     finish(img, name)
 
 
+def transit():
+    """Between two places: a plain stretch of terminal. A long window wall with the runway and the snow, a moving
+    walkway, the ceiling lights, a hanging sign. The same picture every time you go somewhere (the loading screen)."""
+    img = vgrad(W, H, [(0, (20, 20, 36)), (1, (12, 12, 22))])
+    img = window_wall(img, (0, 120, W, 600), seed=23, plane_at=(1180, 0.8), mullions=9)
+    img = floor(img, 600, reflections=[(520, (50, 46, 40), 36), (1400, (50, 46, 40), 36)])
+    img = ceiling_lights(img, 50, n=8)
+    d = ImageDraw.Draw(img)
+    # the moving walkway, running away from you along the window
+    d.polygon([(260, H), (1660, H), (1160, 640), (760, 640)], fill=(26, 28, 44))
+    d.polygon([(330, H), (1590, H), (1130, 648), (790, 648)], fill=(36, 38, 58))
+    for k in range(1, 14):
+        yy = 648 + (H - 648) * (k / 14) ** 1.6
+        xl = 790 - (790 - 330) * (yy - 648) / (H - 648)
+        xr = 1130 + (1590 - 1130) * (yy - 648) / (H - 648)
+        d.line((xl, yy, xr, yy), fill=(46, 48, 70), width=2)
+    for side in (-1, 1):
+        x0, x1 = (790, 330) if side == -1 else (1130, 1590)
+        d.line((x0, 640, x1, H), fill=(120, 126, 170), width=6)
+    img = add_glow(img, [("rect", (330, 1000, 1590, 1080), (30, 34, 60))], 40)
+    img = sign(img, (640, 210, 1280, 300), "Gates B  ·  C  ·  Lounges", size=38, sub="Duty Free  ·  Food court  ·  Toilets")
+    finish(img, "transit")
+
+
 def concourse():
     img = vgrad(W, H, [(0, (24, 24, 44)), (0.5, (30, 28, 48)), (1, (12, 12, 22))])
     d = ImageDraw.Draw(img)
@@ -910,7 +934,7 @@ def map_base():
     d.text((kx + 56, ky + 125), "Level 2, up the escalator", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
     for k in range(5):
         d.ellipse((kx + 6 + k * 8, ky + 157, kx + 10 + k * 8, ky + 161), fill=(150, 140, 110))
-    d.text((kx + 56, ky + 160), "Going anywhere: 5 min", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
+    d.text((kx + 56, ky + 160), "Going anywhere: 3 min", font=font(16, bold=False), fill=(190, 196, 225), anchor="lm")
 
     MAP.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(MAP / "map_base.png")
@@ -921,6 +945,7 @@ if __name__ == "__main__":
     gate_b12()
     gate_b12(fireworks=True, name="title")
     concourse()
+    transit()
     cafe()
     library()
     duty_free()
