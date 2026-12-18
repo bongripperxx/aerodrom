@@ -25,8 +25,8 @@ define CHAT_COST = 10
 define SEX_POINTS = 8   # the plane: she'll join you in the lavatory with this many fewer than SEX_NEED
 ## The flirt meter. Every answer adds 0 to 3, by how much it suits her; a good meeting gets you most of the
 ## way to a kiss, a good kiss most of the way to her hiding spot. Chats top it up.
-define KISS_NEED = {"morgan": 22, "kiki": 2, "simone": 2}
-define SEX_NEED = {"morgan": 45, "kiki": 5, "simone": 5}
+define KISS_NEED = {"morgan": 22, "kiki": 24, "simone": 2}
+define SEX_NEED = {"morgan": 45, "kiki": 56, "simone": 5}
 define CAUGHT_AT = 4
 
 define WOMEN = ("morgan", "kiki", "simone")
