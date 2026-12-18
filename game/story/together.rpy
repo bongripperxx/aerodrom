@@ -43,18 +43,36 @@ label duo_kiki_simone:
         "\"Berry. She's right.\"":
             sm "He agrees with me. He's clever."
             km "Traitor. ...She is right though."
-            $ point("simone")
+            $ point("simone", 3)
+            $ point("kiki", 1)
         "\"Whatever you like. It's your face.\"":
             km "Okay, that's actually the correct answer. Respect."
             sm "Diplomatic. Boring, but diplomatic."
-            $ point("kiki")
+            $ point("kiki", 3)
+            $ cool("simone")
         "\"You'd look good in anything.\" (smooth)":
             km "Ew. Cute, but ew."
             sm "Darling, that line went out with fax machines."
+            $ point("kiki", 1)
+            $ point("simone", 1)
     sd "The berry gets bought. [Sn] pays for it before [kn] can find a card, and doesn't explain why."
     sm "Consider it marketing."
     km "I'm going to tag you. What's your handle?"
     sm "I don't have a handle. I have an assistant."
+    menu:
+        "\"Tag me. I'm the random man.\"":
+            km "Hashtag RandomMan. Done. You're famous now. Sorry."
+            sm "Congratulations. Don't let it change you."
+            $ point("kiki", 3)
+            $ point("simone", 1)
+        "\"Her assistant has an assistant.\"":
+            sm "{dir}(the corner of her mouth){/dir} Two, actually."
+            km "Oh my god. Can I be your assistant's assistant's assistant?"
+            $ point("simone", 3)
+            $ point("kiki", 2)
+        "Say nothing and put the aftershave back.":
+            $ point("kiki", 1)
+            $ point("simone", 1)
     $ spend(5)
     return
 
@@ -80,16 +98,38 @@ label duo_kiki_morgan:
             km "Wait, I want to know what it's a metaphor for!!"
             mm "Everything you want is behind glass, and the grip is loose on purpose."
             km "...Okay. I need a minute."
-            $ point("morgan")
+            $ point("morgan", 3)
+            $ point("kiki", 1)
         "\"It's a claw machine.\"":
             km "THANK you. It's a claw machine. It's a fun box."
             mm "Fine. It's a fun box. That steals."
-            $ point("kiki")
+            $ point("kiki", 3)
+            $ point("morgan", 1)
         "\"Everything's a metaphor if you're sad enough.\"":
             mm "Wow."
             km "Wow."
             mm "I'm keeping that. You can't have it back."
+            $ point("morgan", 2)
+            $ point("kiki", 2)
     sd "The claw comes up empty. Without a word, [mn] hands over her last chip as a consolation prize, and it's accepted like a medal."
+    menu:
+        "Feed the machine two euros for one last go.":
+            sd "The claw drops, swings, and grabs nothing at all, with great confidence."
+            km "NOOO. See? Rigged. She was right. You were both right. I hate being wrong with company."
+            mm "Funerals."
+            $ point("kiki", 3)
+            $ point("morgan", 1)
+        "Ask for a chip too.":
+            mm "No."
+            sd "Then, after a pause, she gives him one. It's the smallest. It's still a chip."
+            $ point("morgan", 3)
+            $ point("kiki", 1)
+        "\"Is this a date? Are you two on a date?\"":
+            km "Oh my god, are we?"
+            mm "We are not."
+            km "We kind of are."
+            $ cool("morgan")
+            $ point("kiki", 1)
     $ spend(5)
     return
 
@@ -119,16 +159,19 @@ label duo_morgan_simone:
         "\"Don't look at me. I just carry things.\"":
             sm "He does. He's very good at it."
             mm "He's honest about it, at least. That's rarer than carrying."
-            $ point("simone")
+            $ point("simone", 2)
+            $ point("morgan", 2)
         "\"You two should be friends.\"":
             mm "We should not."
             sm "We absolutely should not."
             sd "They swap numbers anyway, briskly, like two spies who've agreed not to like each other."
+            $ point("morgan", 1)
+            $ point("simone", 1)
         "Buy the hotel-lobby perfume for her sister (5 min)":
             mm "...You didn't have to do that."
             sm "He did, actually. It's good manners. Rare in an airport."
-            $ point("morgan")
-            $ point("simone")
+            $ point("morgan", 3)
+            $ point("simone", 3)
             $ spend(5)
     $ spend(5)
     return

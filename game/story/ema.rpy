@@ -5,44 +5,82 @@
 ##   Answer: the moment's gone, Klara is happy, and Ema says come back later (her scene opens at 21:00).
 ##   Ignore: it happens. Klara doesn't forget: she calls more (story/klara.rpy, klara_x*), she calls in the
 ##           middle of your later scenes (klara_interrupt), and she asks about six o'clock at arrivals.
+##
+## How to talk to her: flirt openly. She's forty-one, she's done waiting, and she likes a man who says what he
+## wants. Honesty is fine; caution, apologies and moralising cool her (cool()). Her meter only matters later:
+## at nine, in the Skyline Lounge, she sleeps with you only if you've been bold enough with her (EMA_NEED).
+## (good=True) marks the answer she likes best; the automated tests use it.
 
 label ema_meet:
     sd "Someone sits down in the seat next to him, with two plastic cups of red wine, and holds one out without looking at him."
     em_q "Here. You look like a man who needs airport wine. It's terrible. It's eleven euros. It's New Year's."
     sd "Early forties, auburn waves, a cream trench coat, reading glasses on a thin gold chain. She crosses her legs and the trench coat falls open over a dark green dress that was not chosen for a plane."
-    p "Thanks. Are you always this generous with strangers?"
-    em_q "Only the ones who've been staring at their phone like it's going to bite them. Girlfriend?"
+    menu:
+        "\"Thanks. Are you always this generous with strangers?\"":
+            $ point("ema", 1)
+            em_q "Only the interesting ones. It's a very short list."
+        "\"Only if you drink yours with me.\"" (good=True):
+            $ point("ema", 3)
+            em_q "Darling, why do you think I bought two?"
+        "\"I shouldn't. I'm not really a wine person.\"":
+            $ point("ema", 0)
+            em_q "Nobody's a wine person at eleven euros. Drink it anyway. It's medicinal."
+    em_q "You've been staring at your phone like it's going to bite you. Girlfriend?"
     menu:
         "\"Is it that obvious?\"":
+            $ point("ema", 2)
             em_q "Darling, I was married for eleven years. I can see a guilty man from across a terminal."
         "\"No. Just a long day.\"":
+            $ point("ema", 1)
             em_q "Mm. Sure. I was married for eleven years, darling. I know what 'just a long day' looks like."
-        "\"Are you always this direct?\" (bold)":
+        "\"Are you always this direct?\" (bold)" (good=True):
+            $ point("ema", 3)
             em_q "Since about thirty-five. It saves a great deal of time. You'll find out."
     em "Ema."
     call show_profile("ema")
     p "[player_name]."
     em "[player_name]. Good. A short name. I like a man I can call across a room."
+    menu:
+        "\"Try it. See if I come.\"" (good=True):
+            $ point("ema", 3)
+            em "{dir}(laughing into her wine){/dir} Oh, I bet you would. Like a very well-dressed spaniel."
+        "\"Do you call a lot of men across rooms?\"":
+            $ point("ema", 2)
+            em "Fewer than I'd like. More than I should."
+        "\"Ema's a nice name too.\"":
+            $ point("ema", 1)
+            em "It's a short one. I like things that get to the point."
     sd "She drinks some of the wine, makes a face at it, and drinks some more."
 
     em "So, [player_name]. What do you do, when you're not sitting at gates looking guilty?"
     menu:
         "\"I sell booking software. To dentists.\"":
+            $ point("ema", 1)
             sd "Ema stops with the cup halfway to her mouth."
             em "You're joking."
             p "Appointments, reminders. The text that says 'see you Tuesday.'"
             em "My ex-husband was a dentist. For eleven years your little text messages told me when my own husband was busy."
             em "I used to get them by mistake. He'd booked me in. As a patient. 'Ema Novak, cleaning, 9:15.' That was our marriage, in one text."
-            p "I'm so sorry."
-            em "Don't be. It was the most honest thing that man ever sent me."
             $ flags.add("ema_dentist")
+            menu:
+                "\"I'm so sorry.\"":
+                    $ point("ema", 1)
+                    em "Don't be. It was the most honest thing that man ever sent me."
+                "\"So technically I've been in your marriage longer than you have.\"" (good=True):
+                    $ point("ema", 3)
+                    em "{dir}(she stares at him, then laughs, loudly, from the stomach){/dir} Oh, that's wicked. You're wicked. Buy me the next one."
+                "\"Do you want me to cancel his appointments?\"":
+                    $ point("ema", 2)
+                    em "Darling. Don't tempt me. I know his password."
         "\"Sales.\" (smooth)":
+            $ point("ema", 1)
             em "Of course you do. You've got the hands. Always moving, always reassuring."
             em "What do you sell?"
             p "Software. To dentists."
             em "God help me. My ex-husband was a dentist. Your little text messages ran my marriage."
             $ flags.add("ema_dentist")
-        "\"Nothing interesting. Tell me about you.\"":
+        "\"Nothing interesting. Tell me about you.\"" (good=True):
+            $ point("ema", 3)
             em "Good move. Men who turn the question round usually either want something or have something to hide."
             em "Which is it with you?"
             p "Can it be both?"
@@ -51,6 +89,16 @@ label ema_meet:
     em "I design interiors. Restaurants, hotels, the occasional rich man's kitchen he never cooks in."
     sd "She points with her cup, down the concourse, to a wall of white hoarding with a printed sign: SKYLINE LOUNGE · OPENING MARCH · WE'RE BUILDING SOMETHING BEAUTIFUL."
     em "And that. Eighteen months of my life. Every lamp, every chair, every stupid little brass hook for your coat. My studio did all of it."
+    menu:
+        "\"Show me.\"" (good=True):
+            $ point("ema", 3)
+            em "Patience. You're very keen. I like keen. I'm getting there."
+        "\"You must be very proud.\"":
+            $ point("ema", 2)
+            em "I am. Nobody ever says it. Say it again in March."
+        "\"It looks... white.\"":
+            $ point("ema", 1)
+            em "It's hoarding, darling. Nothing interesting is ever white on the inside."
     em "It's finished, more or less. The furniture's in, still in plastic. The airport's waiting for some inspector to sign a piece of paper."
     p "So you're flying out of your own building."
     em "I'm flying out of my own building to spend New Year's with a man I've decided to leave."
@@ -59,13 +107,16 @@ label ema_meet:
     em "I thought I'd do it on the second. Kinder. Now I've got six hours to decide whether I even get on the plane."
     menu:
         "\"Why wait till the second?\"":
+            $ point("ema", 2)
             em "Because on the first everybody's hungover and full of promises. You can't leave a man full of promises. It's like kicking a puppy."
             em "On the second, he's just a man with a boat."
         "\"He sounds awful.\"":
+            $ point("ema", 1)
             em "He's not awful. That's the problem. Awful is easy. He's nice. He's nice and boring and he thinks women my age should be grateful."
             em "I'm not grateful. I'm hungry."
             sd "She says 'hungry' looking at him over the rim of the plastic cup, and doesn't explain."
-        "\"I'd never call you 'my girl.'\" (bold)":
+        "\"I'd never call you 'my girl.'\" (bold)" (good=True):
+            $ point("ema", 3)
             em "No? What would you call me?"
             p "Ema. Across a room."
             em "{dir}(a slow smile){/dir} Oh, you're good. You're dangerous, actually. I can see why she keeps calling."
@@ -80,9 +131,11 @@ label ema_meet:
     $ flags.add("ema_met")
     menu:
         th "Six hours. A key card. Klara's champagne in the fridge."
-        "Go with her":
+        "Go with her" (good=True):
+            $ point("ema", 3)
             call ema_bait
         "\"I can't. I've got a girlfriend.\"":
+            $ point("ema", 1)
             $ flags.add("ema_declined")
             em "Good for you. Honestly. I hope she knows what she's got."
             em "I'll be in there anyway. Somebody has to sit on those sofas before the inspector does. If you change your mind, it won't be before nine. I need a nap and a think first."
@@ -101,43 +154,86 @@ label ema_bait:
     sd "Behind the hoarding: a long dark room that smells of new carpet and sawdust. Sofas and armchairs in their plastic covers, like ghosts at a party. A brass bar with no bottles. One wall is glass, floor to ceiling, and through it the runway lights burn green and white in the snow."
     sd "She doesn't turn the main lights on. She finds a single work lamp on a tripod and points it at the ceiling, so the whole room glows soft and amber."
     em "Welcome to eighteen months of my life. Mind the cables."
-    p "This is incredible."
-    em "It is, isn't it? Don't touch the walls, the paint's still curing. Touch anything else."
+    menu:
+        "\"This is incredible.\"":
+            $ point("ema", 2)
+            em "It is, isn't it?"
+        "\"So are you.\"" (good=True):
+            $ point("ema", 3)
+            em "Straight in. Good. I was worried you'd make me talk about lamps first."
+            em "...I'm still going to talk about lamps."
+        "Trip over a cable.":
+            $ point("ema", 1)
+            em "I said mind the cables. Most men need telling twice."
+    em "Don't touch the walls, the paint's still curing. Touch anything else."
     sd "She walks along the bar, running one finger over the brass, checking for dust out of habit."
     em "That chair cost four thousand euros. That lamp is from a workshop in Murano. The man who made it is ninety and he cried when I ordered six."
     em "Nobody will notice any of it. They'll come in, eat a croissant, complain about the wifi. That's the job. You make something beautiful and nobody looks up."
     menu:
-        "\"I'm looking up.\"":
+        "\"I'm looking up.\"" (good=True):
+            $ point("ema", 3)
             em "I can see that. You're looking at me, darling, not the lamp."
             p "You're the better design."
             em "Oh, that's a line. That's a terrible line. Say another one."
             $ flags.add("ema_flirted")
+            menu:
+                "\"I'd say you're the best thing in this room, but you designed the room.\"" (good=True):
+                    $ point("ema", 3)
+                    em "Mm. Better. Much better. Keep going and I'll stop talking about lamps."
+                "\"I only had the one.\"":
+                    $ point("ema", 2)
+                    em "Honest. I'll take honest. It's rarer than lines."
+                "\"Sorry. That was cheesy.\"":
+                    $ point("ema", 0)
+                    em "Never apologise for a line, darling. Just get a better one."
         "\"Does it bother you? That nobody notices?\"":
+            $ point("ema", 1)
             em "It used to. Now I just like knowing. I know where everything is and why. That's a kind of power."
             em "Most people don't know why anything is where it is. Including themselves."
         "Walk over and take off her glasses.":
+            $ point("ema", 2)
             sd "He takes the reading glasses off her face, folds them, and lets them drop on their gold chain against her chest."
             em "...Well. Somebody's decided to stop being polite."
             $ flags.add("ema_flirted")
 
     sd "From the back of the bar she produces two crystal glasses, wrapped in tissue paper, and a bottle of gin with a ribbon round its neck."
     em "A present from the contractor. For when we open. I'm opening it early."
+    menu:
+        "\"To leaving Rafael.\"" (good=True):
+            $ point("ema", 3)
+            em "{dir}(a beat, then a real laugh){/dir} To leaving Rafael. God, that felt good to say out loud."
+        "\"To March.\" Raise your glass.":
+            $ point("ema", 2)
+            em "To March. To the inspector. May he never come."
+        "\"Should we be drinking that?\"":
+            $ point("ema", 0)
+            em "No. That's what makes it taste nice."
     sd "She pours two fingers into each glass and sits on the arm of a sofa still in its plastic, facing him, knees almost touching his."
     em "Here's the thing about being forty-one. I don't wait for men to work up the courage. I've done all my waiting. Eleven years of it."
     em "I want you. Right now, in this room. Do you want me?"
     menu:
         "\"Yes.\"":
-            pass
-        "\"God. Yes.\"":
+            $ point("ema", 2)
+        "\"God. Yes.\"" (good=True):
+            $ point("ema", 3)
             pass
         "\"...I should go.\"":
+            $ point("ema", 1)
             $ flags.add("ema_declined")
             em "Then go. No hard feelings. I'll be here after nine, if you find your nerve."
             sd "She raises her glass to him as he slips back out through the plastic."
             $ spend(10)
             jump ema_back_to_gate
     em "Say it again. I like hearing it."
-    p "I want you."
+    menu:
+        "\"I want you, Ema. Across a room, and a lot closer than that.\"" (good=True):
+            $ point("ema", 3)
+            em "{dir}(very quietly){/dir} Oh, you are going to be trouble."
+        "\"I want you.\"":
+            $ point("ema", 2)
+        "Say it into her ear, slowly.":
+            $ point("ema", 2)
+            sd "She closes her eyes while he says it, like she's listening to a piece of music."
     em "Good boy."
 
     cg "She takes his glass out of his hand and puts it on the bare brass of the bar, then pulls him in by his belt. The runway lights blink behind her through the snow."
@@ -152,6 +248,7 @@ label ema_bait:
     menu:
         th "It rings, and rings."
         "Answer it":
+            $ point("ema", 1)
             stop sound
             $ flags.add("bait_answered")
             kl "Hiii! I just wanted to hear your voice before Ines comes over. Why are you whispering?"
@@ -169,6 +266,7 @@ label ema_bait:
             $ suspect(-1)
             $ spend(15)
         "Ignore it":
+            $ point("ema", 1)
             $ flags.add("ignored_bait")
             $ flags.add("ema_sex")
             sd "He reaches back, finds the phone by feel, and holds the button down until it stops."
@@ -203,26 +301,57 @@ label ema_back_to_gate:
 label ema_2:
     sd "The Skyline Lounge. The work lamp is still pointed at the ceiling. Ema has taken the plastic off one sofa, kicked off her shoes, and found a way to put the airport's test screens on: a wall of them, showing fireworks from Sydney, from Tokyo, from places where it's already next year."
     em "You came back. And without the phone in your hand. Look at you, learning."
+    menu:
+        "\"I left it outside. Like you said.\"" (good=True):
+            $ point("ema", 3)
+            em "Obedient. Mm. I could get used to that. Don't let it go to your head."
+        "\"You said nine. It's nine.\"":
+            $ point("ema", 2)
+            em "A man who can tell the time. Rafael never managed it."
+        "\"I almost didn't come.\"":
+            $ point("ema", 1)
+            em "But you did. That's the bit that counts. Don't tell me the rest."
     if "ema_declined" in flags and "bait_done" not in flags:
         em "And you said no at six. I respected that, you know. I respected it for nearly three hours."
         p "So did I."
         em "Mm. And now?"
     em "I've decided, by the way. I'm getting on the plane. I'm going to leave Rafael in person, on the first, like a grown-up. Hungover promises be damned."
+    menu:
+        "\"Then let's make the most of tonight.\"" (good=True):
+            $ point("ema", 3)
+            em "That's the idea, darling. That's always been the idea."
+        "\"Good for you.\"":
+            $ point("ema", 2)
+            em "Yes. It is. Thank you."
+        "\"Are you sure?\"":
+            $ point("ema", 0)
+            em "I'm forty-one, darling. I'm always sure. It's the only perk."
     em "But that's later. Sit."
     sd "He sits. She pours the last of the contractor's gin and curls her feet up under her."
     em "Tell me something. When you're with her, Klara, do you think about other women?"
     menu:
-        "\"Yes. All the time. I'm not proud of it.\"":
+        "\"Yes. All the time. I'm not proud of it.\"" (good=True):
+            $ point("ema", 3)
             em "No. You shouldn't be. But you're honest about it, and that's more than most."
             em "My husband thought about other women for eleven years and told me he was thinking about molars."
         "\"No. Only when I'm not with her.\"":
+            $ point("ema", 2)
             em "That's a very clever way of saying yes."
         "\"Right now I'm only thinking about you.\" (smooth)":
+            $ point("ema", 1)
             em "Of course you are. I'm the only one here, in a very expensive room, with gin."
             em "Still. It's nice to hear."
     em "Now. In words. Same as before."
-    p "I want you."
-    em "Good boy."
+    menu:
+        "\"I want you. I've wanted you since the eleven-euro wine.\"" (good=True):
+            $ point("ema", 3)
+            em "The wine was terrible. That's very romantic. Come here."
+        "\"I want you.\"":
+            $ point("ema", 2)
+            em "Good boy."
+        "Take her glass out of her hand, the way she did yours.":
+            $ point("ema", 2)
+            em "{dir}(delighted){/dir} Oh, he learns. Good boy."
     call klara_interrupt("ema")
     cg "She stands, and the dress goes over her head in one movement, and she stands there in front of the window, the snow and the runway lights behind her, letting him look."
     cg "The daybed again, the last of the plastic crackling under them. The fireworks from Hong Kong flickering across her skin from the wall of screens. She's in no hurry at all. Forty-one years of knowing exactly what she wants, and the patience to get it."
@@ -235,8 +364,22 @@ label ema_2:
     return
 
 
+## At nine, if you've been too careful with her all evening.
+label ema_not_tonight:
+    $ flags.add("ema_no")
+    sd "The Skyline Lounge. Ema is at the bar with her coat on and her laptop closed, the gin bottle nearly empty."
+    em "I had my nap and my think, darling. You're lovely. You're careful. You've been careful with me all evening."
+    em "I've just spent eleven years with a careful man. I'm going to finish this gin, and get on a plane by myself, and like it."
+    em "Don't look like that. It's not a punishment. It's taste."
+    return
+
+
 ## The Skyline Lounge on the map.
 label place_skyline:
+    if "ema_no" in flags:
+        sd "The Skyline Lounge. Ema, at the bar in her coat, raises her glass to him without getting up. That's all."
+        $ spend(5)
+        return
     if "ema_sex" in flags:
         sd "The Skyline Lounge. Through a gap in the plastic: the work lamp, the screens, and Ema asleep on the daybed in her trench coat, reading glasses still on."
         th "I leave her to it."
@@ -249,9 +392,17 @@ label place_skyline:
             sd "Ema is at the bar with her laptop open, glasses on, going through a list. She doesn't look up."
             em "Snag list. A crooked hinge, a missing lamp, a scratch on a table nobody will ever see. I have to send it before the second."
             em "And before you ask: no. Not before nine. I said nine. A woman needs a nap and a think, and I've only had the think."
-            p "What did you think about?"
-            em "Whether men your age get better or worse when you make them wait."
-            em "Go away and let me find out."
+            menu:
+                "\"What did you think about?\"":
+                    $ point("ema", 2)
+                    em "Whether men your age get better or worse when you make them wait."
+                    em "Go away and let me find out."
+                "\"Want help thinking?\"" (good=True):
+                    $ point("ema", 3)
+                    em "{dir}(over her glasses){/dir} That's not thinking, darling. That's the opposite. Nine o'clock."
+                "\"Sorry. I'll leave you to it.\"":
+                    $ point("ema", 1)
+                    em "Don't be sorry. Be back at nine."
             $ spend(10)
         elif "ema_c2" not in flags:
             $ flags.add("ema_c2")
@@ -261,6 +412,16 @@ label place_skyline:
             em "Come here. Not there. Here."
             sd "She takes his hand without opening her eyes and puts it flat on her stomach, over the green dress, and keeps it there."
             em "Feel that? That's me, not sleeping, because I keep thinking about you. Very annoying. Nine o'clock."
+            menu:
+                "Lean down and kiss her, once." (good=True):
+                    $ point("ema", 3)
+                    em "{dir}(eyes still closed){/dir} Cheeky. Nine."
+                "\"I'll be here at nine.\"":
+                    $ point("ema", 2)
+                    em "I know you will."
+                "Leave quietly.":
+                    $ point("ema", 1)
+                    pass
             sd "She lets go of his hand and turns over. The plastic crackles."
             $ spend(10)
         else:
@@ -272,6 +433,11 @@ label place_skyline:
         $ spend(5)
         return
     $ play_theme("ema")
+    if points["ema"] < EMA_NEED:
+        call ema_not_tonight
+        $ spend(10)
+        $ play_place(here)
+        return
     call ema_2
     $ spend(30)
     $ play_place(here)

@@ -4,9 +4,10 @@
 ## delayed to 23:40. Boarding starts at 23:00 and the gate closes at 23:20 (FINAL_CALL).
 ##
 ## stage[w]     how far it went with her: 0 not met, 1 met (flirt), 2 heat (kiss, hands), 3 sex
-## points[w]    the flirt meter: every answer adds 0-3 (point(w, n)) by how much she liked it. She only lets
-##              you kiss her at KISS_NEED and sleep with her at SEX_NEED. No answer is simply right or wrong:
-##              every one adds 0-3 to her meter, by how well it suits her. Each one wants something different:
+## points[w]    the flirt meter. No answer is simply right or wrong: every one adds 0-3 (point(w, n)) by how
+##              well it suits her, and a few that really don't suit her take one off (cool(w)). She only lets
+##              you kiss her at KISS_NEED and sleep with her at SEX_NEED (Ema: EMA_NEED, at nine).
+##              Each one wants something different:
 ##                Morgan  honest, curious, quiet; no fast flirting, no flattery, never lie to her
 ##                Kiki    playful, a dork with her, sincere; never talk down to her or treat her as content
 ##                Simone  bold, direct, witty; no hesitating, no asking permission to have an opinion
@@ -25,8 +26,9 @@ define CHAT_COST = 10
 define SEX_POINTS = 8   # the plane: she'll join you in the lavatory with this many fewer than SEX_NEED
 ## The flirt meter. Every answer adds 0 to 3, by how much it suits her; a good meeting gets you most of the
 ## way to a kiss, a good kiss most of the way to her hiding spot. Chats top it up.
-define KISS_NEED = {"morgan": 22, "kiki": 24, "simone": 2}
-define SEX_NEED = {"morgan": 45, "kiki": 56, "simone": 5}
+define KISS_NEED = {"morgan": 22, "kiki": 24, "simone": 20}
+define SEX_NEED = {"morgan": 45, "kiki": 56, "simone": 38}
+define EMA_NEED = 20   # Ema at nine in the Skyline Lounge, if it didn't happen at six
 define CAUGHT_AT = 4
 
 define WOMEN = ("morgan", "kiki", "simone")
@@ -107,7 +109,7 @@ default player_name = "Luka"
 default clock = START_TIME
 default here = "gate_b12"
 default stage = {w: 0 for w in WOMEN}
-default points = {w: 0 for w in WOMEN}
+default points = {w: 0 for w in WOMEN + ("ema",)}   # Ema has a meter too (EMA_NEED)
 default mistakes = {w: 0 for w in WOMEN}
 default chatted = set()
 default suspicion = 0

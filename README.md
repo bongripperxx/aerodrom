@@ -60,9 +60,15 @@ only if you plan it, and only if you don't spend too long on the phone with Klar
 
 ## Rules of the routes
 
-- **Points and mistakes.** A good answer is a point (♥ +1), a bad one a mistake; two mistakes and she's done with
-  you. Sex needs at least 2 points with her. A chat between scenes (she's there, but her next window hasn't
-  opened) is worth a point once per stage.
+- **The flirt meter.** There's a choice every two or three lines, and no answer is simply right or wrong:
+  each one adds 0 to 3 hearts to her meter (♥ to ♥♥♥), by how well it suits *her*. A few answers that really
+  don't suit her take one off (♡ −1). Morgan wants honesty, real questions and no fast flirting; Kiki wants you
+  to be a dork with her and mean it; Simone wants bold, clear answers; Ema wants you to flirt openly. She kisses
+  you at `KISS_NEED` and lets you into her hiding spot at `SEX_NEED` (both in `state.rpy`); until then she
+  texts that she's not sure yet, and chatting with her between scenes tops the meter up. Ema's meter decides
+  whether she sleeps with you at nine (`EMA_NEED`). The map shows her meter as six hearts in the right column.
+  A real mistake (telling Morgan to smile, telling Kiki to tone it down, ...) is still a mistake: two and
+  she's done with you. `(good=True)` marks the answer she likes best; the automated tests pick it.
 - **Two in one place.** The first time two of them share a place (Kiki and Simone in Duty Free early, Morgan and
   Kiki at the food court around eight, Morgan and Simone in Duty Free around half nine), they talk to each other
   and then to you (`game/story/together.rpy`). After that you pick one; the one who's ready for you comes first.
