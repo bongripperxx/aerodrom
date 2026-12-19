@@ -19,6 +19,8 @@ define SHOT_BGS = (
     )
 ## The stand-in until the real picture exists: (zoom, blur) on the wide picture.
 define SHOT_STANDIN = {"mid": (1.45, 0), "close": (2.1, 14)}
+## Extra soft-focus on the real close pictures (some came out sharper than others). 0 = as drawn.
+define SHOT_CLOSE_BLUR = 4
 
 ## Eye line: how far down the screen the horizon is in every shot, and how far down a sprite her eyes are.
 define EYE_LINE = 0.42
@@ -32,7 +34,7 @@ init 1 python:
         for _k, (_z, _bl) in SHOT_STANDIN.items():
             _f = "images/bg/%s_%s.webp" % (_b, _k)
             if renpy.loadable(_f):
-                renpy.image((_b, _k), _f)
+                renpy.image((_b, _k), Transform(_f, blur=SHOT_CLOSE_BLUR) if _k == "close" and SHOT_CLOSE_BLUR else _f)
             elif _bl:
                 renpy.image((_b, _k), Transform(_b, zoom=_z, align=(0.5, 0.45), blur=_bl))
             else:

@@ -12,9 +12,8 @@ kad Noa ubaci likove:
 | **Srednji** | `bg_<mjesto>_mid.webp` | razgovaraš s njom | od koljena gore |
 | **Blizu** | `bg_<mjesto>_close.webp` | flert, poljubac, tihi trenuci | od prsa gore, pozadina mutna |
 
-Igra to već zna (`game/systems/shots.rpy`, commit uz ovaj dokument): kad pričaš s njom, kamera sama ode na srednji
-kadar. Dok prave slike ne stignu, srednji i bliski kadar su uvećani placeholder (bliski i zamućen). Prava slika s
-istim imenom samo ih zamijeni.
+Igra to već zna (`game/systems/shots.rpy`): kad pričaš s njom, kamera sama ode na srednji kadar. **Sve 53 slike su
+gotove i u igri (19. 12. 2026)**, popis na dnu.
 
 **Ukupno 53 slike:** 16 prostorija × 3 kadra = 48, plus 5 s jednim kadrom (WC, cvjećarnica, kiosk, loading ekran
 terminala, naslovni ekran). Restrooms imaju jedan kadar jer tamo nikad nitko nije s tobom.
@@ -31,25 +30,23 @@ terminala, naslovni ekran). Restrooms imaju jedan kadar jer tamo nikad nitko nij
 - **Noć, Silvestrovo, snijeg vani:** igra traje od 17:40 do ponoći, pa sve sobe imaju jedno noćno svjetlo. Nebo
   tamnoplavo, nikad crno.
 
-## Kako (sutra, na Higgsfieldu)
+## Kako je napravljeno (19. 12. 2026)
 
-1. **Samo na web stranici higgsfield.ai, u Unlimited modu**, kao za Virgin: Seedream 5.0 Pro, 16:9, 2K. Prije
-   klika provjeriti da gumb Generate piše UNLIMITED. Nikad preko API-ja ili konektora (to troši plaćene kredite).
-   Ako je novi Seedream 5.5 isto Unlimited, probati Gate B12 na oba i uzeti bolji.
-2. **Stil:** pretpostavka je isti stil kao Virgin (Noa ga je izabrala 4. 12.: čisti, moderni TV-anime). Image 1 je
-   Virginova referenca stila (job `20013df9-eacd-4abe-8f52-a5eb07d1425b`). Ako Layover treba drugačiji stil,
-   to treba reći prije prve slike.
-3. **Prvo Gate B12, sva 3 kadra, pa stani:** Lovro i Noa odobre stil i zoom. Tek onda ostalo.
-4. **Svaka soba ide ovim redom:**
-   - širok kadar: Image 1 = referenca stila, prompt = **STIL + SOBA + KAMERA ŠIROK**;
-   - srednji kadar: Image 1 = referenca stila, Image 2 = taj široki kadar, prompt = **STIL + SREDNJI**;
-   - bliski kadar: isto, prompt = **STIL + BLIZU**.
-   Ako se soba u srednjem ili bliskom kadru promijeni (drugi namještaj, drugo svjetlo), probati Higgsfieldov
-   **Angles** alat na širokom kadru.
-5. **Natpisi:** ako je slovo krivo, popraviti: *"Edit Image 1. Keep everything exactly the same. Change only the
-   sign text to …"* (tako je popravljen natpis u Virginu).
-6. **Datoteke:** master (2720 × 1536) ostaje na Higgsfieldu, job id ide u tablicu na dnu. U igru:
-   `game/images/bg/<ime>.webp`, 1920 × 1080, točno 16:9, WebP kvaliteta 90.
+1. **Higgsfield, samo web stranica** (ugrađeni preglednik u Claude appu), **Seedream 5.5**, 2K, 16:9, jedna slika
+   po promptu. Seedream 5.5 na ovom računu (Starter) nema Unlimited, pa su potrošeni krediti: Lovro je to odobrio
+   (19. 12. 15:34). 1,5 kredita po slici; ukupno 50 generiranja = 75 kredita (s odbačenima).
+2. **Stil:** prvi široki kadar (Gate B12) napravljen je samo iz teksta (STIL bez slike). Svi ostali široki kadrovi
+   imaju taj B12 kao Image 1, pa su svi u istom stilu. Lovro je pregledao prve 4 i rekao "napravi odmah sve".
+3. **Srednji kadar je izrez širokog** (1,45 ×, horizont ostaje na 42 %), ne posebna slika: Seedream je za srednji
+   kadar vraćao gotovo isti kadar kao široki, a jednom dodao čovjeka. Izrez je besplatan i soba je sigurno ista.
+   Pretvorba i izrezi: `tools/convert_backgrounds.py` (MID_X pomiče izrez gdje bi sredina prerezala natpis).
+4. **Bliski kadar:** Image 1 = široki kadar te sobe (gumb *Reference* na slici), prompt **BLIZU v3** dolje. Prva
+   verzija (85 mm, "iza osobe") davala je fotorealistične slike i dvaput nacrtala osobu, pa je prepisana.
+   U igri bliski kadar dobije još malo zamućenja (`SHOT_CLOSE_BLUR = 4` u `shots.rpy`).
+5. **Datoteke:** master (2720 × 1536) ostaje na Higgsfieldu (popis dolje i u `layover/art/higgsfield/log.tsv` u
+   projektnim datotekama). U igri: `game/images/bg/<ime>.webp`, 1920 × 1080 (izrez na točno 16:9), WebP 90.
+6. **Natpisi:** ako je slovo krivo, popraviti: *"Edit Image 1. Keep everything exactly the same. Change only the
+   sign text to …"*.
 
 ## Zajednički blokovi (engleski, ide u svaki prompt)
 
@@ -63,12 +60,17 @@ Image 1 is the style reference: match its art style exactly (clean modern TV-ani
 New Year's Eve, night, heavy snow outside; deep navy sky, never black; warm interior light against cool blue snow light. Wide establishing shot, 24 mm lens. Camera at standing eye height, perfectly level, no tilt, vertical lines straight; the horizon line sits about 42% down from the top of the frame. Empty floor in the middle foreground where characters will stand. No people anywhere. 16:9.
 ```
 
-**SREDNJI** (cijeli prompt za srednji kadar; [X] je iz tablice sobe):
+**SREDNJI** (nije korišten: srednji kadar je izrez širokog, vidi gore; [X] je iz tablice sobe):
 ```
 Image 2 shows this exact place. Keep the same place, furniture, materials, colours, lighting, time of night and art style; add nothing new. Move the camera into the room: a medium shot towards [X], about three metres away, 50 mm lens. Same standing eye height, level camera, horizon about 42% down from the top. Keep the centre of the frame clear: a character will stand there, seen from the knees up. No people. 16:9.
 ```
 
-**BLIZU** (cijeli prompt za bliski kadar; [Y] je iz tablice sobe):
+**BLIZU v3** (stvarno korišten; Image 1 = široki kadar sobe; [Y] je iz tablice sobe, ponegdje malo precizniji):
+```
+Image 1 shows this exact place. Hand-painted TV-anime background art exactly like Image 1: flat clean colour areas, simplified shapes, crisp painted edges, no photographic texture, not a photo, not 3D, not realistic. Keep the same place, colours, lighting and time of night. Close-up of one part of this place, seen from two metres away at standing eye height: [Y]. Telephoto view: painted softly out of focus, with simple round anime bokeh circles from the lights. Level camera. The place is empty: no people, no silhouettes, no characters. Nothing in the foreground. 16:9.
+```
+
+**BLIZU v1** (prvi plan, ne koristiti: ispada fotografija, a "a person standing" ponekad nacrta osobu):
 ```
 Image 2 shows this exact place. Keep the same place, colours, lighting, time of night and art style. Close shot of what is directly behind a person standing one metre from the camera: [Y]. 85 mm lens, shallow depth of field: the background is softly out of focus, with round bokeh from the lights. Same standing eye height, level camera. Nothing in the foreground. No people. 16:9.
 ```
@@ -242,8 +244,60 @@ A small old flat in Alfama, Lisbon, at night on New Year's Eve: whitewashed wall
   na horizontu u svakom kadru.
 - Igra sama poveća lik: širok 0,24 ×, srednji 0,5 ×, blizu 1 × (podesit ćemo kad stignu prvi likovi).
 
-## Gotove slike
+## Gotove slike (19. 12. 2026, Seedream 5.5)
 
-| Datoteka | Kadar | Job | Stanje |
-|---|---|---|---|
-| (prazno: sutra) | | | |
+| Datoteka | Kadar | Higgsfield (master 2720 × 1536) |
+|---|---|---|
+| `bg_gate_b12.webp` | širok | `hf_20261219_143639_cec27dd3-b79d-4b96-b24a-cd66b806d735` |
+| `bg_gate_b12_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,4 širine |
+| `bg_gate_b12_close.webp` | blizu | `hf_20261219_143921_3092f1ac-efb8-48e4-afcb-f6d454c4d5c9` |
+| `bg_terrace.webp` | širok | `hf_20261219_150843_29a8524c-5565-4e7d-9d83-a69da7c35b62` |
+| `bg_terrace_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_terrace_close.webp` | blizu | `hf_20261219_153358_8d9b6d60-ac21-4a13-8f80-726ce19f7307` |
+| `bg_library.webp` | širok | `hf_20261219_150901_74aef4f2-eb48-4759-bc9e-961f8cdd0b9f` |
+| `bg_library_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_library_close.webp` | blizu | `hf_20261219_153415_7b86253a-6954-40e0-beb4-6b108536b470` |
+| `bg_cafe.webp` | širok | `hf_20261219_150905_7162a0e3-c68f-4677-965d-6bbac78c9307` |
+| `bg_cafe_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_cafe_close.webp` | blizu | `hf_20261219_152541_f4b4beb1-660d-43c5-8d46-30c727815ace` |
+| `bg_duty_free.webp` | širok | `hf_20261219_150929_ff0aff14-5df7-4179-b86d-256d270bbe44` |
+| `bg_duty_free_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_duty_free_close.webp` | blizu | `hf_20261219_153429_0d8ae6ad-4ab9-4cc2-9326-733ef096cfff` |
+| `bg_food_court.webp` | širok | `hf_20261219_150934_7d983294-36ac-431d-8cdb-44b02a86e786` |
+| `bg_food_court_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,45 širine |
+| `bg_food_court_close.webp` | blizu | `hf_20261219_152752_10e9aa9b-3d3d-42ca-b72e-254943bd4050` |
+| `bg_bar.webp` | širok | `hf_20261219_151240_3b9fc5c3-65cc-4146-8744-2ae4c4bfe120` |
+| `bg_bar_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,35 širine |
+| `bg_bar_close.webp` | blizu | `hf_20261219_152613_7d89245d-efe8-45c7-b323-c4389d557ae5` |
+| `bg_lounge.webp` | širok | `hf_20261219_151421_8f4960b4-88ae-43e5-8d0e-f4028244f931` |
+| `bg_lounge_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,65 širine |
+| `bg_lounge_close.webp` | blizu | `hf_20261219_152852_3c7cc9be-492e-4651-aa6c-c72d0c26a35a` |
+| `bg_lounge_cellar.webp` | širok | `hf_20261219_151054_9cf6353e-8243-4624-b78b-ea05208363bd` |
+| `bg_lounge_cellar_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_lounge_cellar_close.webp` | blizu | `hf_20261219_153017_0e21150e-3692-4f6e-986f-ae860ea10c2d` |
+| `bg_skyline.webp` | širok | `hf_20261219_151058_66fb34fd-32e2-4d43-b2ef-159347d7288e` |
+| `bg_skyline_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_skyline_close.webp` | blizu | `hf_20261219_153032_11baedf0-be91-4c5d-96b2-2f862a4f5523` |
+| `bg_popcon.webp` | širok | `hf_20261219_151425_a48b243c-6ecf-48d1-8e08-84a7d69d7e76` |
+| `bg_popcon_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_popcon_close.webp` | blizu | `hf_20261219_152811_1579ac7f-ed30-4d84-ac4a-fb26d32cb3bd` |
+| `bg_gate_c30.webp` | širok | `hf_20261219_151248_0020dda8-0b15-43cd-bcdb-9ead639ae97a` |
+| `bg_gate_c30_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_gate_c30_close.webp` | blizu | `hf_20261219_153001_aaea945e-9b1d-4ba6-b4ac-7a5565040e03` |
+| `bg_restroom.webp` | jedan | `hf_20261219_151438_a2ca768f-c7b5-4407-abeb-682c42be2644` |
+| `bg_florist.webp` | jedan | `hf_20261219_151442_14fd70d8-c995-4d7f-9ee7-097f87587493` |
+| `bg_newsstand.webp` | jedan | `hf_20261219_151608_aa89d404-f1ea-4a69-8821-8f85d2226d42` |
+| `bg_transit.webp` | jedan | `hf_20261219_143930_683cb571-2271-482d-b997-f59355378aba` |
+| `bg_title.webp` | jedan | `hf_20261219_151612_992d9e95-6081-4004-807e-00944ae959dd` |
+| `bg_plane_cabin.webp` | širok | `hf_20261219_151617_d0cf2444-6e8c-4225-a8b4-38700692046f` |
+| `bg_plane_cabin_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_plane_cabin_close.webp` | blizu | `hf_20261219_153337_3066a11b-4991-440b-939b-2498dabacbe6` |
+| `bg_plane_lavatory.webp` | širok | `hf_20261219_151621_26d612c3-b99b-4f89-8e72-6314f8a677d3` |
+| `bg_plane_lavatory_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_plane_lavatory_close.webp` | blizu | `hf_20261219_153211_88b0dd23-a52c-4713-90ec-89003bce9a30` |
+| `bg_arrivals.webp` | širok | `hf_20261219_151725_f6fc34ad-90be-475e-b4d1-cf04d77623ea` |
+| `bg_arrivals_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,5 širine |
+| `bg_arrivals_close.webp` | blizu | `hf_20261219_153156_b42e0572-8253-46e3-9b0b-20ad661f799c` |
+| `bg_klara_flat.webp` | širok | `hf_20261219_151729_8d92065c-705f-463f-a869-169c364e14c1` |
+| `bg_klara_flat_mid.webp` | srednji | izrez širokog 1,45 ×, sredina na 0,45 širine |
+| `bg_klara_flat_close.webp` | blizu | `hf_20261219_153139_00cd993b-7afa-4163-b357-d47374e1c456` |

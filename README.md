@@ -9,7 +9,8 @@ is an adult and says so on screen (Kiki 25, Morgan 27, Klara 28, Simone 29, Ema 
 > airport with three women who are all waiting for the same plane, and Ema, 41, who designed the airport's new
 > lounge and still has the key card.
 
-Version 0.4: the whole story plays from the gate to ten endings, with placeholder pictures and no character art.
+Version 0.4: the whole story plays from the gate to ten endings, with no character art yet. All 53 backgrounds are
+real art (Seedream 5.5 on Higgsfield, 19 Dec 2026).
 New in 0.4: the live phone (texts while you talk, wrong chats, Klara's notes) and money, shops and gifts.
 Everything happens inside the terminal (the sex scenes are hiding spots), except the plane and the secret ending.
 
@@ -215,7 +216,8 @@ character pictures) and *Route points* (a small note for each point, mistake and
 | `game/story/endings.rpy` | The plane, the three lavatory scenes, arrivals, every ending |
 | `game/tests/tests.rpy` | Automated playthroughs (not shipped) |
 | `game/systems/shots.rpy` | The three shots of a place (wide, mid, close), `shot()` and the `in_shot` sprite position |
-| `tools/make_backgrounds.py` | Draws the placeholder backgrounds and the map's floor plan (needs Pillow) |
+| `tools/make_backgrounds.py` | Draws the map's floor plan, and placeholder backgrounds only with `--force` (needs Pillow) |
+| `tools/convert_backgrounds.py` | Turns Higgsfield masters into the game's backgrounds and mid shots (needs Pillow) |
 | `tools/make_ui.py` | Draws the dialogue box, buttons and frames (Passport Virgin's, recoloured to champagne gold) and the phone (`game/gui/handset/`) |
 | `docs/character-prompts.md` | Prompts for drawing the characters |
 | `art/backgrounds.md` | Prompts for every background (Higgsfield), in three shots, and the rules they follow |
@@ -223,17 +225,21 @@ character pictures) and *Route points* (a small note for each point, mistake and
 ## Art
 
 There is no character art yet. The women are voices with a profile card the first time you learn their name, and
-every intimate moment is an **event picture** card that describes what the picture will show. A picture saved as
-`game/images/bg/bg_<place>.webp` replaces a placeholder background; sprites go in `game/images/char/` as
-`<who>_<outfit>_<expression>.webp` and are picked up automatically, as in Passport Virgin.
+every intimate moment is an **event picture** card that describes what the picture will show. Sprites go in
+`game/images/char/` as `<who>_<outfit>_<expression>.webp` and are picked up automatically, as in Passport Virgin.
+
+**Backgrounds** are done: 53 pictures in `game/images/bg/`, made on Higgsfield with Seedream 5.5 (prompts, method and
+the master file of each in `art/backgrounds.md`). `tools/convert_backgrounds.py` turns a folder of 2720 x 1536
+masters into the game's 1920 x 1080 WebP files and cuts each mid shot out of its wide shot.
 
 **Three shots of each place** (`game/systems/shots.rpy`): every place where someone can stand with you has a wide
 shot (`bg_<place>`, when you arrive), a mid shot (`bg_<place>_mid`, when you talk to her: `woman()` cuts to it) and
 a close shot (`bg_<place>_close`, background out of focus, for the close moments). All three are drawn from standing
 eye height with a level camera, so the horizon sits at the same height (`EYE_LINE`); a sprite shown `at in_shot(x)`
-keeps her eyes on it and only changes size, so a cut between shots reads as the camera moving in. Until a mid or
-close picture exists, the wide one stands in, zoomed (and blurred for close). The prompts are in
-`art/backgrounds.md`. Restrooms, the kiosks, the loading screen and the title have one picture each.
+keeps her eyes on it and only changes size, so a cut between shots reads as the camera moving in. The mid shot is
+the wide picture cropped 1.45x around the eye line; the close shot is its own picture, softened a little more in the
+game (`SHOT_CLOSE_BLUR`). If a mid or close picture is missing, the wide one stands in, zoomed (and blurred for
+close). Restrooms, the kiosks, the loading screen and the title have one picture each.
 
 ## Tests
 

@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Placeholder backgrounds for Layover, drawn with Pillow: flat, soft, night-time airport.
 
-    python3 tools/make_backgrounds.py        (needs Pillow)
+    python3 tools/make_backgrounds.py           (needs Pillow)
+    python3 tools/make_backgrounds.py --force   (also redraws backgrounds that already have a picture)
 
 Writes game/images/bg/bg_<place>.webp (1920x1080) and game/images/map/map_base.png.
 These stand in until real art exists: a real file with the same name replaces one, nothing else changes.
+Since 19 Dec 2026 every background is real art (art/backgrounds.md), so without --force the script leaves
+game/images/bg/ alone and only redraws the map.
 """
 import math
 import random
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -223,9 +227,13 @@ def neon(img, xy, text, col, size=60):
 
 
 def finish(img, name, vig=0.5):
+    out = BG / ("bg_%s.webp" % name)
+    if out.exists() and "--force" not in sys.argv:
+        print("bg_%s: kept (a picture is already there; --force draws over it)" % name)
+        return
     img = vignette(img, vig)
     BG.mkdir(parents=True, exist_ok=True)
-    img.convert("RGB").save(BG / ("bg_%s.webp" % name), quality=88)
+    img.convert("RGB").save(out, quality=88)
     print("bg_%s" % name)
 
 
